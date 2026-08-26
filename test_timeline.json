@@ -1,0 +1,92 @@
+[
+ {
+  "type": "speech",
+  "index": 0,
+  "text": "که میگن این ها ترسیدن از اقتصاد و انرژیشون",
+  "confidence": null,
+  "start": 0.3,
+  "end": 4.9,
+  "filled": true
+ },
+ {
+  "type": "speech",
+  "index": 1,
+  "text": "این ترسید نیست",
+  "confidence": null,
+  "start": 4.9,
+  "end": 8.5,
+  "filled": true
+ },
+ {
+  "type": "speech",
+  "index": 2,
+  "text": "ترسید که نیترسه و حکومتی که برای انرژیش نیترسه",
+  "confidence": null,
+  "start": 8.5,
+  "end": 12.7,
+  "filled": true
+ },
+ {
+  "type": "speech",
+  "index": 3,
+  "text": "که برای اقتصاد و انرژیش نیترسه",
+  "confidence": null,
+  "start": 12.7,
+  "end": 15.7,
+  "filled": true
+ },
+ {
+  "type": "speech",
+  "index": 4,
+  "text": "این حکومت افرادیه",
+  "confidence": null,
+  "start": 15.7,
+  "end": 17.7,
+  "filled": true
+ },
+ {
+  "type": "speech",
+  "index": 5,
+  "text": "این حکومتی ایه ها پس اقتصادش داره",
+  "confidence": null,
+  "start": 17.7,
+  "end": 20.0,
+  "filled": true
+ },
+ {
+  "type": "speech",
+  "index": 6,
+  "text": "این حکومت ایه ها پس اقتصادش داره",
+  "confidence": null,
+  "start": 20.0,
+  "end": 22.0,
+  "filled": true
+ },
+ {
+  "type": "speech",
+  "index": 7,
+  "text": "این حکومت ایه ها پس اقتصادش داره",
+  "confidence": null,
+  "start": 22.0,
+  "end": 24.1,
+  "filled": true
+ },
+ {
+  "type": "speech",
+  "index": 8,
+  "text": "این حکومت ایه ها پس اقتصادش داره",
+  "confidence": null,
+  "start": 24.1,
+  "end": 28.2,
+  "filled": true
+ },
+ {
+  "type": "speech",
+  "index": 9,
+  "text": "درست داریم؟",
+  "confidence": null,
+  "start": 28.2,
+  "end": 29.0,
+  "filled": true
+ }
+]
