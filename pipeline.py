@@ -1,16 +1,27 @@
 """
 Конвейер: шумное аудио (AM-радио) -> Whisper -> Qwen/Ollama -> Russian TTS.
 
+Замысел: сигнал (или запись) -> слова -> LLM восстанавливает утраченное
+содержание -> перевод на русский -> озвучка.
+
 Шаги:
-  1. Распознавание речи (faster-whisper) с таймингами и word-level уверенностью
-  2. Построение таймлайна: блоки речи + паузы между ними
-  3. Восстановление текста через LLM (Qwen через Ollama):
-     - исправление ошибок распознавания
-     - объединение дубликатов (артефакт AM-шума)
-     - заполнение [...] по контексту
-     - попытка восстановить содержимое длинных пауз
-  4. Перевод на русский с сохранением маркеров пауз
-  5. Озвучка через edge-tts (SSML <break>) с сохранением ритма оригинала
+  1. Распознавание речи (faster-whisper) с таймингами и пословной уверенностью
+  2. Построение таймлайна. Здесь помечается всё, что предстоит восстановить:
+     - слова с низкой уверенностью распознавания -> маркер [...]
+     - блоки с низкой средней уверенностью -> помечаются "нужно восстановить"
+     - промежутки, где сигнал БЫЛ, а речь не распознана -> [[ПРОПУСК X.Xс]]
+       (в отличие от [[ПАУЗА X.Xс]], где диктор действительно молчал)
+  3. Восстановление текста через LLM (Qwen через Ollama) — ЯДРО МЕТОДА:
+     - заполнение [...] по контексту фразы
+     - восстановление содержимого [[ПРОПУСК]] по соседним блокам
+     - исправление искажённых помехами слов
+     - объединение дубликатов (артефакт зацикливания при замирании)
+  4. Перевод на русский с сохранением маркеров пауз и пропусков
+  5. Озвучка через edge-tts: каждый блок синтезируется отдельно (обычный
+     текст — edge-tts озвучивает SSML-теги буквально, а не как разметку),
+     паузы вставляются как настоящая тишина между PCM-кусками (PyAV),
+     итог кодируется в mp3 одним проходом. Скорость речи подгоняется под
+     длительность оригинала.
 
 Запуск:
   python pipeline.py path/to/audio.wav [-o out.mp3] [--device cuda] ...
@@ -24,9 +35,40 @@ import logging
 import os
 import re
 import sys
+import tempfile
+import threading
 import time
+import unicodedata
+import urllib.error
+import urllib.request
 
+# В окружении radioconda (D:\radio, где стоит GNU Radio) в один процесс
+# попадают две копии рантайма OpenMP — из сборки GNU Radio/MKL и из
+# ctranslate2 — и Whisper падает с "OMP: Error #15" ещё на транскрибации.
+# recordings/realtime_ai_receiver.py снимал это у себя, а pipeline.py — нет,
+# хотя README обещает запуск из обоих окружений. Ставим до тяжёлых импортов.
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+
+# ctranslate2 (faster-whisper, --device cuda) ищет cublas64_12.dll и т.п. в
+# PATH/DLL search path. Раньше это требовало вручную добавлять bin
+# conda-окружения в PATH перед запуском (см. res.md); теперь конвейер сам
+# регистрирует известные места, где эти DLL могут лежать — работает что из
+# ml-gpu, что из radioconda (D:\radio) без ручной настройки PATH.
+if sys.platform == "win32":
+    # os.add_dll_directory() НЕ помогает — ctranslate2 грузит cublas при
+    # первом обращении к CUDA (лениво, изнутри C++), а не при импорте
+    # модуля, и это обращение не учитывает AddDllDirectory. Работает
+    # только классический PATH.
+    for _dll_dir in (
+        r"C:\Users\kiril\miniconda3\envs\ml-gpu\bin",
+        r"D:\radio\cuda_runtime_dlls",
+    ):
+        if os.path.isdir(_dll_dir) and _dll_dir not in os.environ.get("PATH", ""):
+            os.environ["PATH"] = _dll_dir + os.pathsep + os.environ.get("PATH", "")
+
+import av
 import edge_tts
+import numpy as np
 from faster_whisper import WhisperModel
 from openai import OpenAI
 
@@ -34,48 +76,230 @@ PAUSE_RE = re.compile(
     r"\[\[\s*ПАУЗА\s*([0-9]+(?:[.,][0-9]+)?)\s*[сs]\s*\]\]",
     re.IGNORECASE,
 )
+# Утраченный из-за плохого сигнала фрагмент: передача шла, но разобрать её
+# не удалось. Именно эти места LLM и должна восстанавливать по контексту —
+# в отличие от паузы, где восстанавливать нечего.
+LOST_RE = re.compile(
+    r"\[\[\s*ПРОПУСК\s*([0-9]+(?:[.,][0-9]+)?)\s*[сs]\s*\]\]",
+    re.IGNORECASE,
+)
 
-RESTORE_PROMPT = """Тебе дан результат распознавания речи из аудиозаписи (AM-радио, очень шумная, сигнал часто пропадает и зацикливается).
-{lang_hint}
-Результат разбит на блоки с таймкодами. Между блоками речи могут быть паузы.
+TTS_SAMPLE_RATE = 24000
 
+# Персидские/арабские варианты букв, которые Whisper может распознавать
+# то в одной, то в другой форме одного и того же слова.
+_ARABIC_LETTER_VARIANTS = str.maketrans({
+    "ي": "ی", "ك": "ک", "ة": "ه", "ۀ": "ه", "إ": "ا", "أ": "ا", "آ": "ا",
+})
+# Арабские диакритики (ташкиль) и tatweel, не влияющие на смысл слова.
+_ARABIC_DIACRITICS_RE = re.compile(r"[ً-ٰٟـ]")
+_PUNCT_RE = re.compile(r"[^\w\s]", re.UNICODE)
+_SPACE_RE = re.compile(r"\s+")
+
+
+def normalize_for_compare(text: str) -> str:
+    """Нормализует текст для сравнения дубликатов: снимает разницу в
+    unicode-форме, вариантах арабских/персидских букв, диакритике,
+    пунктуации, регистре и пробелах, которая не относится к смыслу."""
+    text = unicodedata.normalize("NFKC", text)
+    text = text.translate(_ARABIC_LETTER_VARIANTS)
+    text = _ARABIC_DIACRITICS_RE.sub("", text)
+    text = _PUNCT_RE.sub(" ", text)
+    text = _SPACE_RE.sub(" ", text).strip()
+    return text.casefold()
+
+RESTORE_MARKER = "###РЕЗУЛЬТАТ###"
+TRANSLATE_MARKER = "###ПЕРЕВОД###"
+VERIFY_MARKER = "###ИТОГ###"
+
+
+def _marker_pattern(marker: str) -> re.Pattern:
+    """Регулярка, узнающая маркер даже если модель переставила пробелы или
+    решётки: «### ПЕРЕВОД ###», «**###ПЕРЕВОД###**», «# ПЕРЕВОД #»."""
+    word = marker.strip("#").strip()
+    return re.compile(r"[*#\s]*#+\s*" + re.escape(word) + r"\s*#+[*#\s]*",
+                      re.IGNORECASE)
+
+
+_MARKER_PATTERNS: dict = {}
+
+
+def extract_after_marker(raw: str, marker: str) -> str:
+    """Берёт текст ПОСЛЕ последнего вхождения маркера. Модели (особенно
+    более слабые, например llama3.2:3b) склонны сначала повторить в ответе
+    условие задачи/правила, прежде чем дать сам результат — маркер и
+    инструкция "начни ответ с него" отсекают эту "эхо-преамбулу" надёжнее,
+    чем просьба "не повторяй правила", на которую модели не всегда
+    реагируют.
+
+    Поиск нестрогий: точное сравнение подстроки не находило маркер, если
+    модель писала «### ПЕРЕВОД ###» с пробелами (так делает aya-expanse:8b),
+    и тогда служебная строка целиком уходила в перевод и в озвучку."""
+    pattern = _MARKER_PATTERNS.setdefault(marker, _marker_pattern(marker))
+    matches = list(pattern.finditer(raw))
+    if not matches:
+        return raw
+    return raw[matches[-1].end():]
+
+
+RESTORE_PROMPT = """Тебе дан результат распознавания речи из аудиозаписи AM-радио. Сигнал был плохой: часть слов не разобрана, часть фрагментов передачи потеряна целиком.
+
+ТВОЯ ГЛАВНАЯ ЗАДАЧА — ВОССТАНОВИТЬ УТРАЧЕННОЕ СОДЕРЖАНИЕ: понять по контексту, что было сказано в местах, где сигнал пропал, и дописать это.
+{{lang_hint}}
 Формат входных данных:
 - Блоки речи: БЛОК N: [start-endс] текст (уверенно / нужно восстановить)
-- Паузы: БЛОК N: [[ПАУЗА X.Xс]]
-- Маркер [...] внутри текста = слово не распознано с уверенностью
+- Маркер [...] внутри текста = ОТДЕЛЬНОЕ СЛОВО не разобрано из-за помех
+- БЛОК N: [[ПРОПУСК X.Xс]] = передача В ЭТОМ МЕСТЕ ШЛА, но разобрать её не удалось: здесь ПОТЕРЯН фрагмент речи длительностью X.X секунд
+- БЛОК N: [[ПАУЗА X.Xс]] = диктор действительно молчал, здесь ничего не было
 
-КРИТИЧЕСКАЯ ПРОБЛЕМА: при плохом AM-сигнале одно и то же предложение может быть распознано несколько раз подряд (артефакт шума, а НЕ повтор спикера). Например, 4 блока с почти идентичным текстом — это один реальный блок.
+ЗАДАЧИ по убыванию важности:
+1. Замени каждый [...] подходящим по смыслу словом. Восстанавливай активно: если из фразы понятно, какое слово там стояло, — впиши его. Оставляй [...] только если контекста нет совсем.
+2. Исправь явные ошибки распознавания (искажённые помехами слова), опираясь на смысл фразы и на то, что это радиообмен.
+3. Если остались два блока с одной и той же мыслью — это артефакт зацикливания при замирании, объедини их в один, взяв более полную версию; паузу между такими дубликатами удали.
 
-РЕАЛЬНОСТЬ СИТУАЦИИ и ПОШАГОВЫЙ АЛГОРИТМ:
-ШАГ 1 — Найди группы дубликатов: сравни каждый блок со ВСЕМИ последующими (включая разделённые паузами). Если два блока содержат одну и ту же мысль (одинаковые ключевые слова, похожая структура, возможны мелкие вариации) — это дубликат шума, а не повтор спикера.
-  Пример: "hello world today" + "hello world to-day" + "hallo world today" = ОДНА фраза, не три.
-ШАГ 2 — Объедини каждую группу в один блок: возьми лучшую версию (самую полную и осмысленную). Паузы МЕЖДУ дубликатами УДАЛИ.
-ШАГ 3 — Исправь ошибки распознавания и заполни [...] по контексту (если контекста мало — оставь [...]).
-ШАГ 4 — Паузы МЕЖДУ РАЗНЫХ по смыслу блоков: если пауза >2с — подумай, что мог сказать спикер. Если контекст позволяет — вставь восстановленный текст ДО паузы. Если нет — оставь паузу как есть.
-ШАГ 5 — НЕ выдумывай содержание, которого нет в тексте или которое не следует из контекста.
+ГРАНИЦА ДОПУСТИМОГО. Восстановление — это достраивание по контексту, а не сочинение:
+- Связки, служебные обороты, продолжения начатой фразы — восстанавливать НУЖНО.
+- Новые факты, имена, позывные, координаты и числа, которых нет ни в одном блоке, — придумывать НЕЛЬЗЯ.
+- Маркеры [[ПАУЗА X.Xс]] и [[ПРОПУСК X.Xс]] переноси в ответ БЕЗ ИЗМЕНЕНИЙ, на тех же местах. Содержимым пропусков займётся отдельный шаг, здесь их трогать не нужно. Никогда не добавляй паузу или пропуск, которых не было во входных данных.
 
 ФОРМАТ ОТВЕТА — СТРОГО:
-- Каждый блок текста с НОВОЙ СТРОКИ.
-- Каждая пауза — отдельной строкой вида [[ПАУЗА X.Xс]].
-- Только строки с текстом или маркерами пауз. БЕЗ шагов, заголовков, комментариев, ---, нумерации.
-- Маркеры [[ПАУЗА X.Xс]] между разных блоков — без изменений.
+Твой ответ должен НАЧИНАТЬСЯ со строки {marker} — и сразу после неё, с
+новой строки, только итоговый текст: каждый блок с новой строки, паузы —
+строкой [[ПАУЗА X.Xс]], невосстановимые пропуски — строкой
+[[ПРОПУСК X.Xс]]. Никаких шагов, правил, заголовков и комментариев в
+ответе быть не должно вообще, даже до маркера.
 
 Входные данные:
-{timeline_text}"""
+{{timeline_text}}""".format(marker=RESTORE_MARKER)
+
+GAP_FILL_MARKER = "###ВОССТАНОВЛЕНО###"
+
+# Отдельный, узкий промпт на КАЖДЫЙ пропуск. В общем промпте восстановления
+# эта задача проигрывала конкуренцию требованию «переноси маркеры без
+# изменений»: qwen2.5:7b не заполнял пропуски даже при заведомо хорошем
+# контексте (проверено на чистом тексте — 0 из 2). Когда задача поставлена
+# одна и явно, модель справляется.
+GAP_FILL_PROMPT = """В записи радиообмена пропал сигнал, и фрагмент речи длительностью {duration} секунд не был расшифрован. Твоя задача — восстановить, что было сказано в этом месте.
+
+Что известно:
+{lang_hint}
+ТЕКСТ ДО ПРОПУСКА:
+{before}
+
+ТЕКСТ ПОСЛЕ ПРОПУСКА:
+{after}
+
+За {duration} секунд произносят примерно {words_hint} слов — уложись в этот объём.
+
+Правила:
+- Восстанавливай СВЯЗКУ между тем, что до, и тем, что после: продолжение начатой фразы, служебные обороты радиообмена, переход к следующей теме.
+- НЕ придумывай новых фактов, имён, позывных, координат и чисел, которых нет в приведённом тексте.
+- Пиши на том же языке, что и текст вокруг.
+- Если контекста не хватает вообще ни на что — ответь одним словом: НЕТ
+
+ФОРМАТ ОТВЕТА — СТРОГО: первая строка ответа — {marker}, сразу за ней с новой строки только восстановленный текст одной строкой (или слово НЕТ). Ничего больше.""".format(
+    marker=GAP_FILL_MARKER, duration="{duration}", lang_hint="{lang_hint}",
+    before="{before}", after="{after}", words_hint="{words_hint}")
 
 TRANSLATE_PROMPT = """Переведи следующий текст на русский язык.
 Текст содержит маркеры пауз вида [[ПАУЗА X.Xс]] — они обозначают молчание длительностью X.X секунд.
 
 ПРАВИЛА:
-1. Пиши СТРОГО НА РУССКОМ ЯЗЫКЕ, КИРИЛЛИЦЕЙ. Это перевод, НЕ транслитерация.
-   Пример: «اقتصاد و انرژی» (персидский) -> «экономика и энергия» (русский).
+1. Пиши СТРОГО НА РУССКОМ ЯЗЫКЕ, КИРИЛЛИЦЕЙ. Это ПЕРЕВОД ПО СМЫСЛУ, а не запись звучания.
+   ПРАВИЛЬНО: «اقتصاد و انرژی» -> «экономика и энергия» (это перевод слов).
+   НЕПРАВИЛЬНО, ТАК ДЕЛАТЬ НЕЛЬЗЯ: «اقتصاد و انرژی» -> «экономад ва энержи»
+   (это фонетическая ЗАПИСЬ звучания кириллицей — не перевод, читателю
+   бессмысленна, для оценки будет считаться ПРОВАЛОМ задачи).
 2. Переводи блоки текста, сохраняя стиль и смысл оригинала.
-3. ВСЕ маркеры [[ПАУЗА X.Xс]] должны остаться БЕЗ ИЗМЕНЕНИЙ на своих местах.
+3. ВСЕ маркеры [[ПАУЗА X.Xс]] и [[ПРОПУСК X.Xс]] должны остаться БЕЗ ИЗМЕНЕНИЙ на своих местах.
 4. Маркеры [...] означают неразборчивые фрагменты — переведи как «[неразборчиво]».
-5. Возвращай ТОЛЬКО перевод: каждый блок текста с новой строки, каждая пауза — отдельной строкой. Никаких заголовков, комментариев и разделителей.
+
+ФОРМАТ ОТВЕТА — СТРОГО:
+Твой ответ должен НАЧИНАТЬСЯ со строки {marker} — и сразу после неё, с
+новой строки, только перевод: каждый блок текста с новой строки, каждая
+пауза — отдельной строкой. Никаких правил, заголовков и комментариев в
+ответе быть не должно вообще, даже до маркера.
 
 Текст для перевода:
-{blocks_text}"""
+{{blocks_text}}""".format(marker=TRANSLATE_MARKER, blocks_text="{blocks_text}")
+
+SHORTEN_MARKER = "###КОРОЧЕ###"
+
+# Подгонка скорости речи упирается в потолок, когда перевод сильно длиннее
+# оригинала: китайский оригинал против русского перевода даже при +40%
+# скорости давал 12-13% ошибки тайминга. Правильное решение известно из
+# работ по автодубляжу (VideoDubber): управлять длиной В САМОМ ПЕРЕВОДЕ, а
+# не растягивать речь после. Здесь это делается вторым, дешёвым проходом —
+# только когда поправка действительно упёрлась в предел.
+SHORTEN_PROMPT = """Сократи каждую строку текста до указанного числа слов, сохранив смысл.
+
+Это дубляж радиопередачи: озвучка должна уложиться в длительность оригинала,
+а текущий перевод для этого слишком длинный. Сокращать нужно СИЛЬНО.
+
+ПРАВИЛА:
+1. Строк в ответе должно быть РОВНО столько же, сколько во входных данных, и в том же порядке.
+2. Для каждой строки указано «(сейчас N слов, нужно M)» — уложись в M слов.
+3. Убирай вводные обороты, повторы, избыточные уточнения, длинные описательные конструкции. Заменяй длинные обороты короткими синонимами.
+4. НЕ выбрасывай факты, числа, имена и позывные.
+5. Маркеры [[ПАУЗА X.Xс]] и [[ПРОПУСК X.Xс]] переноси как есть, они не считаются.
+6. Пиши на русском языке.
+
+Пример нужной степени сжатия:
+  было (12 слов): «Согласно сообщению Тайваньской газеты, были обнародованы фотографии строящегося корабля японских ВМС»
+  стало (7 слов): «Тайваньская газета обнародовала фото строящегося японского корабля»
+
+ФОРМАТ ОТВЕТА — СТРОГО: первая строка ответа — {marker}, сразу за ней с новой
+строки только сокращённый текст, по одной строке на строку входа. Ничего больше.
+
+Текст:
+{lines}""".format(marker=SHORTEN_MARKER, lines="{lines}")
+
+VERIFY_RESTORE_PROMPT = """Ты проверяешь результат восстановления шумной расшифровки речи.
+
+ИСХОДНЫЕ данные (сырое распознавание, с дублями от AM-шума):
+{original_text}
+
+ВОССТАНОВЛЕННЫЙ вариант (дубли объединены, ошибки исправлены):
+{restored_text}
+
+ВАЖНО — что НЕ является ошибкой и что трогать НЕЛЬЗЯ:
+- Слова, подставленные ВМЕСТО маркера [...]. Это и есть работа по
+  восстановлению: маркер означает, что слово было заглушено помехой, и
+  подобрать его по контексту фразы — правильно. Возвращать [...] на место
+  подставленного слова ЗАПРЕЩЕНО.
+- Текст, восстановленный на месте [[ПРОПУСК X.Xс]], по той же причине.
+- Расхождения в порядке слов, падежах, синонимах, пунктуации.
+
+Ошибкой (галлюцинацией) считается только ДОБАВЛЕНИЕ нового содержания там,
+где в исходных данных ничего не было заглушено: новые утверждения, имена,
+позывные, числа, даты и события, не следующие из соседних блоков; целые
+дописанные предложения или реплики.
+
+Если восстановленный вариант корректен — ответь ровно одним словом: OK
+Если есть выдуманные детали — первой строкой ответа напиши ###ИТОГ###, а
+сразу за ней, с новой строки, исправленный полный текст в ТОМ ЖЕ формате
+(каждый блок текста с новой строки, маркеры [[ПАУЗА X.Xс]] без изменений),
+убрав только выдумки. Никаких заголовков, пояснений и вводных фраз ни до
+маркера, ни после него быть не должно."""
+
+VERIFY_TRANSLATE_PROMPT = """Ты проверяешь перевод на русский язык.
+
+ОРИГИНАЛ (до перевода):
+{original_text}
+
+ПЕРЕВОД:
+{translated_text}
+
+Проверь: соответствует ли перевод смыслу оригинала, не добавлены ли
+факты/детали, которых не было в оригинале, не потерян ли смысл. Разница в
+стиле и формулировках — это НЕ ошибка.
+
+Если перевод корректен — ответь ровно одним словом: OK
+Если есть искажения смысла или выдуманные добавления — первой строкой
+ответа напиши ###ИТОГ###, а сразу за ней, с новой строки, исправленный
+полный перевод в ТОМ ЖЕ формате (каждый блок текста с новой строки,
+маркеры [[ПАУЗА X.Xс]] без изменений). Никаких заголовков, пояснений и
+вводных фраз ни до маркера, ни после него быть не должно."""
 
 
 def setup_logging(log_path: str) -> logging.Logger:
@@ -97,70 +321,223 @@ def setup_logging(log_path: str) -> logging.Logger:
 
 
 def build_timeline(segments, pause_gap: float, conf_threshold: float,
-                   word_conf_threshold: float, log: logging.Logger) -> list:
+                   word_conf_threshold: float, log: logging.Logger,
+                   gap_classifier=None) -> list:
+    """Строит таймлайн: блоки речи, паузы и ПРОПУСКИ (утраченные фрагменты).
+
+    Это единственное место, где конвейер решает, что именно считать
+    «недораспознанным» и сообщить LLM для восстановления — то есть ядро
+    заявленной функции метода. Здесь были две ошибки, из-за которых оба
+    механизма пометки не срабатывали НИКОГДА (см. комментарии ниже), и
+    LLM всегда получала таймлайн, где всё выглядит уверенно распознанным.
+
+    `gap_classifier(start, end) -> bool` (необязателен) отвечает на вопрос
+    «был ли в этом промежутке сигнал?». Если был, а речи не распознано —
+    это провал разборчивости, а не пауза диктора."""
     timeline = []
     prev_end = 0.0
     for idx, seg in enumerate(segments):
         gap = seg.start - prev_end
         if gap >= pause_gap:
-            timeline.append({"type": "pause", "duration": round(gap, 1), "between": idx - 1})
-            log.info("  ПАУЗА %.1fс (между сегм. %d и %d)", gap, idx - 1, idx)
+            # Промежуток без распознанной речи — это либо настоящая пауза,
+            # либо провал сигнала, съевший слова. Раньше всё безусловно
+            # считалось паузой, и утраченный фрагмент выдавался LLM как
+            # законное молчание — восстанавливать там было нечего по
+            # определению.
+            lost = bool(gap_classifier and gap_classifier(prev_end, seg.start))
+            if lost:
+                timeline.append({"type": "lost", "duration": round(gap, 1),
+                                 "start": round(prev_end, 1), "end": round(seg.start, 1)})
+                log.info("  ПРОПУСК %.1fс (сигнал есть, речь не распознана; "
+                         "между сегм. %d и %d)", gap, idx - 1, idx)
+            else:
+                timeline.append({"type": "pause", "duration": round(gap, 1),
+                                 "between": idx - 1})
+                log.info("  ПАУЗА %.1fс (между сегм. %d и %d)", gap, idx - 1, idx)
 
-        seg_avg_log_prob = getattr(seg, "avg_log_prob", None)
-        if seg_avg_log_prob is not None and seg_avg_log_prob < conf_threshold:
-            timeline.append({
-                "type": "speech", "index": idx, "text": "[...]",
-                "confidence": round(seg_avg_log_prob, 3),
-                "start": round(seg.start, 1), "end": round(seg.end, 1),
-                "filled": True,
-            })
-            log.info("  Сегмент #%d: [%.1f-%.1f] <неуверенный блок> (logprob=%.3f)",
-                     idx, seg.start, seg.end, seg_avg_log_prob)
-        else:
-            confident_words = []
-            dropped = 0
-            for word in seg.words or []:
-                clean = word.word.strip()
-                if not clean:
-                    continue
-                wp = getattr(word, "probability", None)
-                if wp is None:
-                    wp = getattr(word, "average_logprob", -10)
-                if wp is not None and wp < word_conf_threshold:
-                    dropped += 1
-                    confident_words.append("[...] ")
-                else:
-                    confident_words.append(clean + " ")
-            seg_text = "".join(confident_words).strip()
-            needs_fill = dropped > 0 or "[...]" in seg_text
-            timeline.append({
-                "type": "speech", "index": idx, "text": seg_text,
-                "confidence": round(seg_avg_log_prob, 3) if seg_avg_log_prob else None,
-                "start": round(seg.start, 1), "end": round(seg.end, 1),
-                "filled": not needs_fill,
-            })
-            marker = "OK" if not needs_fill else "FIX"
-            preview = seg_text[:60] + "..." if len(seg_text) > 60 else seg_text
-            log.info("  [%s] Сегмент #%d: [%.1f-%.1f] \"%s\" (conf=%s)",
-                     marker, idx, seg.start, seg.end, preview, seg_avg_log_prob)
+        # faster-whisper называет поле avg_logprob. Код читал avg_log_prob,
+        # то есть getattr всегда возвращал None и порог уверенности сегмента
+        # не срабатывал ни разу — отсюда low_confidence_segments: 0 во всех
+        # прошлых отчётах.
+        seg_logprob = getattr(seg, "avg_logprob", None)
+
+        confident_words = []
+        dropped = 0
+        for word in seg.words or []:
+            if not word.word.strip():
+                continue
+            # word.probability — ВЕРОЯТНОСТЬ в диапазоне [0, 1], а не
+            # логарифм. Порог сравнивался с -1.0, то есть условие не
+            # выполнялось никогда, и ни одно сомнительное слово не
+            # помечалось. На test.wav таких слов реально 3 из 60.
+            wp = getattr(word, "probability", None)
+            if wp is not None and wp < word_conf_threshold:
+                dropped += 1
+                confident_words.append(" [...] ")
+            else:
+                # Токен берётся КАК ЕСТЬ, вместе с собственным пробелом.
+                # Раньше он обрезался и склеивался через пробел
+                # принудительно — для языков без словоразделителя это
+                # разрушало текст: китайская фраза превращалась в
+                # «上 海 上 海 对 外», по пробелу между каждым иероглифом.
+                confident_words.append(word.word)
+        seg_text = _SPACE_RE.sub(" ", "".join(confident_words)).strip()
+
+        # Сегмент целиком неуверенный: раньше его текст ЗАМЕНЯЛСЯ на [...],
+        # то есть выбрасывался. Теперь текст сохраняется и лишь помечается
+        # как требующий проверки — у LLM должно остаться, на что опереться.
+        low_conf_segment = seg_logprob is not None and seg_logprob < conf_threshold
+        needs_fill = dropped > 0 or low_conf_segment
+        timeline.append({
+            "type": "speech", "index": idx, "text": seg_text,
+            "confidence": round(seg_logprob, 3) if seg_logprob is not None else None,
+            "start": round(seg.start, 1), "end": round(seg.end, 1),
+            "filled": not needs_fill,
+            "unclear_words": dropped,
+            "low_confidence": low_conf_segment,
+        })
+        marker = "OK" if not needs_fill else "FIX"
+        preview = seg_text[:60] + "..." if len(seg_text) > 60 else seg_text
+        log.info("  [%s] Сегмент #%d: [%.1f-%.1f] \"%s\" (logprob=%s, "
+                 "неуверенных слов: %d)",
+                 marker, idx, seg.start, seg.end, preview,
+                 f"{seg_logprob:.2f}" if seg_logprob is not None else "н/д", dropped)
         prev_end = seg.end
     return timeline
 
 
+def _frame_rms(samples: np.ndarray, sample_rate: int,
+               frame_ms: int = 50) -> np.ndarray:
+    """Среднеквадратичный уровень по коротким кадрам — основа для оценки
+    уровня шума и уровня речи в записи."""
+    n = max(1, int(sample_rate * frame_ms / 1000))
+    usable = len(samples) // n * n
+    if usable < n:
+        return np.array([float(np.sqrt(np.mean(samples ** 2)))], dtype=np.float32)
+    frames = samples[:usable].reshape(-1, n)
+    return np.sqrt((frames ** 2).mean(axis=1))
+
+
+def gap_classifier_from_samples(samples: np.ndarray, sample_rate: int,
+                                margin: float = 0.35, log=None):
+    """Возвращает функцию «в промежутке [a, b) шла передача?».
+
+    Смысл: если в промежутке, где Whisper не нашёл речи, энергия близка к
+    энергии РЕЧИ, значит передача шла, а разобрать её не удалось — это
+    утраченное содержание, которое и должна восстанавливать LLM. Если
+    энергия там на уровне фонового шума, диктор молчал (или передача
+    пропала совсем), и восстанавливать нечего.
+
+    Порог считается ОТ УРОВНЯ ШУМА, а не от средней энергии записи. Прежняя
+    версия сравнивала промежуток со средним по всей записи и требовала лишь
+    12 % от него. В шумной записи под это подходит почти любая межфразовая
+    пауза: при 9 дБ отношения сигнал/шум из десяти промежутков паузой
+    признавался ОДИН, а девять объявлялись утраченными фрагментами — и LLM
+    отправляли восстанавливать содержание там, где диктор просто молчал.
+    Отсюда бралась основная часть выдуманного текста (замерено развёрткой
+    по SNR, см. `snr_sweep.py`).
+
+    Уровень шума берётся как 10-й процентиль покадровых уровней, уровень
+    речи — как 90-й. Порог ставится долей `margin` пути от шума к речи,
+    поэтому он подстраивается под каждую запись: в чистой записи шум близок
+    к нулю, в шумной — высок, и в обоих случаях обычная пауза остаётся
+    ниже порога.
+    """
+    if not len(samples):
+        return None
+    frames = _frame_rms(samples, sample_rate)
+    noise = float(np.percentile(frames, 10))
+    speech = float(np.percentile(frames, 90))
+    span = speech - noise
+    if span <= 1e-6:
+        # Уровень ровный по всей записи: речь от шума неотличима, и любой
+        # ответ был бы выдумкой. Честнее считать все промежутки паузами.
+        if log is not None:
+            log.warning("Уровень записи ровный (шум %.4f, речь %.4f) — "
+                        "пропуски не выделяются.", noise, speech)
+        return lambda start_s, end_s: False
+    threshold = noise + margin * span
+    if log is not None:
+        log.info("Пропуски: шум %.4f, речь %.4f, порог %.4f (доля %.2f)",
+                 noise, speech, threshold, margin)
+
+    def has_signal(start_s: float, end_s: float) -> bool:
+        a = max(0, int(start_s * sample_rate))
+        b = min(len(samples), int(end_s * sample_rate))
+        if b - a < sample_rate // 10:
+            return False
+        return float(np.sqrt(np.mean(samples[a:b] ** 2))) >= threshold
+
+    return has_signal
+
+
+def make_gap_classifier(audio_path: str, log: logging.Logger,
+                        margin: float = 0.35):
+    """То же самое, но для файла на диске.
+
+    При любой ошибке чтения возвращает None — конвейер тогда работает как
+    раньше, считая все промежутки паузами."""
+    try:
+        pcm, sample_rate = decode_audio_to_pcm(audio_path)
+    except Exception as e:
+        log.warning("Не удалось прочитать аудио для анализа пропусков: %s", e)
+        return None
+    if not len(pcm):
+        return None
+    return gap_classifier_from_samples(pcm.astype(np.float32) / 32768.0,
+                                       sample_rate, margin=margin, log=log)
+
+
+# Во входных данных промпта блоки нумеруются («БЛОК 3: текст»), и модель
+# нередко переносит этот служебный префикс в ответ. Без снятия он уходит в
+# перевод и дальше в озвучку — диктор произносит «блок ноль».
+_BLOCK_PREFIX_RE = re.compile(r"^\s*(?:БЛОК|BLOCK)\s*\d+\s*[:.)-]\s*", re.IGNORECASE)
+# Второй вид служебного мусора: таймкод блока «[0.0с-5.0с]». Модель
+# нередко отбрасывает «БЛОК N:», но переносит в ответ таймкод, и он
+# уходит в перевод и в озвучку — диктор читает «ноль целых ноль секунд
+# минус пять целых ноль секунд». Наблюдалось на реальной записи.
+# Третий вид служебного мусора: пометка уверенности блока, которую промпт
+# ставит в конце строки. Модель переносит её в ответ, и «нужно
+# восстановить» уходит в перевод и в озвучку. Наблюдалось на реальной
+# записи радиоэфира.
+_CONFIDENCE_SUFFIX_RE = re.compile(
+    r"\s*\(\s*(?:нужно\s+восстановить|уверенно)\s*\)\s*$", re.IGNORECASE)
+_TIMECODE_PREFIX_RE = re.compile(
+    r"^\s*\[\s*\d+(?:[.,]\d+)?\s*[сs]?\s*[-–—]\s*\d+(?:[.,]\d+)?\s*[сs]?\s*\]\s*",
+    re.IGNORECASE)
+
+
+def _emit_speech_lines(chunk: str, timeline: list) -> None:
+    """Каждая непустая строка куска текста — отдельный speech-элемент.
+    Если строк несколько (LLM ответила построчно), это сохраняет
+    гранулярность, необходимую merge_duplicates для дедупликации; если
+    LLM вернула всё одной строкой, splitlines() даст один элемент, как раньше."""
+    for line in chunk.splitlines():
+        line = _BLOCK_PREFIX_RE.sub("", line)
+        line = _TIMECODE_PREFIX_RE.sub("", line)
+        line = " ".join(_CONFIDENCE_SUFFIX_RE.sub("", line).split())
+        if line:
+            timeline.append({"type": "speech", "text": line})
+
+
+_MARKER_RE = re.compile(
+    r"\[\[\s*(ПАУЗА|ПРОПУСК)\s*([0-9]+(?:[.,][0-9]+)?)\s*[сs]\s*\]\]",
+    re.IGNORECASE,
+)
+
+
 def parse_llm_timeline(raw: str) -> list:
-    """Разбирает ответ LLM: блоки речи и маркеры [[ПАУЗА X.Xс]],
-    независимо от того, что LLM вернула всё в одну строку или построчно."""
+    """Разбирает ответ LLM: блоки речи и маркеры [[ПАУЗА X.Xс]] /
+    [[ПРОПУСК X.Xс]], независимо от того, вернула ли LLM всё в одну строку
+    или построчно."""
     timeline = []
     pos = 0
-    for m in PAUSE_RE.finditer(raw):
-        before = " ".join(raw[pos:m.start()].split())
-        if before:
-            timeline.append({"type": "speech", "text": before})
-        timeline.append({"type": "pause", "duration": float(m.group(1).replace(",", "."))})
+    for m in _MARKER_RE.finditer(raw):
+        _emit_speech_lines(raw[pos:m.start()], timeline)
+        kind = "pause" if m.group(1).upper().startswith("ПАУЗ") else "lost"
+        timeline.append({"type": kind, "duration": float(m.group(2).replace(",", "."))})
         pos = m.end()
-    tail = " ".join(raw[pos:].split())
-    if tail:
-        timeline.append({"type": "speech", "text": tail})
+    _emit_speech_lines(raw[pos:], timeline)
     return timeline
 
 
@@ -179,8 +556,15 @@ def clean_response(raw: str) -> str:
 
 
 def merge_duplicates(timeline: list, threshold: float = 0.8, min_len: int = 10) -> list:
-    """Защитная дедепликация: объединяет соседние похожие блоки речи
-    (возможно, разделённые паузами), удаляя паузы между дубликатами."""
+    """Дедупликация: объединяет соседние похожие блоки речи (возможно,
+    разделённые паузами), удаляя паузы между дубликатами. Работает как на
+    "сыром" таймлайне Whisper (с start/end/confidence/filled — вызывается
+    ДО обращения к LLM, это основной механизм устранения AM-дублей), так и
+    на разобранном ответе LLM (только type/text/duration — вызывается
+    ПОСЛЕ, как страховка). Сохраняет служебные поля выбранного блока и
+    расширяет его временной интервал (start/end) на весь охваченный
+    дублями диапазон — это нужно для корректного расчёта целевой
+    длительности речи на шаге синтеза."""
     result = []
     i, n = 0, len(timeline)
     while i < n:
@@ -189,7 +573,7 @@ def merge_duplicates(timeline: list, threshold: float = 0.8, min_len: int = 10) 
             result.append(item)
             i += 1
             continue
-        best = item["text"]
+        best = dict(item)
         pending_pauses = []
         j = i + 1
         while j < n:
@@ -199,21 +583,129 @@ def merge_duplicates(timeline: list, threshold: float = 0.8, min_len: int = 10) 
                 j += 1
                 continue
             if (nxt["type"] == "speech" and len(nxt["text"]) >= min_len
-                    and len(best) >= min_len):
+                    and len(best["text"]) >= min_len):
                 ratio = difflib.SequenceMatcher(
-                    None, best.lower(), nxt["text"].lower()).ratio()
+                    None, normalize_for_compare(best["text"]), normalize_for_compare(nxt["text"])).ratio()
                 if ratio >= threshold:
-                    if len(nxt["text"]) > len(best):
-                        best = nxt["text"]
+                    if len(nxt["text"]) > len(best["text"]):
+                        merged_start = best.get("start", nxt.get("start"))
+                        best = dict(nxt)
+                        best["start"] = merged_start
+                    elif "end" in nxt:
+                        best["end"] = nxt["end"]
                     pending_pauses = []  # паузы между дубликатами удаляем
                     j += 1
                     continue
             for p in pending_pauses:
                 result.append(p)
             break
-        result.append({"type": "speech", "text": best})
+        result.append(best)
         i = j
     return result
+
+
+def collapse_internal_repeats(text: str, min_repeat_words: int = 3,
+                              max_filler: int = 2, threshold: float = 0.9) -> str:
+    """Схлопывает повтор фразы ВНУТРИ одного блока текста.
+
+    `merge_duplicates` сравнивает блоки между собой и бессилен, когда
+    зацикливание уместилось в один сегмент Whisper. Этот пробел был записан
+    в `index.md` как известное ограничение, и на реальной записи радиоэфира
+    он и выстрелил: 17.8 секунды шума распознались как «Köszönöm, hogy
+    megnéztétek, és köszönöm, hogy megnéztétek» — одна и та же фраза дважды,
+    внутри одного блока, через связку «és».
+
+    Ищем такой хвост из k слов, который повторяет предшествующие k слов
+    (допуская до `max_filler` слов-связок между повторами), и отрезаем его
+    вместе со связкой. Сравнение — по нормализованному тексту, поэтому
+    разница в пунктуации и регистре повтору не мешает."""
+    words = text.split()
+    changed = True
+    while changed and len(words) >= 2 * min_repeat_words:
+        changed = False
+        # От длинных повторов к коротким: длинный повтор надёжнее и его
+        # следует отрезать целиком, а не по частям.
+        for k in range(len(words) // 2, min_repeat_words - 1, -1):
+            for filler in range(max_filler + 1):
+                start = len(words) - 2 * k - filler
+                if start < 0:
+                    continue
+                tail = " ".join(words[len(words) - k:])
+                head = " ".join(words[start:start + k])
+                ratio = difflib.SequenceMatcher(
+                    None, normalize_for_compare(head),
+                    normalize_for_compare(tail)).ratio()
+                if ratio >= threshold:
+                    del words[len(words) - k - filler:]
+                    changed = True
+                    break
+            if changed:
+                break
+    return " ".join(words)
+
+
+def collapse_repeats_in_timeline(timeline: list, log: logging.Logger) -> tuple:
+    """Применяет `collapse_internal_repeats` ко всем речевым блокам."""
+    result = []
+    collapsed = 0
+    for item in timeline:
+        if item["type"] != "speech":
+            result.append(item)
+            continue
+        new_text = collapse_internal_repeats(item["text"])
+        if new_text != item["text"]:
+            collapsed += 1
+            log.info("  Схлопнут повтор внутри блока: %r -> %r",
+                     item["text"][:70], new_text[:70])
+            item = dict(item, text=new_text)
+        result.append(item)
+    return result, collapsed
+
+
+def filter_invented_pauses(timeline: list, allowed_durations, log: logging.Logger,
+                           tol: float = 0.15, allowed_lost=None) -> list:
+    """Убирает паузы, которых не было во входном таймлайне (LLM иногда
+    выдумывает [[ПАУЗА X.Xс]] между блоками, хотя в исходном аудио там не
+    было тишины >= --pause-gap). Пропускает только паузы, значение которых
+    совпадает (с допуском) с одной из реально распознанных."""
+    # Каждую разрешённую паузу «расходуем» не более одного раза: если LLM
+    # размножила существующую паузу (продублировала её между другими
+    # блоками), лишние копии — такая же выдумка, как и пауза с новой
+    # длительностью, и раньше они проходили фильтр беспрепятственно.
+    allowed = list(allowed_durations)
+    # Маркеры пропусков проверяются так же: LLM способна выдумать и их,
+    # а выдуманный «пропуск» вставляет в результат секунды тишины там,
+    # где передача на самом деле шла непрерывно.
+    allowed_lost_left = list(allowed_lost or [])
+    result = []
+    for item in timeline:
+        if item["type"] not in ("pause", "lost"):
+            result.append(item)
+            continue
+        pool = allowed if item["type"] == "pause" else allowed_lost_left
+        label = "паузу" if item["type"] == "pause" else "пропуск"
+        match = next((i for i, d in enumerate(pool)
+                      if abs(item["duration"] - d) <= tol), None)
+        if match is not None:
+            pool.pop(match)
+            result.append(item)
+        else:
+            log.warning("Убираю выдуманный LLM %s %.1fс — такого не было в распознанном "
+                        "таймлайне (или он уже использован).", label, item["duration"])
+    return result
+
+
+def apply_pause_filter(timeline: list, allowed_durations, log: logging.Logger,
+                       allowed_lost=None):
+    """Обёртка над filter_invented_pauses, которая также возвращает, сколько
+    выдуманных маркеров было убрано — для итогового отчёта о прогоне."""
+    def marks(tl):
+        return sum(1 for t in tl if t["type"] in ("pause", "lost"))
+
+    before = marks(timeline)
+    filtered = filter_invented_pauses(timeline, allowed_durations, log,
+                                      allowed_lost=allowed_lost)
+    return filtered, before - marks(filtered)
 
 
 def strip_pause_markers(timeline: list, log: logging.Logger) -> list:
@@ -244,19 +736,70 @@ def strip_pause_markers(timeline: list, log: logging.Logger) -> list:
     return cleaned
 
 
-def chat(client: OpenAI, model: str, system: str, user: str,
-         temperature: float, log: logging.Logger) -> str:
+def warm_up_ollama(base_url: str, model: str, log: logging.Logger,
+                   keep_alive: str = "15m") -> None:
+    """Просит Ollama заранее загрузить модель в память (пустой prompt в
+    /api/generate = только загрузка, без генерации). Вызывается в фоновом
+    потоке, пока считает Whisper: иначе холодный старт 7B-модели целиком
+    ложится на время первого запроса восстановления. Любая ошибка здесь
+    некритична — обычный путь через chat() всё равно сработает."""
+    payload = json.dumps({"model": model, "prompt": "", "keep_alive": keep_alive}).encode()
+    req = urllib.request.Request(base_url.rstrip("/") + "/api/generate", data=payload,
+                                 headers={"Content-Type": "application/json"})
+    t0 = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            resp.read()
+        log.info("Ollama: модель %s прогрета за %.1fс (фоном, параллельно с Whisper)",
+                 model, time.time() - t0)
+    except Exception as e:
+        log.warning("Прогрев Ollama (%s) не удался: %s — не критично.", model, e)
+
+
+def ollama_chat(base_url: str, model: str, system: str, user: str,
+                temperature: float, timeout: float = 600.0) -> str:
+    """Запрос к РОДНОМУ API Ollama (/api/chat) с отключением «размышления».
+
+    Почему не OpenAI-совместимый /v1, как было раньше: через него
+    thinking-модели (qwen3.5:9b) возвращают ПУСТОЙ ответ примерно за минуту,
+    в каком бы виде ни передавать отключение размышления — ни
+    `options.think`, ни `think`, ни `chat_template_kwargs.enable_thinking`
+    не действуют (проверено все три). Именно из-за этого qwen3.5:9b была
+    отвергнута как «неработающая», хотя на родном эндпоинте с параметром
+    верхнего уровня `think: false` она отвечает за 12 секунд и переводит
+    заметно лучше qwen2.5:7b."""
     messages = []
     if system:
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": user})
+    payload = json.dumps({
+        "model": model,
+        "messages": messages,
+        "stream": False,
+        "think": False,
+        "options": {"temperature": temperature},
+    }).encode("utf-8")
+    req = urllib.request.Request(base_url.rstrip("/") + "/api/chat", data=payload,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    return (data.get("message", {}).get("content") or "").strip()
+
+
+def chat(client, model: str, system: str, user: str,
+         temperature: float, log: logging.Logger) -> str:
+    """Обращение к LLM с ретраями. `client` — либо OpenAI-клиент (тогда
+    берётся его base_url), либо строка с адресом Ollama."""
+    base_url = client if isinstance(client, str) else str(
+        getattr(client, "base_url", "http://localhost:11434/v1"))
+    # /v1 в конце — это OpenAI-совместимый путь; родной API живёт в корне.
+    base_url = base_url.rstrip("/")
+    if base_url.endswith("/v1"):
+        base_url = base_url[:-3]
+
     for attempt in range(3):
         try:
-            resp = client.chat.completions.create(
-                model=model, messages=messages, temperature=temperature,
-                extra_body={"options": {"think": False}},
-            )
-            content = (resp.choices[0].message.content or "").strip()
+            content = ollama_chat(base_url, model, system, user, temperature)
             if content:
                 return content
             log.warning("Пустой ответ от LLM (попытка %d/3)", attempt + 1)
@@ -267,18 +810,245 @@ def chat(client: OpenAI, model: str, system: str, user: str,
     return ""
 
 
-def build_ssml(timeline: list) -> str:
-    parts = []
-    for item in timeline:
-        if item["type"] == "pause":
-            ms = max(250, int(item["duration"] * 1000))
-            parts.append(f'<break time="{ms}ms"/>')
-        else:
-            t = (item["text"].replace("&", "&amp;")
-                            .replace("<", "&lt;")
-                            .replace(">", "&gt;"))
-            parts.append(t)
-    return "<speak>" + " ".join(parts) + "</speak>"
+_CYRILLIC_RE = re.compile(r"[а-яёА-ЯЁ]")
+
+
+def cyrillic_ratio(text: str) -> float:
+    """Доля кириллических букв среди всех буквенных символов. Локальные LLM
+    (qwen2.5:7b) иногда вместо перевода выдают транслитерацию латиницей или
+    смесь языков — в отличие от смысловых искажений, это надёжно и дёшево
+    ловится без обращения к LLM."""
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        # Пустой ответ — не «стопроцентная кириллица», а отсутствие перевода.
+        # Раньше здесь возвращалась 1.0, и пустая строка проходила контроль
+        # качества как безупречный русский текст.
+        return 0.0
+    cyr = sum(1 for c in letters if _CYRILLIC_RE.match(c))
+    return cyr / len(letters)
+
+
+# Частые русские служебные слова/местоимения. Фонетическая транслитерация
+# персидского в кириллицу ("ке миген эзен артык энрижишон") использует
+# кириллические буквы, но не производит НИ ОДНОГО такого слова — в отличие
+# от настоящего перевода, где они появляются с высокой частотой.
+_COMMON_RU_WORDS = {
+    "и", "а", "но", "или", "что", "это", "как", "кто", "где", "когда",
+    "почему", "потому", "если", "чтобы", "не", "ни", "на", "в", "во", "с",
+    "со", "у", "к", "ко", "от", "до", "по", "за", "при", "из", "о", "об",
+    "же", "ли", "бы", "только", "уже", "ещё", "очень", "все", "всё", "весь",
+    "свой", "наш", "ваш", "его", "её", "их", "он", "она", "они", "мы", "вы",
+    "я", "ты", "есть", "был", "была", "было", "были", "будет", "будут",
+    "может", "должен", "нужно", "нет", "да", "так", "это", "который",
+    "которая", "которые", "для", "то",
+}
+
+
+# Кириллические буквы, которых НЕТ в русском алфавите: украинские
+# і/ї/є/ґ, белорусская ў, сербские/македонские ј/љ/њ/џ/ѓ/ќ, казахские
+# ә/ғ/қ/ң/ө/ұ/ү/һ и т.п. Локальные модели при провале на перевод сползают
+# не только в транслитерацию, но и в соседний славянский язык — в реальном
+# прогоне qwen2.5:7b/llama3.2:3b выдали украиноподобный текст («трисяють з
+# економікою та енергією»), который прошёл проверку на «долю кириллицы» и
+# на частотные русские слова, потому что формально это кириллица и часть
+# служебных слов совпадает. Отдельная буква — самый дешёвый и надёжный
+# признак: в русском тексте её быть не может вовсе.
+_FOREIGN_CYRILLIC = set("іїєґўјљњџѓќѐѕґәғқңөұүһҳҷӣӯёқ".replace("ё", ""))
+
+
+def foreign_cyrillic_stats(text: str):
+    """(количество, доля) кириллических букв, отсутствующих в русском алфавите."""
+    letters = [c for c in text.lower()
+               if _CYRILLIC_RE.match(c) or c in _FOREIGN_CYRILLIC]
+    if not letters:
+        return 0, 0.0
+    foreign = sum(1 for c in letters if c in _FOREIGN_CYRILLIC)
+    return foreign, foreign / len(letters)
+
+
+# Ниже этой длины текст считается коротким, и от него не требуется двух
+# разных служебных слов: столько их набирается только в связном тексте,
+# а не в одной реплике радиообмена.
+_DISTINCT_FULL_WORDS = 15
+
+
+def looks_like_russian(text: str, min_words: int = 4, min_ratio: float = 0.08,
+                       min_distinct: int = 2) -> bool:
+    """Дополняет cyrillic_ratio: транслитерация персидского в кириллицу даёт
+    100% кириллических букв, но НЕ производит обычных русских служебных
+    слов. Требуем несколько РАЗНЫХ совпадений, а не повторов одного и того
+    же союза "и" — иначе транслитерация со случайным "и" между фразами
+    проходит проверку. Слишком короткие фрагменты не блокируем — не на чем
+    судить. Дополнительно отбраковывает сползание в соседний славянский
+    язык (украинский/белорусский) по буквам, которых в русском алфавите
+    нет — этот случай встречался на реальном прогоне и обе предыдущие
+    проверки его пропускали. Это дешёвая эвристика на явный брак, а не
+    полноценная оценка качества перевода — она не ловит смешанный «перевод
+    отдельных слов + транслитерация остального»."""
+    foreign_count, foreign_ratio = foreign_cyrillic_stats(text)
+    if foreign_count >= 3 or foreign_ratio > 0.02:
+        return False
+    words = re.findall(r"[a-zа-яё]+", text.lower())
+    words = [w for w in words if _CYRILLIC_RE.search(w)]
+    if len(words) < min_words:
+        return True
+    matched = {w for w in words if w in _COMMON_RU_WORDS}
+    hits = sum(1 for w in words if w in _COMMON_RU_WORDS)
+    # Требование ДВУХ разных служебных слов рассчитано на длинный текст:
+    # офлайн-конвейер переводит всю запись целиком, там их набирается
+    # много. В потоковом режиме переводится одно окно на 8 секунд — восемь
+    # слов радиофразеологии, — и одно служебное слово в нём совершенно
+    # нормально. Проверено на живом прогоне: безупречный перевод «прошу
+    # приоритета для 7-9, просто жду вашего разрешения» (100% кириллицы)
+    # браковался из-за единственного «для», и в эфир вместо русского уходил
+    # английский оригинал. На коротком тексте требуем одно совпадение:
+    # транслитерация не даёт и его.
+    need_distinct = min_distinct if len(words) >= _DISTINCT_FULL_WORDS else 1
+    return len(matched) >= need_distinct and (hits / len(words)) >= min_ratio
+
+
+def item_to_text(item: dict) -> str:
+    """Одна строка таймлайна в текстовом виде (маркер или сам текст)."""
+    if item["type"] == "pause":
+        return f"[[ПАУЗА {item['duration']}с]]"
+    if item["type"] == "lost":
+        return f"[[ПРОПУСК {item['duration']}с]]"
+    return item["text"]
+
+
+def timeline_to_text(timeline: list) -> str:
+    """Текстовое представление таймлайна для промптов и debug-файлов."""
+    return "\n".join(item_to_text(item) for item in timeline)
+
+
+_LABEL_LINE_RE = re.compile(r"^[^.!?]{0,80}:\s*$")
+
+
+def strip_label_preamble(text: str) -> str:
+    """Отбрасывает ведущие строки-заголовки вида «ИСПРАВЛЕННЫЙ полный
+    перевод:» — модель на шаге само-проверки регулярно предваряет ими
+    результат, и без этого такая строка попадала прямо в озвучку (реально
+    наблюдалось: диктор произносил «ИСПРАВЛЕННЫЙ полный перевод»).
+    Работает как запасной вариант к маркер-протоколу ###ИТОГ###, если
+    модель маркер проигнорировала."""
+    lines = text.splitlines()
+    idx = 0
+    while idx < len(lines) and (not lines[idx].strip() or _LABEL_LINE_RE.match(lines[idx].strip())):
+        idx += 1
+    # Если после отбрасывания ничего не осталось, значит это был не
+    # заголовок, а весь ответ — возвращаем исходный текст.
+    return "\n".join(lines[idx:]) if idx < len(lines) else text
+
+
+def verify_with_llm(client: OpenAI, model: str, prompt_template: str,
+                     format_kwargs: dict, current: list, label: str,
+                     log: logging.Logger, validator=None) -> list:
+    """Общая логика само-проверки: просит LLM подтвердить (OK) или вернуть
+    исправленный текст без выдуманных деталей. При OK/пустом ответе/ошибке
+    парсинга возвращает текущий вариант без изменений.
+
+    `validator` (если задан) — функция, решающая, годится ли исправленный
+    вариант. Проверка выполняется той же локальной моделью, что делала
+    ошибки, поэтому её «исправление» может быть хуже исходного варианта;
+    без валидатора хуже становится молча."""
+    raw = chat(client, model, system="", user=prompt_template.format(**format_kwargs),
+               temperature=0.0, log=log)
+    if not raw:
+        log.warning("Проверка (%s) не ответила — оставляю как есть.", label)
+        return current
+    if raw.strip().strip(".").upper() == "OK":
+        log.info("Проверка (%s): OK, изменений нет.", label)
+        return current
+    log.warning("Проверка (%s) внесла исправления:\n%s", label, raw)
+    body = strip_label_preamble(extract_after_marker(raw, VERIFY_MARKER))
+    fixed = merge_duplicates(parse_llm_timeline(clean_response(body)))
+    if not fixed:
+        log.warning("Проверка (%s) вернула пусто после парсинга — оставляю исходный вариант.", label)
+        return current
+    if validator is not None and not validator(timeline_to_text(fixed)):
+        log.warning("Проверка (%s) вернула вариант, не прошедший контроль качества — "
+                    "оставляю исходный.", label)
+        return current
+    return fixed
+
+
+def restore_gaps_with_llm(client: OpenAI, model: str, timeline: list,
+                          lang_hint: str, log: logging.Logger,
+                          context_blocks: int = 2, prev_context: str = ""):
+    """Восстанавливает содержимое утраченных фрагментов ([[ПРОПУСК X.Xс]]).
+
+    Это и есть заявленная суть метода: понять по соседним блокам, что было
+    сказано там, где пропал сигнал, и вернуть содержание в расшифровку.
+    Каждый пропуск обрабатывается ОТДЕЛЬНЫМ запросом с узким промптом —
+    в общем промпте восстановления эта задача конкурировала с требованием
+    сохранять маркеры и не выполнялась вовсе.
+
+    Возвращает (новый таймлайн, сколько пропусков восстановлено)."""
+    if not any(item["type"] == "lost" for item in timeline):
+        return timeline, 0
+
+    def context_text(items, fallback_prev=""):
+        parts = [item_to_text(i) for i in items if i["type"] == "speech"]
+        if parts:
+            return "\n".join(parts)
+        # Пропуск в самом начале окна: соседнего блока слева нет вовсе.
+        # В потоковом режиме окна идут подряд, и текст ПРЕДЫДУЩЕГО окна —
+        # единственный доступный контекст. Без него начальный пропуск
+        # восстанавливать не из чего, и модель честно отказывается.
+        return fallback_prev or "(ничего не распознано)"
+
+    result = []
+    filled = 0
+    for idx, item in enumerate(timeline):
+        if item["type"] != "lost":
+            result.append(item)
+            continue
+        before = context_text(timeline[max(0, idx - context_blocks):idx], prev_context)
+        after = context_text(timeline[idx + 1: idx + 1 + context_blocks])
+        duration = item["duration"]
+        # ~2.5 слова в секунду — обычный темп радиообмена.
+        low, high = max(1, int(duration * 2)), max(2, int(duration * 3))
+        raw = chat(client, model, system="",
+                   user=GAP_FILL_PROMPT.format(
+                       duration=f"{duration:.1f}", lang_hint=lang_hint,
+                       before=before, after=after, words_hint=f"{low}-{high}"),
+                   temperature=0.4, log=log)
+        text = " ".join(extract_after_marker(raw, GAP_FILL_MARKER).split())
+        text = _MARKER_RE.sub("", text).strip().strip('"«»')
+
+        refusal = (not text or text.upper().rstrip(".!") in ("НЕТ", "NO", "NONE")
+                   or len(text.split()) < 2)
+        if refusal:
+            log.info("  ПРОПУСК %.1fс: восстановить не удалось, оставляю маркер", duration)
+            result.append(item)
+            continue
+        # Слишком длинный ответ — признак того, что модель ушла в сочинение
+        # вместо восстановления связки; такой результат не берём.
+        if len(text.split()) > high * 3:
+            log.warning("  ПРОПУСК %.1fс: ответ слишком длинный (%d слов при лимите ~%d) — "
+                        "похоже на сочинение, оставляю маркер",
+                        duration, len(text.split()), high)
+            result.append(item)
+            continue
+        # Модель часто «восстанавливает» пропуск, просто переписав соседний
+        # блок. Это не восстановление содержания, а ровно тот же дубль, с
+        # которым борется дедупликация, — только созданный нами самими.
+        neighbours = [i["text"] for i in
+                      timeline[max(0, idx - context_blocks): idx + 1 + context_blocks]
+                      if i["type"] == "speech"]
+        norm_text = normalize_for_compare(text)
+        if any(difflib.SequenceMatcher(None, norm_text,
+                                       normalize_for_compare(n)).ratio() >= 0.8
+               for n in neighbours):
+            log.warning("  ПРОПУСК %.1fс: ответ почти дословно повторяет соседний блок — "
+                        "это не восстановление, оставляю маркер", duration)
+            result.append(item)
+            continue
+        log.info("  ПРОПУСК %.1fс ВОССТАНОВЛЕН: %r", duration, text[:90])
+        result.append({"type": "speech", "text": text, "restored_gap": True,
+                       "duration_hint": duration})
+        filled += 1
+    return result, filled
 
 
 def count_blocks(timeline: list):
@@ -287,9 +1057,158 @@ def count_blocks(timeline: list):
     return s, p
 
 
-async def synthesize(ssml: str, voice: str, out_path: str) -> None:
-    comm = edge_tts.Communicate(ssml, voice)
-    await comm.save(out_path)
+def count_lost(timeline: list) -> int:
+    """Сколько утраченных фрагментов осталось невосстановленными."""
+    return sum(1 for t in timeline if t["type"] == "lost")
+
+
+async def synth_block_to_file(text: str, voice: str, rate_percent: int, out_path: str,
+                              log: logging.Logger = None) -> None:
+    """edge-tts иногда падает с NoAudioReceived на ровном месте (сервис
+    Microsoft), поэтому пробуем несколько раз перед тем, как сдаться."""
+    rate = f"{rate_percent:+d}%"
+    last_exc = None
+    for attempt in range(3):
+        try:
+            comm = edge_tts.Communicate(text, voice, rate=rate)
+            await comm.save(out_path)
+            return
+        except Exception as e:
+            last_exc = e
+            if log:
+                log.warning("edge-tts не вернул аудио (попытка %d/3): %s", attempt + 1, e)
+            await asyncio.sleep(1.5)
+    raise last_exc
+
+
+def decode_mp3_to_pcm(path: str, target_sr: int = TTS_SAMPLE_RATE) -> np.ndarray:
+    """Декодирует mp3 в моно PCM int16 на фиксированной частоте дискретизации."""
+    container = av.open(path)
+    stream = container.streams.audio[0]
+    resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=target_sr)
+    chunks = []
+    for frame in container.decode(stream):
+        for rframe in resampler.resample(frame):
+            chunks.append(rframe.to_ndarray().reshape(-1))
+    for rframe in resampler.resample(None):
+        chunks.append(rframe.to_ndarray().reshape(-1))
+    container.close()
+    if not chunks:
+        return np.zeros(0, dtype=np.int16)
+    return np.concatenate(chunks).astype(np.int16)
+
+
+def decode_audio_to_pcm(path: str):
+    """Декодирует ЛЮБОЙ аудиофайл в моно PCM int16 в ЕГО СОБСТВЕННОЙ частоте
+    дискретизации. Возвращает (pcm, sample_rate). Нужно для анализа энергии
+    в промежутках без распознанной речи (см. make_gap_classifier), где важны
+    исходные тайминги, а не частота TTS."""
+    container = av.open(path)
+    stream = container.streams.audio[0]
+    sample_rate = stream.rate
+    resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono",
+                                                  rate=sample_rate)
+    chunks = []
+    for frame in container.decode(stream):
+        for rframe in resampler.resample(frame):
+            chunks.append(rframe.to_ndarray().reshape(-1))
+    for rframe in resampler.resample(None):
+        chunks.append(rframe.to_ndarray().reshape(-1))
+    container.close()
+    if not chunks:
+        return np.zeros(0, dtype=np.int16), sample_rate
+    return np.concatenate(chunks).astype(np.int16), sample_rate
+
+
+def make_silence(duration_s: float, target_sr: int = TTS_SAMPLE_RATE) -> np.ndarray:
+    return np.zeros(max(0, int(round(duration_s * target_sr))), dtype=np.int16)
+
+
+def encode_pcm_to_mp3(pcm: np.ndarray, sample_rate: int, out_path: str) -> None:
+    container = av.open(out_path, mode="w")
+    stream = container.add_stream("libmp3lame", rate=sample_rate)
+    stream.layout = "mono"
+    chunk = 4096
+    idx = 0
+    n = len(pcm)
+    pts = 0
+    while idx < n:
+        block = pcm[idx: idx + chunk]
+        frame = av.AudioFrame.from_ndarray(block.reshape(1, -1), format="s16", layout="mono")
+        frame.rate = sample_rate
+        frame.pts = pts
+        for packet in stream.encode(frame):
+            container.mux(packet)
+        pts += block.shape[0]
+        idx += chunk
+    for packet in stream.encode(None):
+        container.mux(packet)
+    container.close()
+
+
+async def render_timeline(timeline: list, voice: str, rate_percent: int,
+                          tmp_dir: str, log: logging.Logger, jobs: int = 6):
+    """Синтезирует каждый блок речи по отдельности (обычный текст, без SSML —
+    edge-tts экранирует и озвучивает SSML-теги буквально, поэтому реальные
+    паузы вставляются как настоящая тишина между PCM-кусками, а не через
+    <break>). Возвращает (итоговый PCM, суммарная длительность речи в сек).
+
+    Блоки синтезируются ПАРАЛЛЕЛЬНО (до `jobs` одновременных запросов):
+    edge-tts — сетевой сервис, время на блок почти целиком уходит на
+    ожидание ответа, а не на счёт. Порядок сборки при этом строго
+    сохраняется, потому что склейка идёт по заранее построенному плану, а
+    не по порядку завершения задач. Это основной резерв скорости всего
+    конвейера: при подгонке тайминга синтез выполняется дважды."""
+    # 1. План: что и в каком порядке склеивать. Синтез ещё не начат.
+    plan = []           # ("silence", секунды) | ("speech", номер_блока)
+    speech_jobs = []    # (номер_блока, текст)
+    prev_was_speech = False
+    for item in timeline:
+        if item["type"] in ("pause", "lost"):
+            # Невосстановленный пропуск озвучивается тишиной той же
+            # длительности: содержание утрачено безвозвратно, но временнáя
+            # структура передачи сохраняется.
+            plan.append(("silence", item["duration"]))
+            prev_was_speech = False
+            continue
+        text = item["text"].strip()
+        if not text:
+            continue
+        if prev_was_speech:
+            # короткая техническая пауза между соседними речевыми блоками без
+            # явной паузы в оригинале — иначе слова из разных вызовов TTS
+            # склеиваются встык.
+            plan.append(("silence", 0.12))
+        block_no = len(speech_jobs)
+        speech_jobs.append((block_no, text))
+        plan.append(("speech", block_no))
+        prev_was_speech = True
+
+    # 2. Параллельный синтез с ограничением одновременных запросов —
+    # без ограничения edge-tts на десятках блоков начинает отвечать
+    # ошибками, и ретраи съедают весь выигрыш.
+    semaphore = asyncio.Semaphore(max(1, jobs))
+
+    async def synth(block_no: int, text: str) -> np.ndarray:
+        async with semaphore:
+            tmp_path = os.path.join(tmp_dir, f"block_{rate_percent:+d}_{block_no:03d}.mp3")
+            await synth_block_to_file(text, voice, rate_percent, tmp_path, log=log)
+            return decode_mp3_to_pcm(tmp_path)
+
+    rendered = await asyncio.gather(*(synth(n, t) for n, t in speech_jobs))
+
+    # 3. Сборка строго по плану.
+    pieces = []
+    speech_duration = 0.0
+    for kind, value in plan:
+        if kind == "silence":
+            pieces.append(make_silence(value))
+        else:
+            pcm = rendered[value]
+            pieces.append(pcm)
+            speech_duration += len(pcm) / TTS_SAMPLE_RATE
+    combined = np.concatenate(pieces) if pieces else np.zeros(0, dtype=np.int16)
+    return combined, speech_duration
 
 
 def main():
@@ -301,20 +1220,60 @@ def main():
     ap.add_argument("--device", default="cuda", choices=["cuda", "cpu"])
     ap.add_argument("--compute-type", default="float16")
     ap.add_argument("--ollama-url", default="http://localhost:11434")
-    ap.add_argument("--ollama-model", default="qwen2.5:7b")
+    ap.add_argument("--ollama-model", default="qwen3.5:9b",
+                    help="основная модель Ollama. qwen3.5:9b переводит заметно "
+                    "точнее qwen2.5:7b (см. res.md, сравнительный замер)")
+    ap.add_argument("--fallback-model", default="qwen2.5:7b",
+                    help="резервная модель для перевода, если основная не проходит проверку "
+                    "на транслитерацию за 3 попытки (пустая строка отключает резерв)")
     ap.add_argument("--voice", default="ru-RU-DmitryNeural")
     ap.add_argument("--pause-gap", type=float, default=2.5,
                     help="минимальная пауза, считающаяся паузой (сек)")
     ap.add_argument("--log-file", help="путь к логу (по умолчанию <имя>_pipeline.log рядом с выходом)")
     ap.add_argument("--keep-intermediate", action="store_true", default=True,
                     help="сохранять промежуточные файлы (включено по умолчанию)")
+    ap.add_argument("--no-verify", action="store_true",
+                    help="отключить само-проверку восстановления/перевода LLM на выдумки (2 доп. запроса к Ollama)")
+    ap.add_argument("--no-shorten", action="store_true",
+                    help="не сокращать перевод, когда поправка скорости речи "
+                    "упёрлась в предел (тогда останется ошибка тайминга)")
+    ap.add_argument("--no-timing-align", action="store_true",
+                    help="отключить подгонку скорости речи под длительность оригинала (2-й проход синтеза)")
+    ap.add_argument("--rate-clamp", type=float, default=40.0,
+                    help="макс. |изменение скорости речи| в процентах при подгонке тайминга (по умолчанию 40)")
+    ap.add_argument("--tts-jobs", type=int, default=6,
+                    help="сколько блоков озвучивать параллельно (edge-tts — сетевой сервис, "
+                    "время уходит на ожидание ответа; по умолчанию 6)")
+    ap.add_argument("--no-warmup", action="store_true",
+                    help="не прогревать модель Ollama в фоне во время работы Whisper")
+    ap.add_argument("--word-conf", type=float, default=0.4,
+                    help="порог УВЕРЕННОСТИ слова (вероятность 0..1): ниже — слово "
+                    "считается неразобранным и помечается [...] для восстановления "
+                    "(по умолчанию 0.4)")
+    ap.add_argument("--segment-conf", type=float, default=-0.8,
+                    help="порог средней логарифмической вероятности сегмента: ниже — "
+                    "весь блок помечается как требующий восстановления (по умолчанию -0.8)")
+    ap.add_argument("--no-gap-fill", action="store_true",
+                    help="не восстанавливать содержимое утраченных фрагментов "
+                    "отдельным запросом к LLM (по одному на каждый пропуск)")
+    ap.add_argument("--min-language-prob", type=float, default=0.5,
+                    help="ниже этой уверенности определения языка выдаётся "
+                    "предупреждение: скорее всего распознана не речь, а шум")
+    ap.add_argument("--no-gap-detect", action="store_true",
+                    help="не отличать провалы сигнала от пауз диктора (тогда все "
+                    "промежутки считаются паузами, как раньше)")
+    ap.add_argument("--gap-margin", type=float, default=0.35,
+                    help="доля пути от уровня ШУМА к уровню РЕЧИ, выше которой "
+                    "промежуток без распознанной речи считается провалом "
+                    "разборчивости, а не паузой. Прежний флаг --gap-energy-ratio "
+                    "считал долю от СРЕДНЕЙ энергии записи и в шумной записи "
+                    "объявлял пропуском почти каждую паузу")
     args = ap.parse_args()
 
     if not os.path.isfile(args.audio):
         sys.exit(f"Файл не найден: {args.audio}")
 
     stem = os.path.splitext(os.path.basename(args.audio))[0]
-    out_dir = os.path.dirname(os.path.abspath(args.output or "")) or os.path.dirname(os.path.abspath(args.audio))
     output = args.output or os.path.join(os.path.dirname(os.path.abspath(args.audio)), f"{stem}_ru.mp3")
     log_file = args.log_file or os.path.join(os.path.dirname(output) or ".", f"{stem}_pipeline.log")
     work_dir = os.path.dirname(output)
@@ -327,7 +1286,18 @@ def main():
 
     t0 = time.time()
 
-    # --- Шаг 1: Whisper ---
+    # Прогрев Ollama в фоне: первый запрос к модели включает её загрузку в
+    # память (для 7B — единицы-десятки секунд). Whisper в это время всё
+    # равно грузится и считает на GPU, так что ожидание совмещается и
+    # холодный старт LLM перестаёт добавляться к общему времени прогона.
+    warmup_thread = None
+    if not args.no_warmup:
+        warmup_thread = threading.Thread(
+            target=warm_up_ollama,
+            args=(args.ollama_url, args.ollama_model, log),
+            daemon=True)
+        warmup_thread.start()
+
     log.info("[1/5] Загрузка Whisper %s (%s/%s)...", args.whisper_size, args.device, args.compute_type)
     model = WhisperModel(args.whisper_size, device=args.device, compute_type=args.compute_type)
     log.info("[1/5] Транскрибация...")
@@ -341,25 +1311,68 @@ def main():
     segments_list = list(segments)
     log.info("Язык: %s (%.2f), сегментов: %d", info.language, info.language_probability, len(segments_list))
 
-    # --- Шаг 2: Таймлайн ---
     log.info("[2/5] Построение таймлайна (паузы >= %.1fс)...", args.pause_gap)
+    # Классификатор промежутков смотрит в сам звук и отличает настоящую
+    # паузу диктора от провала разборчивости: если сигнал в промежутке был,
+    # значит там потерян фрагмент передачи, и его должна восстанавливать LLM.
+    gap_classifier = None if args.no_gap_detect else make_gap_classifier(
+        args.audio, log, margin=args.gap_margin)
     timeline = build_timeline(segments_list, args.pause_gap,
-                              conf_threshold=-1.2, word_conf_threshold=-1.0, log=log)
+                              conf_threshold=args.segment_conf,
+                              word_conf_threshold=args.word_conf, log=log,
+                              gap_classifier=gap_classifier)
     s, p = count_blocks(timeline)
-    log.info("Таймлайн: %d элементов (речь: %d, пауз: %d)", len(timeline), s, p)
+    original_speech_count = s
+    lost_fragments_detected = count_lost(timeline)
+    unclear_words_detected = sum(t.get("unclear_words", 0) for t in timeline
+                                 if t["type"] == "speech")
+    low_confidence_count = sum(1 for t in timeline if t["type"] == "speech" and not t.get("filled", True))
+    log.info("Таймлайн: %d элементов (речь: %d, пауз: %d, ПРОПУСКОВ: %d)",
+             len(timeline), s, p, lost_fragments_detected)
+    log.info("К восстановлению: неразобранных слов %d, неуверенных блоков %d, "
+             "утраченных фрагментов %d (%.1fс)",
+             unclear_words_detected, low_confidence_count, lost_fragments_detected,
+             sum(t["duration"] for t in timeline if t["type"] == "lost"))
+
+    total_pause_duration = sum(t["duration"] for t in timeline if t["type"] == "pause")
+    total_audio_duration = getattr(info, "duration", None) or (
+        segments_list[-1].end if segments_list else 0.0)
+    target_speech_duration = max(0.0, total_audio_duration - total_pause_duration)
+    log.info("Длительность аудио: %.1fс, пауз: %.1fс, целевая длительность речи: %.1fс",
+             total_audio_duration, total_pause_duration, target_speech_duration)
 
     if args.keep_intermediate:
         with open(os.path.join(work_dir, f"{stem}_timeline.json"), "w", encoding="utf-8") as f:
             json.dump(timeline, f, ensure_ascii=False, indent=1)
 
+    # Код-уровневая дедупликация СРАЗУ на сыром таймлайне, до LLM — это
+    # основной механизм устранения AM-дублей (надёжное формальное сходство
+    # текста), а не только страховка после LLM, как раньше. Уменьшает
+    # объём и когнитивную нагрузку промпта восстановления: LLM больше не
+    # обязана сама находить дубликаты с нуля, только досматривать то, что
+    # код мог пропустить (например, из-за сильно разного написания).
+    # Схлопывание повторов ВНУТРИ блоков — до межблочной дедупликации:
+    # зацикливание, уместившееся в один сегмент Whisper, иначе не видит
+    # никто. На реальном эфире это единственная защита от 17-секундного
+    # блока, целиком состоящего из дважды повторённой фразы.
+    timeline, internal_repeats_collapsed = collapse_repeats_in_timeline(timeline, log)
+    if internal_repeats_collapsed:
+        log.info("Схлопнуто повторов внутри блоков: %d", internal_repeats_collapsed)
+
+    pre_deduped = merge_duplicates(timeline)
+    s_pre, p_pre = count_blocks(pre_deduped)
+    log.info("Код-уровневая дедупликация ДО LLM: речь %d -> %d, пауз %d -> %d",
+             s, s_pre, p, p_pre)
+
     client = OpenAI(base_url=args.ollama_url + "/v1", api_key="ollama")
 
-    # --- Шаг 3: Восстановление через LLM ---
     log.info("[3/5] Восстановление текста через %s...", args.ollama_model)
     blocks = []
-    for n, item in enumerate(timeline):
+    for n, item in enumerate(pre_deduped):
         if item["type"] == "pause":
             blocks.append(f"БЛОК {n}: [[ПАУЗА {item['duration']}с]]")
+        elif item["type"] == "lost":
+            blocks.append(f"БЛОК {n}: [[ПРОПУСК {item['duration']}с]]")
         else:
             filled = "(уверенно)" if item.get("filled") else "(нужно восстановить)"
             blocks.append(f"БЛОК {n}: [{item['start']}с-{item['end']}с] {item['text']} {filled}")
@@ -369,54 +1382,349 @@ def main():
         user=RESTORE_PROMPT.format(lang_hint=lang_hint, timeline_text="\n".join(blocks)),
         temperature=0.6, log=log)
     log.info("Сырой ответ восстановления:\n%s", restore_raw)
-    restored = merge_duplicates(parse_llm_timeline(clean_response(restore_raw)))
+    restored = merge_duplicates(parse_llm_timeline(clean_response(extract_after_marker(restore_raw, RESTORE_MARKER))))
     if not restored:
         log.warning("Восстановление вернуло пусто — использую таймлайн как есть.")
-        restored = [dict(t) for t in timeline]
+        restored = [dict(t) for t in pre_deduped]
+    original_pause_durations = [t["duration"] for t in pre_deduped if t["type"] == "pause"]
+    original_lost_durations = [t["duration"] for t in pre_deduped if t["type"] == "lost"]
+    restored, removed1 = apply_pause_filter(restored, original_pause_durations, log,
+                                            allowed_lost=original_lost_durations)
+    invented_pauses_removed = removed1
     s, p = count_blocks(restored)
+    restored_speech_count = s
+    # Главный показатель заявленной функции метода: сколько утраченных
+    # фрагментов LLM смогла восстановить по контексту, а сколько осталось
+    # честно помеченными как невосстановимые.
+    lost_remaining = count_lost(restored)
+    lost_filled = max(0, lost_fragments_detected - lost_remaining)
+    unclear_remaining = timeline_to_text(restored).count("[...]")
+    unclear_filled = max(0, unclear_words_detected - unclear_remaining)
     log.info("После восстановления: речь %d, пауз %d", s, p)
+
+    # --- Шаг 3a: восстановление содержимого утраченных фрагментов ---
+    # Отдельный проход по каждому [[ПРОПУСК]]: узкая задача решается
+    # локальной моделью заметно лучше, чем та же задача внутри общего
+    # промпта восстановления.
+    if not args.no_gap_fill and lost_remaining:
+        log.info("[3a/5] Восстановление содержимого пропусков (%d шт., %.1fс)...",
+                 lost_remaining, sum(t["duration"] for t in restored if t["type"] == "lost"))
+        restored, lost_filled = restore_gaps_with_llm(
+            client, args.ollama_model, restored, lang_hint, log)
+        lost_remaining = count_lost(restored)
+        restored_speech_count = count_blocks(restored)[0]
+
+    if not args.no_verify:
+        log.info("[3b/5] Само-проверка восстановления на выдумки...")
+        restored = verify_with_llm(
+            client, args.ollama_model, VERIFY_RESTORE_PROMPT,
+            {"original_text": timeline_to_text(pre_deduped), "restored_text": timeline_to_text(restored)},
+            restored, "restore", log)
+        restored, removed2 = apply_pause_filter(restored, original_pause_durations, log,
+                                                allowed_lost=original_lost_durations)
+        invented_pauses_removed += removed2
+        restored_speech_count = count_blocks(restored)[0]
+
+    # Пересчёт ПОСЛЕ всех этапов восстановления, включая само-проверку.
+    # Раньше счётчики фиксировались сразу после общего прохода, и отчёт
+    # завышал результат: на реальной записи проверка вернула [...] на место
+    # уже подставленного слова, а в отчёте по-прежнему стояло «восстановлено
+    # 3 из 3».
+    lost_remaining = count_lost(restored)
+    lost_filled = max(0, lost_fragments_detected - lost_remaining)
+    unclear_remaining = timeline_to_text(restored).count("[...]")
+    unclear_filled = max(0, unclear_words_detected - unclear_remaining)
+    log.info("ВОССТАНОВЛЕНО: слов %d из %d, утраченных фрагментов %d из %d "
+             "(осталось невосстановимыми: %d)",
+             unclear_filled, unclear_words_detected,
+             lost_filled, lost_fragments_detected, lost_remaining)
 
     if args.keep_intermediate:
         with open(os.path.join(work_dir, f"{stem}_restored.txt"), "w", encoding="utf-8") as f:
             for item in restored:
-                f.write(f"[[ПАУЗА {item['duration']}с]]\n" if item["type"] == "pause"
-                        else f"{item['text']}\n")
+                f.write(item_to_text(item) + "\n")
 
     # --- Шаг 4: Перевод ---
+    blocks_text = timeline_to_text(restored)
+    restored_pause_durations = [t["duration"] for t in restored if t["type"] == "pause"]
+    restored_lost_durations = [t["duration"] for t in restored if t["type"] == "lost"]
+
+    def translation_quality_ok(text: str) -> bool:
+        """Единый детерминированный критерий «это действительно русский
+        перевод, а не транслитерация/соседний славянский язык». Используется
+        и при отборе попыток перевода, и при приёмке правок само-проверки —
+        иначе проверка той же моделью могла молча заменить прошедший
+        контроль перевод на не прошедший."""
+        return cyrillic_ratio(text) >= 0.5 and looks_like_russian(text)
+
+    fallback_warmed = []
+
+    def start_fallback_warmup():
+        """Однократно запускает фоновый прогрев резервной модели."""
+        if fallback_warmed or args.no_warmup or not args.fallback_model:
+            return
+        if args.fallback_model == args.ollama_model:
+            return
+        fallback_warmed.append(True)
+        threading.Thread(
+            target=warm_up_ollama,
+            args=(args.ollama_url, args.fallback_model, log),
+            daemon=True).start()
+
+    def try_translate(model: str, max_attempts: int):
+        """Пробует перевести до max_attempts раз одной моделью, отбрасывая
+        попытки, не прошедшие детерминированную проверку на транслитерацию.
+        Возвращает (результат_или_None, сколько_попыток_потрачено, прошла_ли_проверка)."""
+        nonlocal invented_pauses_removed
+        best_candidate = None
+        for attempt in range(max_attempts):
+            translate_raw = chat(
+                client, model,
+                system="Ответ должен быть на русском языке, без китайских символов.",
+                user=TRANSLATE_PROMPT.format(blocks_text=blocks_text),
+                temperature=0.2, log=log)
+            log.info("Сырой ответ перевода (%s, попытка %d/%d):\n%s",
+                     model, attempt + 1, max_attempts, translate_raw)
+            translate_raw = extract_after_marker(translate_raw, TRANSLATE_MARKER)
+            candidate = strip_pause_markers(parse_llm_timeline(clean_response(translate_raw)), log)
+            candidate, removed = apply_pause_filter(candidate, restored_pause_durations, log,
+                                                    allowed_lost=restored_lost_durations)
+            invented_pauses_removed += removed
+            if not candidate:
+                log.warning("Перевод (%s) вернул пусто (попытка %d/%d).", model, attempt + 1, max_attempts)
+                continue
+            candidate_text = timeline_to_text(candidate)
+            ratio = cyrillic_ratio(candidate_text)
+            best_candidate = candidate
+            if translation_quality_ok(candidate_text):
+                return candidate, attempt + 1, True
+            foreign_count, _ = foreign_cyrillic_stats(candidate_text)
+            if ratio < 0.5:
+                reason = "доля кириллицы %.0f%%" % (ratio * 100)
+            elif foreign_count:
+                reason = ("%d нерусских кириллических букв (сползание в украинский/белорусский)"
+                          % foreign_count)
+            else:
+                reason = "похоже на фонетическую транслитерацию, а не перевод"
+            log.warning("Перевод (%s) не похож на настоящий русский (%s, попытка %d/%d) — пробую снова.",
+                        model, reason, attempt + 1, max_attempts)
+            # Первая же неудача — верный признак, что дело кончится резервной
+            # моделью. Начинаем грузить её в фоне прямо сейчас: холодный
+            # старт llama3.2:3b занимал 42с и целиком ложился на первый
+            # запрос к ней, хотя мог совместиться с оставшимися попытками.
+            start_fallback_warmup()
+        return best_candidate, max_attempts, False
+
     log.info("[4/5] Перевод на русский через %s...", args.ollama_model)
-    blocks_text = "\n".join(
-        f"[[ПАУЗА {item['duration']}с]]" if item["type"] == "pause" else item["text"]
-        for item in restored)
-    translate_raw = chat(
-        client, args.ollama_model,
-        system="Ответ должен быть на русском языке, без китайских символов.",
-        user=TRANSLATE_PROMPT.format(blocks_text=blocks_text),
-        temperature=0.2, log=log)
-    log.info("Сырой ответ перевода:\n%s", translate_raw)
-    translated = strip_pause_markers(parse_llm_timeline(clean_response(translate_raw)), log)
+    translated, translation_attempts_used, translation_passed_check = try_translate(args.ollama_model, 3)
+    translation_model_used = args.ollama_model
+
+    if not translation_passed_check and args.fallback_model and args.fallback_model != args.ollama_model:
+        log.warning("[4/5] %s не смогла перевести адекватно за %d попыток — пробую резервную модель %s...",
+                    args.ollama_model, translation_attempts_used, args.fallback_model)
+        fallback_candidate, fallback_attempts, fallback_passed = try_translate(args.fallback_model, 3)
+        translation_attempts_used += fallback_attempts
+        if fallback_passed or (fallback_candidate and not translated):
+            translated = fallback_candidate
+            translation_passed_check = fallback_passed
+            translation_model_used = args.fallback_model
+
     if not translated:
-        log.warning("Перевод вернул пусто — использую восстановленный текст.")
+        log.warning("Перевод вернул пусто во всех попытках — использую восстановленный текст.")
         translated = [dict(t) for t in restored]
+        translation_model_used = None
     s, p = count_blocks(translated)
-    log.info("После перевода: речь %d, пауз %d", s, p)
+    log.info("После перевода (модель: %s): речь %d, пауз %d", translation_model_used, s, p)
+
+    if not args.no_verify:
+        log.info("[4b/5] Само-проверка перевода на искажения смысла...")
+        translated = verify_with_llm(
+            client, args.ollama_model, VERIFY_TRANSLATE_PROMPT,
+            {"original_text": timeline_to_text(restored), "translated_text": timeline_to_text(translated)},
+            translated, "translate", log,
+            validator=translation_quality_ok if translation_passed_check else None)
+        translated, removed = apply_pause_filter(translated, restored_pause_durations, log,
+                                                 allowed_lost=restored_lost_durations)
+        invented_pauses_removed += removed
 
     if args.keep_intermediate:
         with open(os.path.join(work_dir, f"{stem}_translated.txt"), "w", encoding="utf-8") as f:
             for item in translated:
-                f.write(f"[[ПАУЗА {item['duration']}с]]\n" if item["type"] == "pause"
-                        else f"{item['text']}\n")
+                f.write(item_to_text(item) + "\n")
 
-    # --- Шаг 5: SSML + TTS ---
-    log.info("[5/5] Сборка SSML и озвучка (%s)...", args.voice)
-    ssml = build_ssml(translated)
-    log.info("SSML:\n%s", ssml)
+    # --- Шаг 5: TTS с настоящими паузами (без SSML — edge-tts озвучивает
+    # <break> буквально как текст, поэтому паузы вставляются как тишина
+    # между декодированными PCM-кусками) ---
+    log.info("[5/5] Озвучка (%s)...", args.voice)
+    with tempfile.TemporaryDirectory(prefix="pipeline_tts_", ignore_cleanup_errors=True) as tmp_dir:
+        pcm, speech_duration = asyncio.run(
+            render_timeline(translated, args.voice, 0, tmp_dir, log, jobs=args.tts_jobs))
+        log.info("Проход 1: длительность речи %.1fс (цель %.1fс)", speech_duration, target_speech_duration)
+
+        rate_percent = 0
+        rate_clamped = False
+        translation_shortened = False
+        if not args.no_timing_align and speech_duration > 0 and target_speech_duration > 0:
+            # edge-tts "rate": положительный % = говорить быстрее => короче.
+            # Если синтез длиннее цели (speech_duration > target), нужна
+            # положительная поправка, чтобы ускорить речь и сократить длительность.
+            rate_percent = int(round(((speech_duration / target_speech_duration) - 1) * 100))
+            wanted_rate = rate_percent
+            rate_percent = max(-int(args.rate_clamp), min(int(args.rate_clamp), rate_percent))
+            # Поправка упёрлась в потолок: уложиться в длительность оригинала
+            # уже невозможно. Молча оставлять заметную ошибку тайминга нельзя,
+            # иначе она выглядит как дефект подгонки, а не как предел метода.
+            # Типичный случай — китайский оригинал: русский перевод длиннее
+            # настолько, что даже +40% скорости не хватает.
+            rate_clamped = wanted_rate != rate_percent
+            if rate_clamped:
+                log.warning("Подгонка тайминга упёрлась в предел ±%d%% (требовалось %+d%%): "
+                            "перевод слишком отличается по длине от оригинала.",
+                            int(args.rate_clamp), wanted_rate)
+
+            # Перевод длиннее, чем можно ускорить речью — сокращаем САМ
+            # ТЕКСТ, как это делается в автодубляже, вместо того чтобы
+            # тянуть скорость за предел разборчивости.
+            if rate_clamped and wanted_rate > 0 and not args.no_shorten:
+                current_words = len(timeline_to_text(translated).split())
+                ratio = target_speech_duration / max(speech_duration, 0.1)
+                target_words = max(1, int(current_words * ratio))
+                # Поблочный бюджет вместо общего: «сократи 59 слов до 33»
+                # модель девяти миллиардов не выполняет — возвращает текст
+                # без изменений. Та же задача, разложенная по строкам с
+                # конкретным числом слов на каждую, выполнима.
+                numbered = []
+                for item in translated:
+                    if item["type"] != "speech":
+                        numbered.append(item_to_text(item))
+                        continue
+                    have = len(item["text"].split())
+                    need = max(2, int(have * ratio))
+                    numbered.append(f"{item['text']} (сейчас {have} слов, нужно {need})")
+                log.info("[5/5] Сокращаю перевод: %d слов -> ~%d, чтобы уложиться "
+                         "в длительность оригинала", current_words, target_words)
+                raw_short = chat(client, args.ollama_model, system="",
+                                 user=SHORTEN_PROMPT.format(lines=chr(10).join(numbered)),
+                                 temperature=0.2, log=log)
+                candidate = strip_pause_markers(parse_llm_timeline(clean_response(
+                    strip_label_preamble(extract_after_marker(raw_short, SHORTEN_MARKER)))), log)
+                candidate, _ = apply_pause_filter(candidate, restored_pause_durations, log,
+                                                  allowed_lost=restored_lost_durations)
+                log.info("Сырой ответ сокращения:\n%s", raw_short)
+                cand_text = timeline_to_text(candidate)
+                # Приёмка по БЛОКАМ, а не по словам: терять слова — это и
+                # есть цель сокращения, а вот потеря целых блоков означает
+                # выброшенное содержание. Прежняя проверка по доле слов
+                # браковала вполне годные сокращения.
+                blocks_before = count_blocks(translated)[0]
+                blocks_after = count_blocks(candidate)[0]
+                if (candidate and translation_quality_ok(cand_text)
+                        and blocks_after >= blocks_before - 1
+                        and len(cand_text.split()) < current_words):
+                    translated = candidate
+                    shortened_words = len(cand_text.split())
+                    log.info("Перевод сокращён до %d слов, пересинтез.", shortened_words)
+                    pcm, speech_duration = asyncio.run(
+                        render_timeline(translated, args.voice, 0, tmp_dir,
+                                        log, jobs=args.tts_jobs))
+                    rate_percent = int(round(((speech_duration / target_speech_duration) - 1) * 100))
+                    rate_percent = max(-int(args.rate_clamp),
+                                       min(int(args.rate_clamp), rate_percent))
+                    translation_shortened = True
+                else:
+                    log.warning("Сокращение перевода отклонено: блоков было %d, стало %d; "
+                                "слов было %d, стало %d.",
+                                count_blocks(translated)[0], count_blocks(candidate)[0],
+                                current_words, len(cand_text.split()))
+            if abs(rate_percent) >= 3:
+                log.info("Подгонка тайминга: перерендер речи со скоростью %+d%%", rate_percent)
+                pcm, speech_duration = asyncio.run(
+                    render_timeline(translated, args.voice, rate_percent, tmp_dir, log, jobs=args.tts_jobs))
+                log.info("Проход 2: длительность речи %.1fс (цель %.1fс)", speech_duration, target_speech_duration)
+            else:
+                log.info("Подгонка тайминга: расхождение <3%%, второй проход не требуется")
+                rate_percent = 0
+
+    encode_pcm_to_mp3(pcm, TTS_SAMPLE_RATE, output)
+
     if args.keep_intermediate:
-        with open(os.path.join(work_dir, f"{stem}_ssml.xml"), "w", encoding="utf-8") as f:
-            f.write(ssml)
+        with open(os.path.join(work_dir, f"{stem}_timing_plan.txt"), "w", encoding="utf-8") as f:
+            f.write(f"# применённая скорость речи: {rate_percent:+d}%\n")
+            f.write(f"# целевая длительность речи: {target_speech_duration:.1f}с, "
+                    f"фактическая: {speech_duration:.1f}с\n\n")
+            f.write(timeline_to_text(translated))
 
-    asyncio.run(synthesize(ssml, args.voice, output))
+    elapsed = time.time() - t0
+    timing_error_pct = (abs(speech_duration - target_speech_duration) / target_speech_duration * 100
+                        if target_speech_duration > 0 else None)
+    report = {
+        "input_audio": args.audio,
+        "output_audio": output,
+        "detected_language": info.language,
+        "language_probability": round(info.language_probability, 3),
+        "language_confident": bool(info.language_probability >= args.min_language_prob),
+        "audio_duration_s": round(total_audio_duration, 1),
+        "whisper_raw_segments": len(segments_list),
+        "timeline_speech_blocks": original_speech_count,
+        "low_confidence_segments": low_confidence_count,
+        "internal_repeats_collapsed": internal_repeats_collapsed,
+        "unclear_words_detected": unclear_words_detected,
+        "unclear_words_filled_by_llm": unclear_filled,
+        "lost_fragments_detected": lost_fragments_detected,
+        "lost_fragments_restored_by_llm": lost_filled,
+        "lost_fragments_unrecoverable": lost_remaining,
+        "pre_dedup_speech_blocks": s_pre,
+        "duplicate_blocks_merged_pre_llm": original_speech_count - s_pre,
+        "restored_speech_blocks": restored_speech_count,
+        # Разность числа блоков может уйти в МИНУС: LLM иногда разбивает
+        # один блок на несколько, и тогда «объединено дублей: -1» — это не
+        # отрицательное число дублей, а обратное событие. В таблице
+        # результатов такая клетка выглядит ошибкой отчёта, поэтому оба
+        # события считаются по отдельности и каждое неотрицательно.
+        "duplicate_blocks_merged_total": max(
+            0, original_speech_count - restored_speech_count),
+        "llm_split_speech_blocks": max(
+            0, restored_speech_count - original_speech_count),
+        "invented_pauses_removed": invented_pauses_removed,
+        "translation_attempts_used": translation_attempts_used,
+        "translation_passed_language_check": translation_passed_check,
+        "translation_model_used": translation_model_used,
+        "target_speech_duration_s": round(target_speech_duration, 1),
+        "final_speech_duration_s": round(speech_duration, 1),
+        "timing_error_percent": round(timing_error_pct, 1) if timing_error_pct is not None else None,
+        "applied_rate_percent": rate_percent,
+        "rate_clamp_saturated": bool(rate_clamped),
+        "translation_shortened_for_timing": bool(translation_shortened),
+        "elapsed_seconds": round(elapsed, 1),
+    }
+    if args.keep_intermediate:
+        with open(os.path.join(work_dir, f"{stem}_report.json"), "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+    log.info("=== Итоговый отчёт ===\n%s", json.dumps(report, ensure_ascii=False, indent=2))
+
+    # Низкая уверенность определения языка — верный признак того, что
+    # Whisper распознавал не речь, а шум, и выдал галлюцинацию. Молча
+    # удалять такой блок нельзя (можно потерять настоящую речь), но
+    # пользователь обязан об этом знать.
+    if info.language_probability < args.min_language_prob:
+        log.warning("ВНИМАНИЕ: язык определён с низкой уверенностью "
+                    "(%s, %.2f при пороге %.2f). Обычно это значит, что в записи "
+                    "нет разборчивой речи, а расшифровка — галлюцинация "
+                    "распознавателя. Результат стоит проверить вручную.",
+                    info.language, info.language_probability, args.min_language_prob)
+
     log.info("Готово! Аудио сохранено: %s", output)
-    log.info("Всего заняло %.1f сек", time.time() - t0)
+    log.info("Всего заняло %.1f сек", elapsed)
+
+    # Явное предупреждение в самом конце вывода, а не только строкой
+    # WARNING где-то в середине лога: провалившая контроль качества
+    # озвучка внешне неотличима от нормальной, и без этого пользователь
+    # узнавал о браке, только прослушав результат.
+    if not translation_passed_check:
+        log.warning("ВНИМАНИЕ: перевод НЕ прошёл автоматический контроль качества "
+                    "(транслитерация вместо перевода или не русский язык). "
+                    "Озвучка сделана по тексту, который стоит проверить вручную: %s",
+                    os.path.join(work_dir, f"{stem}_translated.txt"))
 
 
 if __name__ == "__main__":

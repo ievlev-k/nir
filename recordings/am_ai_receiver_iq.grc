@@ -1,0 +1,616 @@
+options:
+  parameters:
+    author: nir
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: Записанный IQ -> АМ-тракт -> ИИ-восстановление -> чистая речь
+    copyright: ''
+    description: 'Схема приёма АМ-радиосвязи с ИИ-блоком восстановления речи в реальном времени. Приёмный
+      тракт: приём со сдвигом от паразитного пика, канальный фильтр, шумоподавитель, детектор огибающей,
+      развязка по постоянному току, статическое усиление (АРУ в АМ запрещена — она срезает огибающую,
+      в которой лежит речь). Записываются обе дорожки: принятая и восстановленная. Вариант со входом из
+      файла IQ (complex64) от make_rf_iq.py: весь АМ-тракт вместе с детектором проверяется без приёмника
+      — тюнер имеющегося RTL-SDR до СВ и КВ не достаёт.'
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: no_gui
+    hier_block_src_path: '.:'
+    id: am_ai_receiver_iq
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: АМ-приёмник с ИИ-восстановлением речи (вход из IQ-файла)
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 8.0
+    rotation: 0
+    state: enabled
+blocks:
+- name: audio_rate
+  id: variable
+  parameters:
+    comment: Звуковой тракт и edge-tts
+    value: '24000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 352
+    - 8.0
+    rotation: 0
+    state: enabled
+- name: chunk_sec
+  id: variable
+  parameters:
+    comment: Окно ИИ-обработки, с
+    value: '8.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 872
+    - 24.0
+    rotation: 0
+    state: enabled
+- name: freq
+  id: variable
+  parameters:
+    comment: При входе из файла не используется
+    value: 119.9933e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 504
+    - 16.0
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: Частота дискретизации приёмника
+    value: rf_frontend.samp_rate(mode)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 216
+    - 16.0
+    rotation: 0
+    state: enabled
+- name: ai_restore_0
+  id: epy_block
+  parameters:
+    _source_code: "import os\nimport sys\n\n# Блок живёт рядом со схемой, в recordings/realtime_ai_receiver.py.\n\
+      for _p in (os.getcwd(), r\"D:\\nir\\recordings\"):\n    if _p not in sys.path:\n        sys.path.insert(0,\
+      \ _p)\n\nimport realtime_ai_receiver as _rt\n\n\nclass blk(_rt.AIRestoreBlock):\n    \"\"\"AI restore:\
+      \ ASR + разметка потерь + восстановление + TTS\n\n    ИИ-блок схемы: на входе — демодулированное\
+      \ AM-аудио, на выходе —\n    восстановленная (пересинтезированная) речь.\n\n    Внутри: буферизация\
+      \ окнами по chunk_sec -> faster-whisper -> разметка\n    утраченного (неразобранные слова, провалы\
+      \ сигнала) и дедупликация\n    AM-дублей -> [опц. восстановление содержания и перевод через Ollama]\n\
+      \    -> пересинтез речи edge-tts.\n\n    Whisper грузится лениво, при первом окне, чтобы редактирование\
+      \ схемы\n    в gnuradio-companion не ждало загрузки модели.\n    \"\"\"\n\n    def __init__(self,\
+      \ chunk_sec=8.0, whisper_size='small', use_llm=False,\n                 translate=False, voice='ru-RU-DmitryNeural',\n\
+      \                 ollama_model='qwen3.5:9b'):\n        _rt.AIRestoreBlock.__init__(\n          \
+      \  self, model=None, chunk_sec=chunk_sec, use_llm=use_llm,\n            translate=translate, speak=True,\
+      \ voice=voice,\n            ollama_model=ollama_model, whisper_size=whisper_size)\n"
+    affinity: ''
+    alias: ''
+    chunk_sec: chunk_sec
+    comment: 'ИИ-блок: ASR -> разметка потерь и дедупликация -> [LLM-восстановление] -> пересинтез речи'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ollama_model: '''qwen3.5:9b'''
+    translate: 'False'
+    use_llm: 'False'
+    voice: '''ru-RU-DmitryNeural'''
+    whisper_size: '''small'''
+  states:
+    _io_cache: '(''ai_restore'', ''blk'', [(''chunk_sec'', ''8.0''), (''whisper_size'', "''small''"),
+      (''use_llm'', ''False''), (''translate'', ''False''), (''voice'', "''ru-RU-DmitryNeural''"), (''ollama_model'',
+      "''qwen3.5:9b''")], [(''0'', ''float'', 1)], [(''0'', ''float'', 1)], ''AI restore: ASR + разметка
+      потерь + восстановление + TTS\n\n    ИИ-блок схемы: на входе — демодулированное AM-аудио, на выходе
+      —\n    восстановленная (пересинтезированная) речь.\n\n    Внутри: буферизация окнами по chunk_sec
+      -> faster-whisper -> разметка\n    утраченного (неразобранные слова, провалы сигнала) и дедупликация\n    AM-дублей
+      -> [опц. восстановление содержания и перевод через Ollama]\n    -> пересинтез речи edge-tts.\n\n    Whisper
+      грузится лениво, при первом окне, чтобы редактирование схемы\n    в gnuradio-companion не ждало
+      загрузки модели.\n    '', [''ollama_model'', ''translate'', ''use_llm'', ''voice'', ''whisper_size''])'
+    _source_code: "import os\nimport sys\n\n# Блок живёт рядом со схемой, в recordings/realtime_ai_receiver.py.\n\
+      for _p in (os.getcwd(), r\"D:\\nir\\recordings\"):\n    if _p not in sys.path:\n        sys.path.insert(0,\
+      \ _p)\n\nimport realtime_ai_receiver as _rt\n\n\nclass blk(_rt.AIRestoreBlock):\n    \"\"\"AI restore:\
+      \ ASR + разметка потерь + восстановление + TTS\n\n    ИИ-блок схемы: на входе — демодулированное\
+      \ AM-аудио, на выходе —\n    восстановленная (пересинтезированная) речь.\n\n    Внутри: буферизация\
+      \ окнами по chunk_sec -> faster-whisper -> разметка\n    утраченного (неразобранные слова, провалы\
+      \ сигнала) и дедупликация\n    AM-дублей -> [опц. восстановление содержания и перевод через Ollama]\n\
+      \    -> пересинтез речи edge-tts.\n\n    Whisper грузится лениво, при первом окне, чтобы редактирование\
+      \ схемы\n    в gnuradio-companion не ждало загрузки модели.\n    \"\"\"\n\n    def __init__(self,\
+      \ chunk_sec=8.0, whisper_size='small', use_llm=False,\n                 translate=False, voice='ru-RU-DmitryNeural',\n\
+      \                 ollama_model='qwen3.5:9b'):\n        _rt.AIRestoreBlock.__init__(\n          \
+      \  self, model=None, chunk_sec=chunk_sec, use_llm=use_llm,\n            translate=translate, speak=True,\
+      \ voice=voice,\n            ollama_model=ollama_model, whisper_size=whisper_size)\n"
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1080
+    - 328.0
+    rotation: 0
+    state: enabled
+- name: analog_am_demod_cf_0
+  id: analog_am_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    audio_decim: '1'
+    audio_pass: audio_pass
+    audio_stop: audio_stop
+    chan_rate: quad_rate
+    comment: Детектор огибающей АМ
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 872
+    - 156
+    rotation: 0
+    state: enabled
+- name: audio_sink_0
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Слушать восстановленную речь
+    device_name: ''
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: audio_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1336
+    - 132
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_vxx_0
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Статическое усиление. НЕ АРУ: она срезала бы огибающую, в которой и лежит речь'
+    const: static_gain
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 744
+    - 416
+    rotation: 0
+    state: enabled
+- name: blocks_wavfile_sink_0
+  id: blocks_wavfile_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    append: 'False'
+    bits_per_sample1: FORMAT_PCM_16
+    bits_per_sample2: FORMAT_PCM_16
+    bits_per_sample3: FORMAT_VORBIS
+    bits_per_sample4: FORMAT_PCM_16
+    comment: 'Записать результат: ПОСЛЕ обработки'
+    file: am_from_iq_restored.wav
+    format: FORMAT_WAV
+    nchan: '1'
+    samp_rate: audio_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1496
+    - 544.0
+    rotation: 0
+    state: enabled
+- name: rational_resampler_xxx_0
+  id: rational_resampler_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: quad_rate -> 24 кГц
+    decim: resamp_decim
+    fbw: '0'
+    interp: resamp_interp
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    taps: '[]'
+    type: fff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 544
+    - 416
+    rotation: 0
+    state: enabled
+- name: import_rf
+  id: import
+  parameters:
+    alias: ''
+    comment: Параметры тракта — общие со схемой в коде
+    imports: import sys; sys.path.insert(0, r"D:\nir\recordings"); import rf_frontend
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 84
+    rotation: 0
+    state: enabled
+- name: mode
+  id: variable
+  parameters:
+    comment: 'Режим тракта: параметры берутся из rf_frontend.py'
+    value: '''am'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 184
+    - 84
+    rotation: 0
+    state: enabled
+- name: quad_rate
+  id: variable
+  parameters:
+    comment: Частота на входе детектора огибающей
+    value: rf_frontend.quad_rate(mode)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1000
+    - 16
+    rotation: 0
+    state: enabled
+- name: chan_decim
+  id: variable
+  parameters:
+    comment: Децимация в канальном фильтре
+    value: rf_frontend.preset(mode)['chan_decim']
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 184
+    - 212
+    rotation: 0
+    state: enabled
+- name: chan_taps
+  id: variable
+  parameters:
+    comment: 'Канальный фильтр: выделяет один канал АМ, ±5 кГц'
+    value: rf_frontend.channel_taps(mode)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 352
+    - 212
+    rotation: 0
+    state: enabled
+- name: freq_offset
+  id: variable
+  parameters:
+    comment: Приём в стороне от паразитного пика в центре полосы
+    value: rf_frontend.preset(mode)['freq_offset']
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 520
+    - 212
+    rotation: 0
+    state: enabled
+- name: squelch_db
+  id: variable
+  parameters:
+    comment: 'Порог шумоподавителя: ниже — цифровая тишина вместо шума'
+    value: rf_frontend.preset(mode)['squelch_db']
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 664
+    - 212
+    rotation: 0
+    state: enabled
+- name: audio_pass
+  id: variable
+  parameters:
+    comment: Полоса огибающей после детектора
+    value: rf_frontend.preset(mode)['audio_pass']
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 856
+    - 212
+    rotation: 0
+    state: enabled
+- name: audio_stop
+  id: variable
+  parameters:
+    comment: 'Полоса задерживания. 5 кГц, а не 4: на 50 кГц проектировщик фильтра внутри am_demod_cf иначе
+      не сходится'
+    value: rf_frontend.preset(mode)['audio_stop']
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1000
+    - 212
+    rotation: 0
+    state: enabled
+- name: static_gain
+  id: variable
+  parameters:
+    comment: Статическое усиление вместо АРУ
+    value: rf_frontend.preset(mode)['static_gain']
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 184
+    - 276
+    rotation: 0
+    state: enabled
+- name: resamp_interp
+  id: variable
+  parameters:
+    comment: Ресемплер quad_rate -> 24 кГц
+    value: rf_frontend.resampler_ratio(mode)[0]
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 352
+    - 276
+    rotation: 0
+    state: enabled
+- name: resamp_decim
+  id: variable
+  parameters:
+    comment: ''
+    value: rf_frontend.resampler_ratio(mode)[1]
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 520
+    - 276
+    rotation: 0
+    state: enabled
+- name: freq_xlating_fir_filter_xxx_0
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Канальный фильтр: выделяет канал АМ и переносит его на нуль'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: ccf
+    decim: chan_decim
+    taps: chan_taps
+    center_freq: -freq_offset
+    samp_rate: samp_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 472
+    - 156
+    rotation: 0
+    state: enabled
+- name: analog_pwr_squelch_xx_0
+  id: analog_pwr_squelch_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Шумоподавитель. gate=False обязателен: поток остаётся 1:1, иначе буферизация ИИ-блока разъедется
+      с реальным временем'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    threshold: squelch_db
+    alpha: 1e-3
+    ramp: '0'
+    gate: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 664
+    - 140
+    rotation: 0
+    state: enabled
+- name: dc_blocker_audio_0
+  id: dc_blocker_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Огибающая АМ равна (1 + m*s(t)) — в ней есть постоянная составляющая несущей. Без её удаления
+      статическое усиление загоняет звук в клиппинг
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: ff
+    length: '1024'
+    long_form: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 344
+    - 416
+    rotation: 0
+    state: enabled
+- name: blocks_wavfile_sink_raw
+  id: blocks_wavfile_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    append: 'False'
+    bits_per_sample1: FORMAT_PCM_16
+    bits_per_sample2: FORMAT_PCM_16
+    bits_per_sample3: FORMAT_VORBIS
+    bits_per_sample4: FORMAT_PCM_16
+    comment: 'Записать принятое: ДО обработки, со всеми помехами — для сравнения на слух'
+    file: am_from_iq_raw.wav
+    format: FORMAT_WAV
+    nchan: '1'
+    samp_rate: audio_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1000
+    - 528
+    rotation: 0
+    state: enabled
+- name: blocks_file_source_0
+  id: blocks_file_source
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Записанный АМ-эфир (complex64), см. make_rf_iq.py
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    file: rf_test_am.cfile
+    type: complex
+    repeat: 'False'
+    vlen: '1'
+    begin_tag: pmt.PMT_NIL
+    offset: '0'
+    length: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 88
+    - 140
+    rotation: 0
+    state: enabled
+- name: blocks_throttle_0
+  id: blocks_throttle2
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Файл проигрывается в реальном времени: ИИ-блок буферизует окна ПО ВРЕМЕНИ'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    samples_per_second: samp_rate
+    vlen: '1'
+    ignoretag: 'True'
+    limit: auto
+    maximum: '0.1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 88
+    - 244
+    rotation: 0
+    state: enabled
+connections:
+- - ai_restore_0
+  - '0'
+  - audio_sink_0
+  - '0'
+- - ai_restore_0
+  - '0'
+  - blocks_wavfile_sink_0
+  - '0'
+- - analog_am_demod_cf_0
+  - '0'
+  - dc_blocker_audio_0
+  - '0'
+- - analog_pwr_squelch_xx_0
+  - '0'
+  - analog_am_demod_cf_0
+  - '0'
+- - blocks_file_source_0
+  - '0'
+  - blocks_throttle_0
+  - '0'
+- - blocks_multiply_const_vxx_0
+  - '0'
+  - ai_restore_0
+  - '0'
+- - blocks_multiply_const_vxx_0
+  - '0'
+  - blocks_wavfile_sink_raw
+  - '0'
+- - blocks_throttle_0
+  - '0'
+  - freq_xlating_fir_filter_xxx_0
+  - '0'
+- - dc_blocker_audio_0
+  - '0'
+  - rational_resampler_xxx_0
+  - '0'
+- - freq_xlating_fir_filter_xxx_0
+  - '0'
+  - analog_pwr_squelch_xx_0
+  - '0'
+- - rational_resampler_xxx_0
+  - '0'
+  - blocks_multiply_const_vxx_0
+  - '0'
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0

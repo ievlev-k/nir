@@ -1,0 +1,34 @@
+__pycache__/
+*.pyc
+.idea/
+~$*.pptx
+
+# Тестовые дорожки генерируются заново командой `python make_testset.py`
+# (13 МБ WAV). В репозитории хранится только манифест с эталонными текстами.
+testdata/*.wav
+# Артефакты прогонов конвейера по тестовым дорожкам (регенерируются)
+testdata/*_pipeline.log
+testdata/*_report.json
+testdata/*_restored.txt
+testdata/*_translated.txt
+testdata/*_timeline.json
+testdata/*_timing_plan.txt
+testdata/*.mp3
+
+# Артефакты прогонов по записям из new_records (регенерируются)
+new_records/out/
+
+# Тестовые IQ-записи (регенерируются `python recordings\make_rf_iq.py`,
+# ~50 МБ на 26 секунд) и результаты прогонов схем: каждая пишет две
+# дорожки, *_raw.wav (принято) и *_restored.wav (после обработки)
+recordings/*.cfile
+recordings/*_raw.wav
+recordings/*_restored.wav
+
+# Журнал разработки: рабочий документ, в сдаваемый репозиторий не входит
+/index.md
+
+# Код, который gnuradio-companion генерирует из .grc при каждом запуске
+recordings/am_ai_receiver*.py
+recordings/fm_ai_receiver*.py
+recordings/*_ai_restore_0.py

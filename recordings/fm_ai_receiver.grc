@@ -1,0 +1,897 @@
+options:
+  parameters:
+    author: nir
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: Приём ЧМ -> ИИ-восстановление -> чистая речь
+    copyright: ''
+    description: 'Схема приёма ЧМ с ИИ-блоком восстановления речи в реальном времени. Приёмный тракт отличается
+      от AM-схемы, ИИ-подсистема та же самая: она работает с уже демодулированным звуком и о виде модуляции
+      ничего не знает.'
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: no_gui
+    hier_block_src_path: '.:'
+    id: fm_ai_receiver
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: ЧМ-приёмник с ИИ-восстановлением речи
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 8.0
+    rotation: 0
+    state: enabled
+blocks:
+- name: import_fm
+  id: import
+  parameters:
+    alias: ''
+    comment: Параметры ЧМ-тракта — общие со схемой в коде
+    imports: import sys; sys.path.insert(0, r"D:\nir\recordings"); import rf_frontend
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 84
+    rotation: 0
+    state: enabled
+- name: mode
+  id: variable
+  parameters:
+    comment: 'Режим ЧМ: nbfm — голосовая связь, wbfm — вещание 88–108 МГц'
+    value: '''nbfm'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 184
+    - 84
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: Частота дискретизации приёмника
+    value: rf_frontend.samp_rate(mode)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 352
+    - 84
+    rotation: 0
+    state: enabled
+- name: audio_rate
+  id: variable
+  parameters:
+    comment: Звуковой тракт и edge-tts
+    value: rf_frontend.AUDIO_RATE
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 520
+    - 84
+    rotation: 0
+    state: enabled
+- name: quad_rate
+  id: variable
+  parameters:
+    comment: Частота на входе частотного детектора
+    value: rf_frontend.quad_rate(mode)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 664
+    - 84
+    rotation: 0
+    state: enabled
+- name: chunk_sec
+  id: variable
+  parameters:
+    comment: Окно ИИ-обработки, с
+    value: '8.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 856
+    - 84
+    rotation: 0
+    state: enabled
+- name: freq
+  id: variable
+  parameters:
+    comment: Частота станции, Гц (PMR446, канал 1)
+    value: 446.00625e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 184
+    - 148
+    rotation: 0
+    state: enabled
+- name: rf_gain
+  id: variable
+  parameters:
+    comment: Усиление приёмника
+    value: '30'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 352
+    - 148
+    rotation: 0
+    state: enabled
+- name: freq_offset
+  id: variable
+  parameters:
+    comment: Приём в стороне от паразитного пика в центре полосы
+    value: rf_frontend.preset(mode)['freq_offset']
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 520
+    - 148
+    rotation: 0
+    state: enabled
+- name: squelch_db
+  id: variable
+  parameters:
+    comment: 'Порог шумоподавителя: ниже — цифровая тишина вместо шипения'
+    value: rf_frontend.preset(mode)['squelch_db']
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 664
+    - 148
+    rotation: 0
+    state: enabled
+- name: chan_decim
+  id: variable
+  parameters:
+    comment: Децимация в канальном фильтре
+    value: rf_frontend.preset(mode)['chan_decim']
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 856
+    - 148
+    rotation: 0
+    state: enabled
+- name: chan_taps
+  id: variable
+  parameters:
+    comment: 'Канальный фильтр: выделяет одну станцию'
+    value: rf_frontend.channel_taps(mode)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 184
+    - 212
+    rotation: 0
+    state: enabled
+- name: demod_gain
+  id: variable
+  parameters:
+    comment: 'Коэффициент детектора: quad_rate/(2*pi*девиация)'
+    value: rf_frontend.demod_gain(mode)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 352
+    - 212
+    rotation: 0
+    state: enabled
+- name: deemph_tau
+  id: variable
+  parameters:
+    comment: Постоянная деэмфазиса, 50 мкс — стандарт РФ и Европы
+    value: rf_frontend.preset(mode)['deemph_tau']
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 520
+    - 212
+    rotation: 0
+    state: enabled
+- name: resamp_interp
+  id: variable
+  parameters:
+    comment: Ресемплер quad_rate -> 24 кГц
+    value: rf_frontend.resampler_ratio(mode)[0]
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 664
+    - 212
+    rotation: 0
+    state: enabled
+- name: resamp_decim
+  id: variable
+  parameters:
+    comment: ''
+    value: rf_frontend.resampler_ratio(mode)[1]
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 856
+    - 212
+    rotation: 0
+    state: enabled
+- name: osmosdr_source_0
+  id: osmosdr_source
+  parameters:
+    affinity: ''
+    alias: ''
+    ant0: ''
+    ant1: ''
+    ant10: ''
+    ant11: ''
+    ant12: ''
+    ant13: ''
+    ant14: ''
+    ant15: ''
+    ant16: ''
+    ant17: ''
+    ant18: ''
+    ant19: ''
+    ant2: ''
+    ant20: ''
+    ant21: ''
+    ant22: ''
+    ant23: ''
+    ant24: ''
+    ant25: ''
+    ant26: ''
+    ant27: ''
+    ant28: ''
+    ant29: ''
+    ant3: ''
+    ant30: ''
+    ant31: ''
+    ant4: ''
+    ant5: ''
+    ant6: ''
+    ant7: ''
+    ant8: ''
+    ant9: ''
+    args: numchan=1
+    bb_gain0: '20'
+    bb_gain1: '20'
+    bb_gain10: '20'
+    bb_gain11: '20'
+    bb_gain12: '20'
+    bb_gain13: '20'
+    bb_gain14: '20'
+    bb_gain15: '20'
+    bb_gain16: '20'
+    bb_gain17: '20'
+    bb_gain18: '20'
+    bb_gain19: '20'
+    bb_gain2: '20'
+    bb_gain20: '20'
+    bb_gain21: '20'
+    bb_gain22: '20'
+    bb_gain23: '20'
+    bb_gain24: '20'
+    bb_gain25: '20'
+    bb_gain26: '20'
+    bb_gain27: '20'
+    bb_gain28: '20'
+    bb_gain29: '20'
+    bb_gain3: '20'
+    bb_gain30: '20'
+    bb_gain31: '20'
+    bb_gain4: '20'
+    bb_gain5: '20'
+    bb_gain6: '20'
+    bb_gain7: '20'
+    bb_gain8: '20'
+    bb_gain9: '20'
+    bw0: samp_rate
+    bw1: '0'
+    bw10: '0'
+    bw11: '0'
+    bw12: '0'
+    bw13: '0'
+    bw14: '0'
+    bw15: '0'
+    bw16: '0'
+    bw17: '0'
+    bw18: '0'
+    bw19: '0'
+    bw2: '0'
+    bw20: '0'
+    bw21: '0'
+    bw22: '0'
+    bw23: '0'
+    bw24: '0'
+    bw25: '0'
+    bw26: '0'
+    bw27: '0'
+    bw28: '0'
+    bw29: '0'
+    bw3: '0'
+    bw30: '0'
+    bw31: '0'
+    bw4: '0'
+    bw5: '0'
+    bw6: '0'
+    bw7: '0'
+    bw8: '0'
+    bw9: '0'
+    clock_source0: ''
+    clock_source1: ''
+    clock_source2: ''
+    clock_source3: ''
+    clock_source4: ''
+    clock_source5: ''
+    clock_source6: ''
+    clock_source7: ''
+    comment: RTL-SDR. Настроен РЯДОМ со станцией — на место её вернёт канальный фильтр
+    corr0: '0'
+    corr1: '0'
+    corr10: '0'
+    corr11: '0'
+    corr12: '0'
+    corr13: '0'
+    corr14: '0'
+    corr15: '0'
+    corr16: '0'
+    corr17: '0'
+    corr18: '0'
+    corr19: '0'
+    corr2: '0'
+    corr20: '0'
+    corr21: '0'
+    corr22: '0'
+    corr23: '0'
+    corr24: '0'
+    corr25: '0'
+    corr26: '0'
+    corr27: '0'
+    corr28: '0'
+    corr29: '0'
+    corr3: '0'
+    corr30: '0'
+    corr31: '0'
+    corr4: '0'
+    corr5: '0'
+    corr6: '0'
+    corr7: '0'
+    corr8: '0'
+    corr9: '0'
+    dc_offset_mode0: '2'
+    dc_offset_mode1: '0'
+    dc_offset_mode10: '0'
+    dc_offset_mode11: '0'
+    dc_offset_mode12: '0'
+    dc_offset_mode13: '0'
+    dc_offset_mode14: '0'
+    dc_offset_mode15: '0'
+    dc_offset_mode16: '0'
+    dc_offset_mode17: '0'
+    dc_offset_mode18: '0'
+    dc_offset_mode19: '0'
+    dc_offset_mode2: '0'
+    dc_offset_mode20: '0'
+    dc_offset_mode21: '0'
+    dc_offset_mode22: '0'
+    dc_offset_mode23: '0'
+    dc_offset_mode24: '0'
+    dc_offset_mode25: '0'
+    dc_offset_mode26: '0'
+    dc_offset_mode27: '0'
+    dc_offset_mode28: '0'
+    dc_offset_mode29: '0'
+    dc_offset_mode3: '0'
+    dc_offset_mode30: '0'
+    dc_offset_mode31: '0'
+    dc_offset_mode4: '0'
+    dc_offset_mode5: '0'
+    dc_offset_mode6: '0'
+    dc_offset_mode7: '0'
+    dc_offset_mode8: '0'
+    dc_offset_mode9: '0'
+    freq0: freq + freq_offset
+    freq1: 100e6
+    freq10: 100e6
+    freq11: 100e6
+    freq12: 100e6
+    freq13: 100e6
+    freq14: 100e6
+    freq15: 100e6
+    freq16: 100e6
+    freq17: 100e6
+    freq18: 100e6
+    freq19: 100e6
+    freq2: 100e6
+    freq20: 100e6
+    freq21: 100e6
+    freq22: 100e6
+    freq23: 100e6
+    freq24: 100e6
+    freq25: 100e6
+    freq26: 100e6
+    freq27: 100e6
+    freq28: 100e6
+    freq29: 100e6
+    freq3: 100e6
+    freq30: 100e6
+    freq31: 100e6
+    freq4: 100e6
+    freq5: 100e6
+    freq6: 100e6
+    freq7: 100e6
+    freq8: 100e6
+    freq9: 100e6
+    gain0: rf_gain
+    gain1: '10'
+    gain10: '10'
+    gain11: '10'
+    gain12: '10'
+    gain13: '10'
+    gain14: '10'
+    gain15: '10'
+    gain16: '10'
+    gain17: '10'
+    gain18: '10'
+    gain19: '10'
+    gain2: '10'
+    gain20: '10'
+    gain21: '10'
+    gain22: '10'
+    gain23: '10'
+    gain24: '10'
+    gain25: '10'
+    gain26: '10'
+    gain27: '10'
+    gain28: '10'
+    gain29: '10'
+    gain3: '10'
+    gain30: '10'
+    gain31: '10'
+    gain4: '10'
+    gain5: '10'
+    gain6: '10'
+    gain7: '10'
+    gain8: '10'
+    gain9: '10'
+    gain_mode0: 'False'
+    gain_mode1: 'False'
+    gain_mode10: 'False'
+    gain_mode11: 'False'
+    gain_mode12: 'False'
+    gain_mode13: 'False'
+    gain_mode14: 'False'
+    gain_mode15: 'False'
+    gain_mode16: 'False'
+    gain_mode17: 'False'
+    gain_mode18: 'False'
+    gain_mode19: 'False'
+    gain_mode2: 'False'
+    gain_mode20: 'False'
+    gain_mode21: 'False'
+    gain_mode22: 'False'
+    gain_mode23: 'False'
+    gain_mode24: 'False'
+    gain_mode25: 'False'
+    gain_mode26: 'False'
+    gain_mode27: 'False'
+    gain_mode28: 'False'
+    gain_mode29: 'False'
+    gain_mode3: 'False'
+    gain_mode30: 'False'
+    gain_mode31: 'False'
+    gain_mode4: 'False'
+    gain_mode5: 'False'
+    gain_mode6: 'False'
+    gain_mode7: 'False'
+    gain_mode8: 'False'
+    gain_mode9: 'False'
+    if_gain0: '20'
+    if_gain1: '20'
+    if_gain10: '20'
+    if_gain11: '20'
+    if_gain12: '20'
+    if_gain13: '20'
+    if_gain14: '20'
+    if_gain15: '20'
+    if_gain16: '20'
+    if_gain17: '20'
+    if_gain18: '20'
+    if_gain19: '20'
+    if_gain2: '20'
+    if_gain20: '20'
+    if_gain21: '20'
+    if_gain22: '20'
+    if_gain23: '20'
+    if_gain24: '20'
+    if_gain25: '20'
+    if_gain26: '20'
+    if_gain27: '20'
+    if_gain28: '20'
+    if_gain29: '20'
+    if_gain3: '20'
+    if_gain30: '20'
+    if_gain31: '20'
+    if_gain4: '20'
+    if_gain5: '20'
+    if_gain6: '20'
+    if_gain7: '20'
+    if_gain8: '20'
+    if_gain9: '20'
+    iq_balance_mode0: '0'
+    iq_balance_mode1: '0'
+    iq_balance_mode10: '0'
+    iq_balance_mode11: '0'
+    iq_balance_mode12: '0'
+    iq_balance_mode13: '0'
+    iq_balance_mode14: '0'
+    iq_balance_mode15: '0'
+    iq_balance_mode16: '0'
+    iq_balance_mode17: '0'
+    iq_balance_mode18: '0'
+    iq_balance_mode19: '0'
+    iq_balance_mode2: '0'
+    iq_balance_mode20: '0'
+    iq_balance_mode21: '0'
+    iq_balance_mode22: '0'
+    iq_balance_mode23: '0'
+    iq_balance_mode24: '0'
+    iq_balance_mode25: '0'
+    iq_balance_mode26: '0'
+    iq_balance_mode27: '0'
+    iq_balance_mode28: '0'
+    iq_balance_mode29: '0'
+    iq_balance_mode3: '0'
+    iq_balance_mode30: '0'
+    iq_balance_mode31: '0'
+    iq_balance_mode4: '0'
+    iq_balance_mode5: '0'
+    iq_balance_mode6: '0'
+    iq_balance_mode7: '0'
+    iq_balance_mode8: '0'
+    iq_balance_mode9: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nchan: '1'
+    num_mboards: '1'
+    sample_rate: samp_rate
+    sync: sync
+    time_source0: ''
+    time_source1: ''
+    time_source2: ''
+    time_source3: ''
+    time_source4: ''
+    time_source5: ''
+    time_source6: ''
+    time_source7: ''
+    type: fc32
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 88
+    - 316
+    rotation: 0
+    state: enabled
+- name: freq_xlating_fir_filter_xxx_0
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Канальный фильтр: выделяет станцию и переносит её на нуль'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: ccf
+    decim: chan_decim
+    taps: chan_taps
+    center_freq: -freq_offset
+    samp_rate: samp_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 344
+    - 316
+    rotation: 0
+    state: enabled
+- name: analog_pwr_squelch_xx_0
+  id: analog_pwr_squelch_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Шумоподавитель. gate=False обязателен: поток остаётся 1:1, иначе буферизация ИИ-блока разъедется
+      с реальным временем'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    threshold: squelch_db
+    alpha: 1e-3
+    ramp: '0'
+    gate: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 608
+    - 300
+    rotation: 0
+    state: enabled
+- name: analog_quadrature_demod_cf_0
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Частотный детектор ЧМ
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    gain: demod_gain
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 872
+    - 316
+    rotation: 0
+    state: enabled
+- name: analog_fm_deemph_0
+  id: analog_fm_deemph
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Деэмфазис
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: quad_rate
+    tau: deemph_tau
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1096
+    - 316
+    rotation: 0
+    state: enabled
+- name: rational_resampler_xxx_0
+  id: rational_resampler_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: quad_rate -> 24 кГц
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: fff
+    interp: resamp_interp
+    decim: resamp_decim
+    taps: '[]'
+    fbw: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 344
+    - 452
+    rotation: 0
+    state: enabled
+- name: analog_agc2_xx_0
+  id: analog_agc2_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: АРУ. В ЧМ амплитуда информации не несёт, поэтому АРУ допустима — в отличие от AM-схемы, где
+      она срезала бы огибающую вместе с речью
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    attack_rate: 1e-1
+    decay_rate: 1e-3
+    reference: '0.3'
+    gain: '1.0'
+    max_gain: '10.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 608
+    - 452
+    rotation: 0
+    state: enabled
+- name: ai_restore_0
+  id: epy_block
+  parameters:
+    _source_code: "import os\nimport sys\n\n# Блок живёт рядом со схемой, в recordings/realtime_ai_receiver.py.\n\
+      for _p in (os.getcwd(), r\"D:\\nir\\recordings\"):\n    if _p not in sys.path:\n        sys.path.insert(0,\
+      \ _p)\n\nimport realtime_ai_receiver as _rt\n\n\nclass blk(_rt.AIRestoreBlock):\n    \"\"\"AI restore:\
+      \ ASR + разметка потерь + восстановление + TTS\n\n    ИИ-блок схемы: на входе — демодулированное\
+      \ AM-аудио, на выходе —\n    восстановленная (пересинтезированная) речь.\n\n    Внутри: буферизация\
+      \ окнами по chunk_sec -> faster-whisper -> разметка\n    утраченного (неразобранные слова, провалы\
+      \ сигнала) и дедупликация\n    AM-дублей -> [опц. восстановление содержания и перевод через Ollama]\n\
+      \    -> пересинтез речи edge-tts.\n\n    Whisper грузится лениво, при первом окне, чтобы редактирование\
+      \ схемы\n    в gnuradio-companion не ждало загрузки модели.\n    \"\"\"\n\n    def __init__(self,\
+      \ chunk_sec=8.0, whisper_size='small', use_llm=False,\n                 translate=False, voice='ru-RU-DmitryNeural',\n\
+      \                 ollama_model='qwen3.5:9b'):\n        _rt.AIRestoreBlock.__init__(\n          \
+      \  self, model=None, chunk_sec=chunk_sec, use_llm=use_llm,\n            translate=translate, speak=True,\
+      \ voice=voice,\n            ollama_model=ollama_model, whisper_size=whisper_size)\n"
+    affinity: ''
+    alias: ''
+    chunk_sec: chunk_sec
+    comment: 'ИИ-блок: ASR -> разметка потерь и дедупликация -> [LLM-восстановление] -> пересинтез речи'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ollama_model: '''qwen3.5:9b'''
+    translate: 'False'
+    use_llm: 'False'
+    voice: '''ru-RU-DmitryNeural'''
+    whisper_size: '''small'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 872
+    - 428
+    rotation: 0
+    state: enabled
+- name: audio_sink_0
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Слушать восстановленную речь
+    device_name: ''
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: audio_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1152
+    - 436
+    rotation: 0
+    state: enabled
+- name: blocks_wavfile_sink_0
+  id: blocks_wavfile_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    append: 'False'
+    bits_per_sample1: FORMAT_PCM_16
+    bits_per_sample2: FORMAT_PCM_16
+    bits_per_sample3: FORMAT_VORBIS
+    bits_per_sample4: FORMAT_PCM_16
+    comment: 'Записать результат: ПОСЛЕ обработки'
+    file: fm_live_restored.wav
+    format: FORMAT_WAV
+    nchan: '1'
+    samp_rate: audio_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1152
+    - 540
+    rotation: 0
+    state: enabled
+- name: blocks_wavfile_sink_raw
+  id: blocks_wavfile_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    append: 'False'
+    bits_per_sample1: FORMAT_PCM_16
+    bits_per_sample2: FORMAT_PCM_16
+    bits_per_sample3: FORMAT_VORBIS
+    bits_per_sample4: FORMAT_PCM_16
+    comment: 'Записать принятое: ДО обработки, со всеми помехами — для сравнения на слух'
+    file: fm_live_raw.wav
+    format: FORMAT_WAV
+    nchan: '1'
+    samp_rate: audio_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 864
+    - 620
+    rotation: 0
+    state: enabled
+connections:
+- - ai_restore_0
+  - '0'
+  - audio_sink_0
+  - '0'
+- - ai_restore_0
+  - '0'
+  - blocks_wavfile_sink_0
+  - '0'
+- - analog_agc2_xx_0
+  - '0'
+  - ai_restore_0
+  - '0'
+- - analog_agc2_xx_0
+  - '0'
+  - blocks_wavfile_sink_raw
+  - '0'
+- - analog_fm_deemph_0
+  - '0'
+  - rational_resampler_xxx_0
+  - '0'
+- - analog_pwr_squelch_xx_0
+  - '0'
+  - analog_quadrature_demod_cf_0
+  - '0'
+- - analog_quadrature_demod_cf_0
+  - '0'
+  - analog_fm_deemph_0
+  - '0'
+- - freq_xlating_fir_filter_xxx_0
+  - '0'
+  - analog_pwr_squelch_xx_0
+  - '0'
+- - osmosdr_source_0
+  - '0'
+  - freq_xlating_fir_filter_xxx_0
+  - '0'
+- - rational_resampler_xxx_0
+  - '0'
+  - analog_agc2_xx_0
+  - '0'
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0

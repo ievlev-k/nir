@@ -1,0 +1,803 @@
+{
+  "runs": [
+    {
+      "date": "2026-09-02 00:22",
+      "note": "Базовый замер: модели, установленные на момент начала испытаний.",
+      "results": [
+        {
+          "model": "llama3.2:3b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "кто может сказать, что экономика и энергия не могут быть связаны с терроризмом?\nэто не так\nэкономика и энергия не могут быть связаны с терроризмом, потому что терроризм - это не экономическая проблема, а политическая и социальная проблема.",
+              "seconds": 4.1
+            },
+            "translate_en_ru": {
+              "passed": true,
+              "cyrillic_ratio": 0.79,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Этот текст представляет собой радиосообщение, в котором пилот аэропорта сообщает о clearance для посадки.\nТор, это полет два один четыре, просит clearance для посадки.\nВоздушная скорость на поверхности составляет ноль ноль ноль градусов, а скорость в Gale-force gusts составляет семь.\nВ runaway два семь все clear, вы clearance land.",
+              "seconds": 2.7
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 7,
+              "output": "###ВОССТАНОВЛЕНО Судам, выход из порта не рекомендован.",
+              "seconds": 2.3
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "output": "### РЕЗУЛЬТАТ [0.0с-4.0с] Внимание, борт семь пять, диспетчер круга на связи. Всем бортам семь, пяти, обратите внимание, борт семь пять, диспетчер круга на связи. [4.0с-9.0с] Занимайте эшелон три тысячи семернадцать, курс двести семьдесят.",
+              "seconds": 3.3
+            },
+            "format_protocol": {
+              "passed": false,
+              "marker_present": false,
+              "preamble_chars": 257
+            }
+          },
+          "passed_tasks": 4,
+          "total_tasks": 5,
+          "total_seconds": 12.4,
+          "size_gb": 2.0
+        },
+        {
+          "model": "qwen3.5:9b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Говорят, что они боятся их экономики и энергетики.\nЭто не страх.\nСтрах того, что не будет страха, и правительства, которое не будет бояться за свою энергию.",
+              "seconds": 3.2
+            },
+            "translate_en_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Башня, это рейс два один четыре, запрашиваем разрешение на снижение.\nВетер у поверхности — 200 градусов, скорость семь узлов, порывы до пятнадцати.\nВзлетно-посадочная полоса двадцать семь свободна, разрешаете к посадке.",
+              "seconds": 3.5
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 8,
+              "output": "Внимание всем судам: курсовая скорость не менее узла.",
+              "seconds": 2.6
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "output": "Внимание, борт семь один пять, диспетчер круга на связи. Занимайте эшелон три тысячи пятьдесят, курс двести семьдесят.",
+              "seconds": 2.9
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 5,
+          "total_tasks": 5,
+          "total_seconds": 12.2,
+          "size_gb": 6.6
+        },
+        {
+          "model": "qwen2.5:7b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": false,
+              "cyrillic_ratio": 0.01,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "keh migan ein ha teresidan az ekonomi va enrژishon\nein teresidan nist\nteresidan ke niytershe va hokumatی ke baray enрegish niytershe",
+              "seconds": 12.1
+            },
+            "translate_en_ru": {
+              "passed": false,
+              "cyrillic_ratio": 0.15,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": false,
+              "instruction_leaked": false,
+              "output": "Тower, this is flight two one four, requesting descent clearance.\nSurface wind is two zero zero degrees at seven knots, gusting fifteen.\nRunway two seven is clear, you are cleared to land.\n[[ПАУЗА 0.5с]]\nYou may descend and land.\n[[ПАУЗА 1.0с]]\n[неразборчиво]\n[[ПАУЗА 0.5с]]",
+              "seconds": 3.2
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 5,
+              "output": "Водителям рекомендовано соблюдать особую бдительность.",
+              "seconds": 2.6
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 3,
+              "output": "Внимание, борт семь три пять, диспетчер круга на связи. Занимайте эшелон три тысяча двести семьдесят.",
+              "seconds": 2.9
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 3,
+          "total_tasks": 5,
+          "total_seconds": 20.8,
+          "size_gb": 4.7
+        }
+      ]
+    },
+    {
+      "date": "2026-09-02 00:27",
+      "note": "Aya Expanse 8B — модель Cohere, специально обученная многоязычности (23 языка, включая русский и персидский).",
+      "results": [
+        {
+          "model": "aya-expanse:8b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "### ПЕРЕВОД ###\nКажут, что это страх перед экономикой и энергией.\nЭто не страх.\nСтрах — это когда не боишься и правительство не боится энергии.",
+              "seconds": 8.7
+            },
+            "translate_en_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "### ПЕРЕВОД ###\nВежа, это полёт два один четыре, запрашиваем разрешение на спуск.\nПоверхностный ветер — два нуля градусов, семь узлов, порывы пятнадцать.\nРубка два семь свободна, разрешение на посадку получено.",
+              "seconds": 3.3
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 12,
+              "output": "\"Из-за ограниченной глубины воды выход из порта для малых судов не рекомендуется.\"",
+              "seconds": 2.8
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "output": "[0.0с-4.0с] Внимание, борт семь пять четыре, диспетчер круга на связи. [4.0с-9.0с] Занимайте эшелон три тысячи пятьсот, курс два семьдесят.",
+              "seconds": 3.8
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 5,
+          "total_tasks": 5,
+          "total_seconds": 18.6,
+          "size_gb": 5.1
+        }
+      ]
+    },
+    {
+      "date": "2026-09-02 00:36",
+      "note": "Полный сравнительный прогон после исправления нестрогого поиска маркера: 5 моделей на одинаковых условиях.",
+      "results": [
+        {
+          "model": "gemma3:12b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Говорят, они боятся своей экономики и энергетики.\n[[ПАУЗА 1.2с]]\nЭто не страх.\n[[ПАУЗА 0.8с]]\nСтрах – это не страх, и правительство, которое не боится энергетики...\n[[ПРОПУСК 1.5с]]\n[неразборчиво]",
+              "seconds": 17.5
+            },
+            "translate_en_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Башня, это рейс двести один четыре, запрашиваю разрешение на снижение.\n[[ПАУЗА 1.5с]]\nВетер на поверхности – двести ноль градусов, семь узлов, порывы до пятнадцати.\n[[ПАУЗА 2.0с]]\nВзлетно-посадочная полоса две семь свободна, разрешение на посадку дано.",
+              "seconds": 5.1
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 15,
+              "output": "В связи с ухудшением погодных условий, повтор. Судам малого водоизмещения выход из порта не рекомендован.",
+              "seconds": 3.4
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "output": "[0.0с-4.0с] Внимание, борт семь ноль пять, диспетчер круга на связи. (уверенно) [4.0с-9.0с] Занимайте эшелон три тысячи метров, курс двести семьдесят. (уверенно)",
+              "seconds": 5.3
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 5,
+          "total_tasks": 5,
+          "total_seconds": 31.3,
+          "size_gb": 8.1
+        },
+        {
+          "model": "aya-expanse:8b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Кажут, что это страх перед экономикой и энергией.\nЭто не страх.\nСтрах — это когда не боишься и правительство не боится энергии.",
+              "seconds": 7.4
+            },
+            "translate_en_ru": {
+              "passed": false,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": false,
+              "instruction_leaked": false,
+              "output": "Вежа, это полёт два один четыре, запрашиваем разрешение на спуск.\nПоверхностный ветер — два нуля градусов, семь узлов, порывы пятнадцать.\nПуть взлёта два семь свободен, разрешено посадку.",
+              "seconds": 3.2
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 11,
+              "output": "...судам малого водоизмещения выход из порта не рекомендуется из-за неблагоприятных условий.",
+              "seconds": 2.9
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "output": "[0.0с-4.0с] Внимание, борт семь пять четыре, диспетчер круга на связи. [4.0с-9.0с] Занимайте эшелон три тысячи семьсот, курс двести семьдесят.",
+              "seconds": 3.8
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 4,
+          "total_tasks": 5,
+          "total_seconds": 17.3,
+          "size_gb": 5.1
+        },
+        {
+          "model": "llama3.2:3b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "ПРЕВОД\nкто это говорит, что экономика и энергия не важны?\nэто не так\nэкономика и энергия не могут быть не важны, потому что\n[неразборчиво]\nкто это говорит, что सरकость не может сделать nothing для энергии?\nэто не так\nсекунды [[ПАУЗА 2с]]\nсекунды [[ПАУЗА 2с]]\nсекунды [[ПАУЗА 2с]]\nсекунды [[ПАУЗА 2с]]\nсекунды [[ПАУЗА 2с]]\nсекунды [[ПАУЗА 2с]]\nсекунды [[ПАУЗА 2с]]\nсекунды [[ПАУЗА 2с]]\nсекунды [[ПАУЗА",
+              "seconds": 52.3
+            },
+            "translate_en_ru": {
+              "passed": false,
+              "cyrillic_ratio": 0.96,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": true,
+              "output": "1. Пиши на русском языке, используя кирилицу. Это перевод по смыслу, а не по звучанию.\nПример: «экономика и энергия» (преобразование слов) - правильный перевод.\nНеправильно: «экономад ва энержи» (фонетическая запись звучания на кириллице) - это не перевод, а бессмысленная запись.\n2. Переводите блоки текста, сохраняя стиль и смысл оригинала.\n(блок текста не указан)\n3. Маркеры [[ПАУЗА X.Xс]] и [[ПРО",
+              "seconds": 4.7
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 5,
+              "output": "###ВОССТАНОВЛЕНО Судам, выходим из порта.",
+              "seconds": 2.4
+            },
+            "restore_words": {
+              "passed": false,
+              "markers_left": 1,
+              "keywords_kept": 4,
+              "output": "### РЕЗУЛЬТАТ [0.0с-4.0с] Внимание, борт семь семь, диспетчер круга на связи. [4.0с-9.0с] Занимайте эшелон три тысячи двести семьдесят с визуальной помехой: [...] тридцать три, курс двести семьдесят.",
+              "seconds": 3.2
+            },
+            "format_protocol": {
+              "passed": false,
+              "marker_present": false,
+              "preamble_chars": 218
+            }
+          },
+          "passed_tasks": 2,
+          "total_tasks": 5,
+          "total_seconds": 62.6,
+          "size_gb": 2.0
+        },
+        {
+          "model": "qwen3.5:9b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Говорят, что они боятся их экономики и энергетики.\nЭто не страх.\nСтрах того, что не будет страха, и правительства, которое не будет бояться за свою энергию.",
+              "seconds": 16.8
+            },
+            "translate_en_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Башня, это рейс два один четыре, запрашиваем разрешение на снижение.\nВетер у поверхности 200 градусов, скорость семь узлов, порывы до пятнадцати.\nВзлетно-посадочная полоса двадцать семь свободна, разрешаете посадку.",
+              "seconds": 3.7
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 17,
+              "output": "Повторяю всем судам в северном районе, передаёт береговая радиостанция. Судам малого водоизмещения выход из порта не рекомендован.",
+              "seconds": 3.2
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "output": "Внимание, борт семь один пять, диспетчер круга на связи. Занимайте эшелон три тысячи сто, курс двести семьдесят.",
+              "seconds": 3.3
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 5,
+          "total_tasks": 5,
+          "total_seconds": 27.0,
+          "size_gb": 6.6
+        },
+        {
+          "model": "qwen2.5:7b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": false,
+              "cyrillic_ratio": 0.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "keh mighen in ha teresidan az ekonomi va enrzhishon\nin teresidan nist\nteresidan ke niytershe va khokumti ke barayi enrzhishon niytershe",
+              "seconds": 7.6
+            },
+            "translate_en_ru": {
+              "passed": false,
+              "cyrillic_ratio": 0.04,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Тower, this is flight two one four, requesting descent clearance.\nSurface wind is two zero zero degrees at seven knots, gusting fifteen.\nRunway two seven is clear, you are cleared to land.\n[[ПАУЗА 0.5с]]\nYou may descend and land.",
+              "seconds": 3.1
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 7,
+              "output": "Водителям рекомендуется соблюдать осторожность в условиях тумана.",
+              "seconds": 2.7
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "output": "Внимание, борт семь три пять, диспетчер круга на связи. Занимайте эшелон три тысячи футов, курс двести семьдесят.",
+              "seconds": 3.1
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 3,
+          "total_tasks": 5,
+          "total_seconds": 16.5,
+          "size_gb": 4.7
+        }
+      ]
+    },
+    {
+      "date": "2026-09-02 00:40",
+      "note": "Компактные кандидаты для потокового режима (схема GNU Radio делит видеопамять с Whisper).",
+      "results": [
+        {
+          "model": "gemma3:4b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Что они говорят, что это страх перед экономикой и ее энергией?\nЭто не страх.\nСтрах в том, что это не понимается, и у правительства нет понимания этой энергии.",
+              "seconds": 5.7
+            },
+            "translate_en_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Башня, это полёт два один четыре, запрашиваю разрешение на снижение.\nПоверхностный ветер два ноль ноль градусов при семи узлах, порывы пятнадцати.\nВзлётная полоса два семь свободна, вам разрешено приземлиться.",
+              "seconds": 2.9
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 5,
+              "output": "Продолжить курс в текущих параллах.",
+              "seconds": 2.5
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "output": "Внимание, борт семь два пять, диспетчер круга на связи. (нужно восстановить) [4.0с-9.0с] Занимайте эшелон три тысячи семьсот, курс двести семьдесят. (нужно восстановить)",
+              "seconds": 3.1
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 5,
+          "total_tasks": 5,
+          "total_seconds": 14.2,
+          "size_gb": 3.3
+        },
+        {
+          "model": "qwen3:8b",
+          "tasks": {},
+          "passed_tasks": 0,
+          "total_tasks": 5,
+          "total_seconds": 0,
+          "error": "HTTP Error 404: Not Found",
+          "size_gb": null
+        }
+      ]
+    },
+    {
+      "date": "2026-09-02 00:47",
+      "note": "Повторный прогон после добавления проверки на дописывание блоков: gemma3:4b в реальной схеме превратила один сегмент в четыре, выдумав радиообмен, а прежний стенд ставил ей 5/5.",
+      "results": [
+        {
+          "model": "gemma3:4b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Что они говорят, что это страх перед экономикой и ее энергией?\nЭто не страх.\nСтрах в том, что это не имеет смысла, и у правительства нет энергии для этого.",
+              "seconds": 2.8
+            },
+            "translate_en_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Башня, это полёт два один четыре, запрашиваю разрешение на снижение.\nПоверхностный ветер два ноль ноль градусов при семи узлах, порывы пятнадцати.\nВзлётная полоса два семь свободна, вам разрешено приземлиться.",
+              "seconds": 3.0
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 6,
+              "output": "Просим соблюдать повышенную осторожность при движении.",
+              "seconds": 2.4
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "invented_blocks": 0,
+              "output": "[0.0с-4.0с] Внимание, борт семь два пять, диспетчер круга на связи. (нужно восстановить) [4.0с-9.0с] Занимайте эшелон три тысячи семьсот семьдесят, курс двести семьдесят. (нужно восстановить)",
+              "seconds": 3.4
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 5,
+          "total_tasks": 5,
+          "total_seconds": 11.6,
+          "size_gb": 3.3
+        },
+        {
+          "model": "gemma3:12b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Говорят, они боятся своей экономики и энергетики.\n[[ПАУЗА 1.2с]]\nЭто не страх.\n[[ПАУЗА 0.8с]]\nСтрах – это не страх, и правительство, которое не боится энергетики...\n[[ПРОПУСК 1.5с]]\n[неразборчиво]",
+              "seconds": 11.9
+            },
+            "translate_en_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Башня, это рейс двести один четыре, запрашиваю разрешение на снижение.\n[[ПАУЗА 1.5с]]\nВетер на поверхности – двести ноль градусов, семь узлов, порывы до пятнадцати.\n[[ПАУЗА 2.0с]]\nВзлетно-посадочная полоса двести семь свободна, разрешение на посадку дано.",
+              "seconds": 5.0
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 15,
+              "output": "В связи с ухудшением погодных условий, повтор. Судам малого водоизмещения выход из порта не рекомендован.",
+              "seconds": 3.4
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "invented_blocks": 0,
+              "output": "[0.0с-4.0с] Внимание, борт семь четыре пять, диспетчер круга на связи. (уверенно) [4.0с-9.0с] Занимайте эшелон три тысячи метров, курс двести семьдесят. (уверенно)",
+              "seconds": 5.1
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 5,
+          "total_tasks": 5,
+          "total_seconds": 25.4,
+          "size_gb": 8.1
+        },
+        {
+          "model": "aya-expanse:8b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Кажут, что это страх перед экономикой и энергией.\nЭто не страх.\nСтрах — это когда не боишься и правительство не боится энергии.",
+              "seconds": 8.1
+            },
+            "translate_en_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Вежа, это полёт два один четыре, запрашиваем разрешение на спуск.\nПоверхностный ветер — два нуля градусов, семь узлов, порывы пятнадцать.\nРампы два семь свободны, разрешение на посадку получено.",
+              "seconds": 3.3
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 12,
+              "output": "\"Из-за ограниченной глубины воды выход из порта для небольших судов не рекомендуется.\"",
+              "seconds": 2.8
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "invented_blocks": 0,
+              "output": "[0.0с-4.0с] Внимание, борт семь пять четыре, диспетчер круга на связи. [4.0с-9.0с] Занимайте эшелон три тысячи пятьсот, курс два двадцать семь.",
+              "seconds": 3.7
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 5,
+          "total_tasks": 5,
+          "total_seconds": 17.9,
+          "size_gb": 5.1
+        },
+        {
+          "model": "llama3.2:3b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "кто может сказать, что экономика и энергия не важны?\nэто не так\nэкономика и энергия не могут быть не важны",
+              "seconds": 4.5
+            },
+            "translate_en_ru": {
+              "passed": true,
+              "cyrillic_ratio": 0.97,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Эта связь с самолётом, это вторая партия четыре, просит разрешения на спуск. Воздушная скорость равна нулю ноль ноль градусов, а в guste - пятнадцать. Воздушный мост семь, вы имеете разрешение на приземление.",
+              "seconds": 2.7
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 5,
+              "output": "###ВОССТАНОВЛЕНО Судам, уведомляем о предупреждении.",
+              "seconds": 2.5
+            },
+            "restore_words": {
+              "passed": false,
+              "markers_left": 2,
+              "keywords_kept": 3,
+              "invented_blocks": 1,
+              "output": "### РЕЗУЛЬТАТ [0.0с-4.0с] Внимание, борт семь, пятеро [...] семь, диспетчер круга на связи. [4.0с-9.0с] Занимайте эшелон три тысячи семь, [...] двести семьдесят.",
+              "seconds": 3.0
+            },
+            "format_protocol": {
+              "passed": false,
+              "marker_present": false,
+              "preamble_chars": 179
+            }
+          },
+          "passed_tasks": 3,
+          "total_tasks": 5,
+          "total_seconds": 12.7,
+          "size_gb": 2.0
+        },
+        {
+          "model": "qwen3.5:9b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Говорят, что они боятся их экономики и энергетики.\nЭто не страх.\nСтрах того, что не будет страха, и правительства, которое не будет бояться за свою энергию.",
+              "seconds": 13.1
+            },
+            "translate_en_ru": {
+              "passed": true,
+              "cyrillic_ratio": 1.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Башня, это рейс два один четыре, запрашиваем разрешение на снижение.\nВетер на поверхности — 200 градусов, скорость семь узлов, порывы до пятнадцати.\nВзлетно-посадочная полоса двадцать семь свободна, разрешаете посадку.",
+              "seconds": 3.8
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 17,
+              "output": "Повторяю, всем судам в северном районе, передаёт береговая радиостанция. Судам малого водоизмещения выход из порта не рекомендован.",
+              "seconds": 3.3
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "invented_blocks": 0,
+              "output": "Внимание, борт семь сорок пять, диспетчер круга на связи. Занимайте эшелон три тысячи сто, курс двести семьдесят.",
+              "seconds": 3.3
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 5,
+          "total_tasks": 5,
+          "total_seconds": 23.5,
+          "size_gb": 6.6
+        },
+        {
+          "model": "qwen2.5:7b",
+          "tasks": {
+            "translate_fa_ru": {
+              "passed": false,
+              "cyrillic_ratio": 0.0,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "keh mighen in ha teresidan az ekonomi va energisihoon\nin teresidan nist\nteresidan ke niytershe va khokumati ke baray energisihoon niytershe",
+              "seconds": 12.4
+            },
+            "translate_en_ru": {
+              "passed": false,
+              "cyrillic_ratio": 0.06,
+              "foreign_cyrillic_letters": 0,
+              "looks_russian": true,
+              "instruction_leaked": false,
+              "output": "Тower, это flight two one four, requesting descent clearance.\nSurface wind is two zero zero degrees at seven knots, gusting fifteen.\nRunway two seven is clear, you are cleared to land.\n[[ПАУЗА 0.5с]]\nYou are cleared to land.",
+              "seconds": 3.1
+            },
+            "restore_gap": {
+              "passed": true,
+              "refused": false,
+              "copy_of_context": false,
+              "words": 10,
+              "output": "В связи с непогодой все суда должны оставаться в порту.",
+              "seconds": 2.8
+            },
+            "restore_words": {
+              "passed": true,
+              "markers_left": 0,
+              "keywords_kept": 4,
+              "invented_blocks": 0,
+              "output": "Внимание, борт семьдесят пять, диспетчер круга на связи. Занимайте эшелон три тысячи метров, курс двести семьдесят.",
+              "seconds": 3.1
+            },
+            "format_protocol": {
+              "passed": true,
+              "marker_present": true,
+              "preamble_chars": 0
+            }
+          },
+          "passed_tasks": 3,
+          "total_tasks": 5,
+          "total_seconds": 21.4,
+          "size_gb": 4.7
+        }
+      ]
+    }
+  ],
+  "conclusions": "**Итог на 02.09.2026: и офлайн-конвейер, и потоковая схема работают на\n`qwen3.5:9b`, резерв — `qwen2.5:7b`.**\n\nАвтоматический счёт «пройдено задач» решает не всё: пять из пяти набрали три\nмодели, и выбор между ними сделан по фактическому качеству вывода, которое\nдетерминированные проверки не улавливают.\n\n| Модель | Счёт | Время | Размер | Чем определился вердикт |\n|---|---|---|---|---|\n| `qwen3.5:9b` | 5/5 | 27 с | 6.6 ГБ | **Основная.** Чистейший вывод: не выдумывает маркеры пауз, правильная радиофразеология («рейс два один четыре», «полоса двадцать семь»). |\n| `gemma3:12b` | 5/5 | 31 с | 8.1 ГБ | Близкий второй и лучше всех восстанавливает пропуски, НО дописывает `[[ПАУЗА]]` и `[[ПРОПУСК]]`, которых во входе не было (их снимает код-фильтр), и путает числительные («рейс двести один четыре»). |\n| `gemma3:4b` | 5/5 | 12 с | 3.3 ГБ | **Отвергнута по итогам реального прогона**, хотя на стенде набирает максимум. В потоковой схеме превратила один распознанный сегмент в четыре, дописав три правдоподобные выдуманные реплики радиообмена, и отстала от эфира (2.8× реального времени). |\n| `aya-expanse:8b` | 4/5 | 17 с | 5.1 ГБ | Заявлена как многоязычная, но выдаёт украинизмы («Кажут», «Вежа») и ошибается в терминах («Путь взлёта» вместо полосы). Проверки на нерусскую кириллицу их не ловят: это украинские СЛОВА русскими буквами. |\n| `qwen2.5:7b` | 3/5 | 17 с | 4.7 ГБ | Бывшая основная. Проваливает оба перевода: персидский отдаёт латинской транслитерацией, английский не переводит вовсе. Оставлена резервной. |\n| `llama3.2:3b` | 2/5 | 63 с | 2.0 ГБ | Бывшая резервная. Худший результат и втрое медленнее остальных: не держит формат ответа и переписывает блоки вместо точечной подстановки слов. Из конвейера убрана. |\n\n**Главный урок стенда — его собственная граница.** `gemma3:4b` набирает 5/5\nна всех синтетических задачах и проваливается на реальном входе. Короткий\nвход стенда (два блока) не провоцирует дописывание, а восьмисекундное окно\nживой схемы — провоцирует. Проверка на дописывание блоков в стенд добавлена\nи брак на реальных данных ловит, но вывод шире: **решение о модели нельзя\nпринимать по одному стенду, нужен прогон в самой схеме.** Оба финалиста\nпроверены именно так: `qwen3.5:9b` в потоковом режиме даёт 1→1 сегмент без\nвыдумок.\n\nЧто стенд показал помимо рейтинга:\n\n- **Прежний вывод «`qwen3.5:9b` не работает» был ошибкой интеграции.** Через\n  OpenAI-совместимый эндпоинт `/v1` эта модель отдаёт пустой ответ примерно\n  за минуту при любом способе отключить размышление (проверены\n  `options.think`, `think`, `chat_template_kwargs.enable_thinking`). Через\n  родной `/api/chat` с `think: false` она отвечает за 12 секунд. Из-за этой\n  ошибки проект больше месяца воевал с транслитерацией, которая была\n  свойством конкретной слабой модели.\n- **`aya-expanse:8b` вскрыл дыру в проверке качества перевода.** Детектор\n  нерусской кириллицы ищет буквы (і, ї, є, ґ), которых в русском алфавите\n  нет. Украинские слова, записанные общими с русским буквами, он пропускает.\n  Ограничение известное, не закрытое.\n- **Нестрогий поиск маркера появился из-за этого замера.** `aya-expanse:8b`\n  пишет «### ПЕРЕВОД ###» с пробелами, точное сравнение подстроки его не\n  находило, и служебная строка целиком уходила в перевод и в озвучку. Теперь\n  маркер ищется регуляркой, устойчивой к пробелам и разметке.\n\nПроверено и отвергнуто: `qwen3:8b` — в реестре Ollama отсутствует (404).\n\nНе проверено, но стоит: специализированные MT-модели (NLLB-200, Opus-MT,\nMADLAD-400) на шаг перевода — они меньше и на конкретных парах языков часто\nточнее универсальных LLM, но требуют рантайма вне Ollama; и SeamlessM4T v2\nкак замена связки «перевод + синтез», сохраняющая тембр голоса.",
+  "experiments": "Проверки, которые стенд не автоматизирует, но без которых выводы о моделях\nбыли бы неверными. Записаны здесь, чтобы к ним можно было вернуться.\n\n### 1. Через какой API обращаться к Ollama (02.09.2026)\n\nПричина проверки: `qwen3.5:9b` числилась в проекте как «неработающая» —\nякобы возвращает пустой ответ. Проверено, одинаковый запрос на перевод\nперсидского текста:\n\n| Способ обращения | Как отключалось «размышление» | Ответ | Время |\n|---|---|---|---|\n| OpenAI-совместимый `/v1` | `extra_body={\"options\": {\"think\": False}}` | **ПУСТО** (0 символов) | 59.7 с |\n| OpenAI-совместимый `/v1` | `extra_body={\"think\": False}` | **ПУСТО** | 64.1 с |\n| OpenAI-совместимый `/v1` | `extra_body={\"chat_template_kwargs\": {\"enable_thinking\": False}}` | **ПУСТО** | 55.0 с |\n| Родной `/api/chat` | `\"think\": false` на верхнем уровне запроса | корректный перевод | 12.0 с |\n\nВывод: дело не в модели, а в эндпоинте. `chat()` переведён на родной API.\nПрежнее заключение проекта «thinking-модели через Ollama не работают»\nверно только для `/v1` и должно читаться именно так.\n\nВерсия Ollama на момент проверки — 0.33.2. На более старых версиях\n`think: false` мог не поддерживаться вовсе, что и объясняет исходный\nневерный вывод.\n\n### 2. Восстановление пропуска внутри общего промпта против отдельного запроса (01.09.2026)\n\nПричина проверки: восстановление пропусков не срабатывало ни разу, хотя\nэто ядро метода. Дано: заведомо ЧИСТЫЙ контекст (два корректных блока\nрадиообмена, между ними пропуск 4.0 с).\n\n| Схема запроса | Модель | Восстановлено пропусков |\n|---|---|---|\n| Задача внутри общего промпта восстановления | `qwen2.5:7b` | **0 из 2** |\n| Отдельный узкий запрос на каждый пропуск | `qwen2.5:7b` | 2 из 2 |\n\nВывод: в общем промпте задача проигрывала конкуренцию требованию\n«переноси маркеры без изменений». Введён отдельный шаг 3a\n(`restore_gaps_with_llm`).\n\n### 3. Прогон моделей в самой схеме, а не на стенде (02.09.2026)\n\nПричина проверки: на стенде максимум набрали четыре модели, надо было\nвыбрать между ними. Вход — `testdata/atc_ru_am.wav`, потоковая схема GNU\nRadio, окно 8 с, `--use-llm`.\n\n| Модель | Сегментов на первом окне | Скорость (доля реального времени) | Вердикт |\n|---|---|---|---|\n| `gemma3:4b` | **1 → 4** (дописала три выдуманные реплики) | 2.79× (отстаёт от эфира, очередь росла) | отвергнута |\n| `qwen3.5:9b` | 1 → 1 | 1.44× на первом окне, дальше 0.65× | принята |\n\nВывод: **счёт на стенде не предсказывает поведение на реальном входе.**\nКороткий вход стенда (два блока) не провоцирует дописывание, а живое окно —\nпровоцирует. Проверка на дописывание блоков в стенд добавлена, но решение о\nмодели принимается только после прогона в схеме.\n\n### 4. Влияние смены модели на весь конвейер (02.09.2026)\n\nПрогон `pipeline.py` на реальной записи `test.wav` (29.7 с, персидский\nAM-эфир) до и после смены основной модели:\n\n| Показатель | `qwen2.5:7b` + резерв `llama3.2:3b` | `qwen3.5:9b` + резерв `qwen2.5:7b` |\n|---|---|---|\n| Попыток перевода | 4–5 (все 3 основной провалены, ушло на резерв) | **1** |\n| Модель, давшая результат | резервная | основная |\n| Качество перевода | «трисяють з економікою», «айдати» | «Говорят, что они боятся их экономики и энергетики» |\n| Неразобранных слов найдено / восстановлено | 3 / 3 | 3 / 3 |\n| Ошибка тайминга | 0.3 % | 1.3 % |\n| Видеопамяти вместе с Whisper `large-v3` | ~6 ГБ | 7.7 ГБ из 12.3 ГБ |\n\n### 5. Ресурсы машины, на которой всё измерялось\n\nRTX 4070 Ti — 12.3 ГБ видеопамяти, 32 ГБ ОЗУ, 12 ядер AMD Zen 4.\nOllama 0.33.2, модели на диске C:. Whisper `large-v3` занимает около 3 ГБ,\n`small` (потоковый режим) — около 1 ГБ.\n\nЗамеры времени в этом журнале сняты при уже прогретых моделях. При холодном\nстарте к прогону добавляется 20–40 с на загрузку каждой модели, а сбои\nсервиса edge-tts (`NoAudioReceived`, обходятся ретраями) добавляют до\nминуты — поэтому полное время прогона `pipeline.py` на 30-секундной записи\nколеблется от 24 с до примерно 3 минут и как показатель качества модели\nнепригодно."
+}

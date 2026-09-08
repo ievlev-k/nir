@@ -1,0 +1,64 @@
+{
+  "tracks": [
+    {
+      "name": "atc_en",
+      "language": "en",
+      "voice": "en-US-GuyNeural",
+      "description": "Англоязычный радиообмен — проверка неродного для конвейера языка.",
+      "reference_text": "Tower, this is flight two one four, requesting descent clearance. Surface wind is two zero zero degrees at seven knots, gusting fifteen. Visibility four kilometres, cloud base three hundred metres. Runway two seven is clear, you are cleared to land. Report passing the outer marker and switch to ground frequency.",
+      "clean_wav": "atc_en_clean.wav",
+      "am_wav": "atc_en_am.wav",
+      "duration_s": 21.7,
+      "sample_rate": 24000,
+      "snr_db": 6.0,
+      "fading_events": 1,
+      "repeat_prob": 0.7,
+      "seed": 11
+    },
+    {
+      "name": "atc_ru",
+      "language": "ru",
+      "voice": "ru-RU-DmitryNeural",
+      "description": "Русскоязычный авиационный радиообмен, диспетчер — борт.",
+      "reference_text": "Внимание, борт семь четыре пять, диспетчер круга на связи. Занимайте эшелон три тысячи метров, курс двести семьдесят. Ветер у земли двести градусов, семь метров в секунду, порывы до двенадцати. Видимость четыре километра, нижняя граница облачности триста метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "clean_wav": "atc_ru_clean.wav",
+      "am_wav": "atc_ru_am.wav",
+      "duration_s": 25.8,
+      "sample_rate": 24000,
+      "snr_db": 6.0,
+      "fading_events": 1,
+      "repeat_prob": 0.7,
+      "seed": 11
+    },
+    {
+      "name": "long_ru",
+      "language": "ru",
+      "voice": "ru-RU-DmitryNeural",
+      "description": "Длинная запись (>1 мин) — случай, прямо отмеченный в index.md как непроверенный.",
+      "reference_text": "Передаём сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная метеорологическая обстановка. Ветер северо-западный, от семи до двенадцати метров в секунду, местами порывы до восемнадцати. Высота волны в открытом море достигает трёх с половиной метров. Видимость от двух до пяти километров, в полосе осадков менее километра. Температура воздуха от четырёх до восьми градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своём положении при подходе к траверзу маяка. Плановая передача метеосводки состоится через три часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передача окончена, всем счастливого плавания.",
+      "clean_wav": "long_ru_clean.wav",
+      "am_wav": "long_ru_am.wav",
+      "duration_s": 62.0,
+      "sample_rate": 24000,
+      "snr_db": 6.0,
+      "fading_events": 3,
+      "repeat_prob": 0.7,
+      "seed": 11
+    },
+    {
+      "name": "marine_ru",
+      "language": "ru",
+      "voice": "ru-RU-SvetlanaNeural",
+      "description": "Судовое сообщение и метеосводка, женский голос.",
+      "reference_text": "Всем судам в северном районе, передаёт береговая радиостанция. Штормовое предупреждение остаётся в силе до восемнадцати часов. Высота волны до трёх метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "clean_wav": "marine_ru_clean.wav",
+      "am_wav": "marine_ru_am.wav",
+      "duration_s": 24.1,
+      "sample_rate": 24000,
+      "snr_db": 6.0,
+      "fading_events": 1,
+      "repeat_prob": 0.7,
+      "seed": 11
+    }
+  ]
+}
