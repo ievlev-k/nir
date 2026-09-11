@@ -123,6 +123,48 @@ blocks:
     - 84
     rotation: 0
     state: enabled
+- name: iq_file
+  id: variable
+  parameters:
+    comment: Записанный эфир (complex64)
+    value: '''rf_test_nbfm.cfile'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 872
+    - 96.0
+    rotation: 0
+    state: enabled
+- name: iq_samples
+  id: variable
+  parameters:
+    comment: Длина записи в отсчётах complex64
+    value: __import__('os').path.getsize(iq_file) // 8
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 992
+    - 96.0
+    rotation: 0
+    state: enabled
+- name: drain_sec
+  id: variable
+  parameters:
+    comment: Сколько тишины домешать в конце, чтобы ИИ-блок успел доработать
+    value: '20.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 992
+    - 24.0
+    rotation: 0
+    state: enabled
 - name: freq_offset
   id: variable
   parameters:
@@ -229,7 +271,7 @@ blocks:
     comment: Записанный эфир (complex64), см. make_rf_iq.py
     maxoutbuf: '0'
     minoutbuf: '0'
-    file: rf_test_nbfm.cfile
+    file: iq_file
     type: complex
     repeat: 'False'
     vlen: '1'
@@ -796,6 +838,49 @@ blocks:
     - 560
     rotation: 0
     state: enabled
+- name: blocks_null_source_0
+  id: blocks_null_source
+  parameters:
+    affinity: ''
+    alias: ''
+    bus_structure_source: '[[0,],]'
+    comment: Пустой эфир после конца записи
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_outputs: '1'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 88
+    - 244
+    rotation: 0
+    state: enabled
+- name: blocks_stream_mux_0
+  id: blocks_stream_mux
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Сначала запись, затем drain_sec пустого эфира: иначе схема кончается
+      раньше, чем ИИ-блок доработает последние окна'
+    lengths: '[iq_samples, int(drain_sec * samp_rate)]'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 280
+    - 176
+    rotation: 0
+    state: enabled
 connections:
 - - ai_restore_0
   - '0'
@@ -834,6 +919,14 @@ connections:
   - analog_fm_deemph_0
   - '0'
 - - blocks_file_source_0
+  - '0'
+  - blocks_stream_mux_0
+  - '0'
+- - blocks_null_source_0
+  - '0'
+  - blocks_stream_mux_0
+  - '1'
+- - blocks_stream_mux_0
   - '0'
   - blocks_throttle_0
   - '0'

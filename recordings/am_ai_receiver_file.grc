@@ -66,7 +66,7 @@ blocks:
   id: variable
   parameters:
     comment: Входная запись
-    value: '''D:\\nir\\testdata\\atc_ru_am.wav'''
+    value: '''D:\\nir\\data\\testdata\\atc_ru_am.wav'''
   states:
     bus_sink: false
     bus_source: false
@@ -74,6 +74,34 @@ blocks:
     coordinate:
     - 40
     - 16.0
+    rotation: 0
+    state: enabled
+- name: input_frames
+  id: variable
+  parameters:
+    comment: Длина записи в отсчётах
+    value: __import__('wave').open(input_file, 'rb').getnframes()
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 88.0
+    rotation: 0
+    state: enabled
+- name: drain_sec
+  id: variable
+  parameters:
+    comment: Сколько тишины домешать в конце, чтобы ИИ-блок успел доработать
+    value: '20.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 176
+    - 88.0
     rotation: 0
     state: enabled
 - name: ai_restore_0
@@ -220,6 +248,49 @@ blocks:
     - 296.0
     rotation: 0
     state: enabled
+- name: blocks_null_source_0
+  id: blocks_null_source
+  parameters:
+    affinity: ''
+    alias: ''
+    bus_structure_source: '[[0,],]'
+    comment: Тишина после конца записи
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_outputs: '1'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 176
+    - 408.0
+    rotation: 0
+    state: enabled
+- name: blocks_stream_mux_0
+  id: blocks_stream_mux
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Сначала запись, затем drain_sec тишины: иначе схема кончается раньше,
+      чем ИИ-блок доработает последние окна'
+    lengths: '[input_frames, int(drain_sec * audio_rate)]'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 408
+    - 320.0
+    rotation: 0
+    state: enabled
 - name: blocks_wavfile_sink_raw
   id: blocks_wavfile_sink
   parameters:
@@ -261,9 +332,17 @@ connections:
   - '0'
   - blocks_wavfile_sink_raw
   - '0'
-- - blocks_wavfile_source_0
+- - blocks_null_source_0
+  - '0'
+  - blocks_stream_mux_0
+  - '1'
+- - blocks_stream_mux_0
   - '0'
   - blocks_throttle_0
+  - '0'
+- - blocks_wavfile_source_0
+  - '0'
+  - blocks_stream_mux_0
   - '0'
 metadata:
   file_format: 1

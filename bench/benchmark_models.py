@@ -25,18 +25,29 @@ import datetime
 import io
 import json
 import os
+import sys
 import time
 import urllib.request
 
-from pipeline import (GAP_FILL_MARKER, GAP_FILL_PROMPT, RESTORE_MARKER,
+# Стенд лежит в bench/, а пакет nir/ — рядом с ним, поэтому корень проекта
+# добавляется в sys.path: так скрипт запускается и как `python bench/имя.py`,
+# и как `python -m bench.имя`.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from nir.pipeline import (GAP_FILL_MARKER, GAP_FILL_PROMPT, RESTORE_MARKER,
                       RESTORE_PROMPT, TRANSLATE_MARKER, TRANSLATE_PROMPT,
                       clean_response, cyrillic_ratio, extract_after_marker,
                       foreign_cyrillic_stats, looks_like_russian,
                       normalize_for_compare, ollama_chat, parse_llm_timeline,
                       strip_label_preamble)
 
-RESULTS_JSON = "model_benchmarks.json"
-RESULTS_MD = "model_benchmarks.md"
+
+# Пути по умолчанию считаются от КОРНЯ проекта, а не от текущего каталога:
+# стенд лежит в bench/, а данные и отчёты — в data/ и reports/.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+RESULTS_JSON = os.path.join(ROOT, "reports", "model_benchmarks.json")
+RESULTS_MD = os.path.join(ROOT, "reports", "model_benchmarks.md")
 OLLAMA_URL = "http://localhost:11434"
 
 # Реальный вход с прогона test.wav — персидский AM-эфир после дедупликации.

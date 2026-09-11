@@ -26,7 +26,7 @@ r"""Генератор тестового радиосигнала (АМ или 
   - расстройка частоты передатчика относительно номинала.
 
 Запуск:
-  D:\radio\python.exe recordings\make_rf_iq.py testdata\atc_ru_clean.wav ^
+  D:\radio\python.exe recordings\make_rf_iq.py data\testdata\atc_ru_clean.wav ^
       recordings\rf_test_am.cfile --mode am --snr-db 6
 """
 
@@ -42,7 +42,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import rf_frontend  # noqa: E402
-from am_channel_sim import read_audio  # noqa: E402
+from nir.am_channel_sim import read_audio  # noqa: E402
 
 
 def _to_receiver_rate(audio: np.ndarray, sr: int, fs: int) -> np.ndarray:

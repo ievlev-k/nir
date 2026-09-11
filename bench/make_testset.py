@@ -2,7 +2,7 @@
 Генератор набора тестовых аудиодорожек с ИЗВЕСТНЫМ эталонным текстом.
 
 Зачем: до сих пор метод проверялся на единственной реальной записи
-(`test.wav`, персидский, 30 с), у которой нет эталонной расшифровки — на
+(`data/test.wav`, персидский, 30 с), у которой нет эталонной расшифровки — на
 ней нельзя посчитать WER, и она не покрывает случаи, прямо отмеченные в
 `index.md` как непроверенные: другие языки оригинала, записи длиннее
 минуты, речь нескольких дикторов подряд. Живой эфир поймать не удалось
@@ -17,7 +17,7 @@ AM-канала (`am_channel_sim.py`) с замираниями, повтора�
 manifest с точным текстом, по которому считается WER.
 
 Запуск:
-  python make_testset.py                 # весь набор в testdata/
+  python bench/make_testset.py           # весь набор в data/testdata/
   python make_testset.py --only atc_ru   # одну дорожку
   python make_testset.py --snr-db 3 --seed 5
 
@@ -30,10 +30,21 @@ import argparse
 import asyncio
 import json
 import os
+import sys
 
-import edge_tts
+# Стенд лежит в bench/, а пакет nir/ — рядом с ним, поэтому корень проекта
+# добавляется в sys.path: так скрипт запускается и как `python bench/имя.py`,
+# и как `python -m bench.имя`.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from am_channel_sim import read_audio, simulate_am_channel, write_wav
+
+# Пути по умолчанию считаются от КОРНЯ проекта, а не от текущего каталога:
+# стенд лежит в bench/, а данные и отчёты — в data/ и reports/.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+import edge_tts  # noqa: E402
+
+from nir.am_channel_sim import read_audio, simulate_am_channel, write_wav  # noqa: E402
 
 # Тексты подобраны под предметную область (радиообмен: авиация, флот,
 # метео, аварийная связь) — это и есть содержание, ради которого метод
@@ -154,7 +165,7 @@ def build_track(name: str, spec: dict, out_dir: str, snr_db: float,
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("-o", "--out-dir", default="testdata")
+    ap.add_argument("-o", "--out-dir", default=os.path.join(ROOT, "data", "testdata"))
     ap.add_argument("--only", help="собрать только одну дорожку по имени")
     ap.add_argument("--snr-db", type=float, default=DEFAULT_SNR_DB)
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)

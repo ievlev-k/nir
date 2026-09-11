@@ -3,24 +3,29 @@ __pycache__/
 .idea/
 ~$*.pptx
 
-# Тестовые дорожки генерируются заново командой `python make_testset.py`
+# Тестовые дорожки генерируются заново командой `python bench/make_testset.py`
 # (13 МБ WAV). В репозитории хранится только манифест с эталонными текстами.
-testdata/*.wav
+data/testdata/*.wav
 # Артефакты прогонов конвейера по тестовым дорожкам (регенерируются)
-testdata/*_pipeline.log
-testdata/*_report.json
-testdata/*_restored.txt
-testdata/*_translated.txt
-testdata/*_timeline.json
-testdata/*_timing_plan.txt
-testdata/*.mp3
+data/testdata/*_pipeline.log
+data/testdata/*_report.json
+data/testdata/*_restored.txt
+data/testdata/*_translated.txt
+data/testdata/*_timeline.json
+data/testdata/*_timing_plan.txt
+data/testdata/*.mp3
 
-# Артефакты прогонов по записям из new_records (регенерируются)
-new_records/out/
+# Артефакты прогонов по записям из data/new_records (регенерируются)
+data/new_records/out/
 
-# Тестовые IQ-записи (регенерируются `python recordings\make_rf_iq.py`,
-# ~50 МБ на 26 секунд) и результаты прогонов схем: каждая пишет две
-# дорожки, *_raw.wav (принято) и *_restored.wav (после обработки)
+# Тестовые IQ-записи (~50 МБ на 26 секунд) и результаты прогонов схем:
+# каждая пишет две дорожки, *_raw.wav (принято) и *_restored.wav (после
+# обработки). Регенерируются двумя командами — генератору нужны входной
+# WAV и имя выходного файла, полный вид команд в recordings/README.md:
+#   python recordings\make_rf_iq.py data\testdata\atc_ru_clean.wav ^
+#       recordings\rf_test_nbfm.cfile --mode nbfm --snr-db 6
+#   python recordings\make_rf_iq.py data\testdata\atc_ru_clean.wav ^
+#       recordings\rf_test_am.cfile --mode am --snr-db 6
 recordings/*.cfile
 recordings/*_raw.wav
 recordings/*_restored.wav

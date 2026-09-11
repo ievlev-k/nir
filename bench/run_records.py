@@ -5,14 +5,14 @@ r"""Прогон всех записей радиоэфира через кон�
 ложится в файл — чтобы таблицу в отчёте НИР можно было пересобрать, а не
 переписывать.
 
-Каждая запись обрабатывается ЗАПУСКОМ `pipeline.py` как отдельного
-процесса, а не импортом его функций. Так замеряется ровно тот путь, который
+Каждая запись обрабатывается ЗАПУСКОМ конвейера (`python -m nir.pipeline`)
+как отдельного процесса, а не импортом его функций. Так замеряется ровно тот путь, который
 описан в работе и которым пользуется человек, вместе с загрузкой моделей и
 всеми значениями по умолчанию.
 
 Запуск:
   D:\radio\python.exe run_records.py
-  D:\radio\python.exe run_records.py --dir new_records --only "Универ*"
+  D:\radio\python.exe bench\run_records.py --only "Универ*"
 """
 
 import argparse
@@ -23,6 +23,11 @@ import os
 import subprocess
 import sys
 import time
+
+# Пути по умолчанию считаются от КОРНЯ проекта, а не от текущего каталога:
+# стенд лежит в bench/, а данные и отчёты — в data/ и reports/.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 
 # Поля отчёта, которые идут в сводку. Порядок — как в таблице.
 COLUMNS = [
@@ -42,15 +47,19 @@ COLUMNS = [
 ]
 
 
-def run_one(python_exe: str, script: str, wav: str, out_dir: str,
-            extra_args) -> dict:
-    """Прогоняет одну запись и возвращает её отчёт (или сведения об ошибке)."""
+def run_one(python_exe: str, wav: str, out_dir: str, extra_args) -> dict:
+    """Прогоняет одну запись и возвращает её отчёт (или сведения об ошибке).
+
+    Конвейер запускается как модуль пакета (`-m nir.pipeline`) из корня
+    проекта: после перестройки дерева он лежит в `nir/` и импортирует
+    соседние модули относительно пакета, поэтому запуск файлом по пути не
+    работает."""
     stem = os.path.splitext(os.path.basename(wav))[0]
     out_mp3 = os.path.join(out_dir, f"{stem}_ru.mp3")
-    cmd = [python_exe, script, wav, "-o", out_mp3] + list(extra_args)
+    cmd = [python_exe, "-m", "nir.pipeline", wav, "-o", out_mp3] + list(extra_args)
     started = time.time()
     proc = subprocess.run(cmd, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+                          encoding="utf-8", errors="replace", cwd=ROOT)
     report_path = os.path.join(out_dir, f"{stem}_report.json")
     if proc.returncode != 0 or not os.path.exists(report_path):
         tail = (proc.stderr or proc.stdout or "").strip().splitlines()
@@ -88,7 +97,8 @@ def main():
     ap = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dir", default="new_records", help="каталог с записями")
+    ap.add_argument("--dir", default=os.path.join(ROOT, "data", "new_records"),
+                    help="каталог с записями")
     ap.add_argument("--out", default=None,
                     help="куда складывать артефакты (по умолчанию <dir>/out)")
     ap.add_argument("--only", default=None,
@@ -99,11 +109,9 @@ def main():
     ap.add_argument("--python", default=sys.executable,
                     help="каким интерпретатором запускать конвейер")
     ap.add_argument("pipeline_args", nargs="*",
-                    help="остальные аргументы передаются в pipeline.py как есть")
+                    help="остальные аргументы передаются в конвейер как есть")
     args = ap.parse_args()
 
-    here = os.path.dirname(os.path.abspath(__file__))
-    script = os.path.join(here, "pipeline.py")
     out_dir = args.out or os.path.join(args.dir, "out")
     os.makedirs(out_dir, exist_ok=True)
 
@@ -118,7 +126,7 @@ def main():
     rows = []
     for n, wav in enumerate(wavs, 1):
         print(f"[{n}/{len(wavs)}] {os.path.basename(wav)} ...", flush=True)
-        row = run_one(args.python, script, wav, out_dir, args.pipeline_args)
+        row = run_one(args.python, wav, out_dir, args.pipeline_args)
         rows.append(row)
         if row.get("ok"):
             print(f"    {row.get('detected_language')} "

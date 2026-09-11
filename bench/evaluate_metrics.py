@@ -5,7 +5,7 @@ WER (Word Error Rate) ДО и ПОСЛЕ этапа восстановления
 код-уровневые проверки из pipeline.py) относительно исходного текста.
 
 Запуск:
-  python evaluate_metrics.py -o eval_report.json
+  python bench/evaluate_metrics.py            # -> reports/eval_report.json
 """
 
 import argparse
@@ -13,17 +13,32 @@ import asyncio
 import json
 import logging
 import os
+import sys
 import tempfile
 
-import edge_tts
-import numpy as np
-from faster_whisper import WhisperModel
-from openai import OpenAI
+# Стенд лежит в bench/, а пакет nir/ — рядом с ним, поэтому корень проекта
+# добавляется в sys.path: так скрипт запускается и как `python bench/имя.py`,
+# и как `python -m bench.имя`.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from am_channel_sim import read_audio, simulate_am_channel, write_wav
-from metrics import evaluate as evaluate_all
-from metrics import word_error_rate
-from pipeline import (
+from nir import env_setup  # noqa: E402
+
+env_setup.prepare()
+
+import edge_tts  # noqa: E402
+
+# Пути по умолчанию считаются от КОРНЯ проекта, а не от текущего каталога:
+# стенд лежит в bench/, а данные и отчёты — в data/ и reports/.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+import numpy as np  # noqa: E402
+from faster_whisper import WhisperModel  # noqa: E402
+from openai import OpenAI  # noqa: E402
+
+from nir.am_channel_sim import read_audio, simulate_am_channel, write_wav  # noqa: E402
+from nir.metrics import evaluate as evaluate_all  # noqa: E402
+from nir.metrics import word_error_rate  # noqa: E402
+from nir.pipeline import (  # noqa: E402
     RESTORE_MARKER,
     RESTORE_PROMPT,
     build_timeline,
@@ -134,7 +149,8 @@ def restore_text(client, ollama_model, timeline, log, allowed_lost=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("-o", "--output", default="eval_report.json")
+    ap.add_argument("-o", "--output",
+                    default=os.path.join(ROOT, "reports", "eval_report.json"))
     ap.add_argument("--ollama-url", default="http://localhost:11434")
     ap.add_argument("--ollama-model", default="qwen3.5:9b")
     ap.add_argument("--whisper-size", default="large-v3")

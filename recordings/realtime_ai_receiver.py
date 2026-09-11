@@ -40,10 +40,10 @@ r"""
 установлены туда, отдельно настраивать PATH/окружение не нужно):
 
   # офлайн-проверка всей схемы на файле, с озвучкой результата в колонки
-  D:\radio\python.exe realtime_ai_receiver.py --input-file ..\testdata\atc_ru_am.wav --speak
+  D:\radio\python.exe realtime_ai_receiver.py --input-file ..\data\testdata\atc_ru_am.wav --speak
 
   # то же, с записью восстановленной речи в файл и переводом на русский
-  D:\radio\python.exe realtime_ai_receiver.py --input-file ..\test.wav ^
+  D:\radio\python.exe realtime_ai_receiver.py --input-file ..\data\test.wav ^
       --use-llm --translate --out-wav restored.wav
 
   # живой приём АМ с RTL-SDR
@@ -79,16 +79,18 @@ import sys
 
 # GNU Radio (OpenMP из MKL/сборки блоков) и scipy/numpy иногда линкуют два
 # разных рантайма OpenMP в одном процессе — без этого падает с
-# "OMP: Error #15" при импорте. Ставим до любых тяжёлых импортов.
-os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+# "OMP: Error #15" при импорте. Плюс каталоги с библиотеками CUDA, которые
+# ctranslate2 ищет в PATH. Всё до любых тяжёлых импортов, подробности и
+# переменная окружения NIR_CUDA_DLL_DIRS — в env_setup.py. Корень проекта
+# в sys.path нужен уже здесь: env_setup лежит рядом с pipeline.py, а этот
+# файл запускается из каталога recordings.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from nir import env_setup  # noqa: E402
 
-# os.add_dll_directory() не работает для cublas — ctranslate2 грузит его
-# лениво при первом обращении к CUDA, в обход AddDllDirectory. Нужен PATH.
-if sys.platform == "win32":
-    for _dll_dir in (r"D:\radio\cuda_runtime_dlls",
-                     r"C:\Users\kiril\miniconda3\envs\ml-gpu\bin"):
-        if os.path.isdir(_dll_dir) and _dll_dir not in os.environ.get("PATH", ""):
-            os.environ["PATH"] = _dll_dir + os.pathsep + os.environ.get("PATH", "")
+# utf8=True: описания флагов содержат «ёлочки» и тире, а при
+# перенаправлении вывода в файл Python на Windows берёт cp1251 — даже
+# `--help` падал с UnicodeEncodeError.
+env_setup.prepare(utf8=True)
 
 import argparse
 import asyncio
@@ -106,7 +108,7 @@ WHISPER_SR = 16_000  # faster-whisper на ndarray-входе ожидает р�
                      # ресемплинг из файла/ffmpeg тут не подключается
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from pipeline import (  # noqa: E402
+from nir.pipeline import (  # noqa: E402
     RESTORE_MARKER,
     RESTORE_PROMPT,
     TRANSLATE_MARKER,
@@ -196,6 +198,16 @@ class AIRestoreBlock(gr.sync_block):
         self.out_queue = queue.Queue()
         self.pending = np.zeros(0, dtype=np.float32)
 
+        # Сколько окон принято в обработку и ещё не доведено до выхода.
+        # Считать по пустоте очередей нельзя: между `queue.get()` и
+        # появлением результата в `out_queue` обе очереди пусты, и
+        # `idle()` объявлял схему доработавшей прямо посреди инференса
+        # последнего окна — в файл и в колонки не попадал его хвост,
+        # несмотря на `flush()`. Счётчик увеличивается ДО постановки окна
+        # в очередь и уменьшается после того, как результат отдан.
+        self._inflight = 0
+        self._inflight_lock = threading.Lock()
+
         self.worker = None
 
     def start(self) -> bool:
@@ -215,7 +227,7 @@ class AIRestoreBlock(gr.sync_block):
         while len(self.buffer) >= self.chunk_len:
             piece = self.buffer[: self.chunk_len].copy()
             self.buffer = self.buffer[self.chunk_len:]
-            self.queue.put(piece)
+            self._enqueue(piece)
 
         out = output_items[0]
         filled = 0
@@ -240,17 +252,25 @@ class AIRestoreBlock(gr.sync_block):
         self.sample_rate = int(sample_rate)
         self.chunk_len = int(chunk_sec * self.sample_rate)
 
+    def _enqueue(self, piece: np.ndarray) -> None:
+        """Ставит окно в обработку, отметив его как незавершённое."""
+        with self._inflight_lock:
+            self._inflight += 1
+        self.queue.put(piece)
+
     def flush(self, min_sec: float = 1.0) -> None:
         """Отдаёт в обработку последний неполный буфер. Нужно в конце файла:
         иначе хвост короче окна (на 26-секундной записи с окном 8с — почти
         две секунды речи) просто терялся."""
         if len(self.buffer) >= int(min_sec * self.sample_rate):
-            self.queue.put(self.buffer.copy())
+            self._enqueue(self.buffer.copy())
         self.buffer = np.zeros(0, dtype=np.float32)
 
     def idle(self) -> bool:
-        """Все накопленные окна обработаны и вся готовая речь выдана."""
-        return (self.queue.empty() and self.out_queue.empty()
+        """Все принятые окна обработаны и вся готовая речь выдана."""
+        with self._inflight_lock:
+            inflight = self._inflight
+        return (inflight == 0 and self.queue.empty() and self.out_queue.empty()
                 and len(self.pending) == 0)
 
     # --- фоновая ИИ-часть ----------------------------------------------
@@ -274,6 +294,9 @@ class AIRestoreBlock(gr.sync_block):
                 self._process_chunk(piece, client)
             except Exception as e:
                 print(f"[окно {self.chunk_idx}] ошибка обработки: {e}")
+            finally:
+                with self._inflight_lock:
+                    self._inflight -= 1
             dt = time.time() - t0
             window_s = self.chunk_len / self.sample_rate
             # Отношение времени обработки к длительности окна — главный

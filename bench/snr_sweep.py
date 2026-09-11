@@ -27,7 +27,7 @@ LLM-восстановление возвращает утраченное со�
 в прошлых замерах: удаление дубля не меняет расстояние Левенштейна вовсе).
 
 Запуск (окружение radioconda — нужен GNU Radio):
-  D:\radio\python.exe snr_sweep.py -o snr_sweep_report.json
+  D:\radio\python.exe bench\snr_sweep.py   # -> reports\snr_sweep_report.json
 Нужна поднятая Ollama с моделью восстановления.
 """
 
@@ -38,25 +38,36 @@ import os
 import sys
 import tempfile
 
-os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
-if sys.platform == "win32":
-    for _d in (r"D:\radio\cuda_runtime_dlls",
-               r"C:\Users\kiril\miniconda3\envs\ml-gpu\bin"):
-        if os.path.isdir(_d) and _d not in os.environ.get("PATH", ""):
-            os.environ["PATH"] = _d + os.pathsep + os.environ.get("PATH", "")
+# OpenMP, каталоги CUDA и UTF-8-вывод — всё до тяжёлых импортов,
+# подробности в env_setup.py. Прогон длинный, вывод обычно
+# перенаправляют в файл, поэтому UTF-8 здесь обязателен.
+# Стенд лежит в bench/, а пакет nir/ — рядом с ним, поэтому корень проекта
+# добавляется в sys.path: так скрипт запускается и как `python bench/имя.py`,
+# и как `python -m bench.имя`.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from nir import env_setup  # noqa: E402
+
+env_setup.prepare(utf8=True)
+
+
+# Пути по умолчанию считаются от КОРНЯ проекта, а не от текущего каталога:
+# стенд лежит в bench/, а данные и отчёты — в data/ и reports/.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np
 from gnuradio import blocks, gr
 from openai import OpenAI
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                "recordings"))
+# Приёмный тракт и генератор тестового IQ живут рядом со схемами GNU Radio.
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "recordings"))
 import make_rf_iq  # noqa: E402
 import rf_frontend  # noqa: E402
-from am_channel_sim import read_audio, write_wav  # noqa: E402
-from evaluate_metrics import restore_text, transcribe  # noqa: E402
-from metrics import false_repeats, insertion_rate, word_error_rate, word_recall  # noqa: E402
-from pipeline import (  # noqa: E402
+from bench.evaluate_metrics import restore_text, transcribe  # noqa: E402
+from nir.am_channel_sim import read_audio, write_wav  # noqa: E402
+from nir.metrics import false_repeats, insertion_rate, word_error_rate, word_recall  # noqa: E402
+from nir.pipeline import (  # noqa: E402
     build_timeline,
     count_lost,
     make_gap_classifier,
@@ -167,10 +178,11 @@ def main():
     ap = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--clean-wav", default=os.path.join("testdata", "long_ru_clean.wav"),
+    ap.add_argument("--clean-wav",
+                    default=os.path.join(ROOT, "data", "testdata", "long_ru_clean.wav"),
                     help="чистая речь с известным текстом")
     ap.add_argument("--track", default="long_ru",
-                    help="имя дорожки в testdata/manifest.json — из него берётся эталон")
+                    help="имя дорожки в data/testdata/manifest.json — из него берётся эталон")
     ap.add_argument("--mode", default="am", choices=sorted(rf_frontend.MODES))
     ap.add_argument("--whisper-size", default="large-v3",
                     help="как в офлайн-конвейере; small быстрее, но и слабее")
@@ -180,13 +192,14 @@ def main():
     ap.add_argument("--ollama-model", default="qwen3.5:9b")
     ap.add_argument("--snr", type=float, nargs="*", default=SNR_LEVELS_DB)
     ap.add_argument("--seeds", type=int, nargs="*", default=SEEDS)
-    ap.add_argument("-o", "--out", default="snr_sweep_report.json")
+    ap.add_argument("-o", "--out",
+                    default=os.path.join(ROOT, "reports", "snr_sweep_report.json"))
     args = ap.parse_args()
 
     logging.basicConfig(level=logging.ERROR)
     log = logging.getLogger("snr_sweep")
 
-    manifest = json.load(open(os.path.join("testdata", "manifest.json"),
+    manifest = json.load(open(os.path.join(ROOT, "data", "testdata", "manifest.json"),
                               encoding="utf-8"))
     track = next(t for t in manifest["tracks"] if t["name"] == args.track)
     reference = track["reference_text"]
@@ -212,8 +225,6 @@ def main():
                   f"ложн.повторы {p['raw']['false_repeats']} -> "
                   f"{p['llm']['false_repeats']}", flush=True)
 
-    print(f"\n{'SNR':>6} {'пропуски':>9} {'recall ASR':>11} {'recall LLM':>11} "
-          f"{'Δrecall':>8} {'Δповторы':>9}  вердикт")
     summary = []
     for snr_db in args.snr:
         sel = [p for p in points if p["snr_db"] == snr_db]
@@ -230,9 +241,11 @@ def main():
                             recall_raw=round(r_raw, 3), recall_llm=round(r_llm, 3),
                             d_recall=round(d_recall, 3),
                             d_false_repeats=round(d_repeats, 1), verdict=v))
-        print(f"{snr_db:5.1f}  {avg(lambda p: p['gaps_detected']):8.1f} "
-              f"{r_raw:11.3f} {r_llm:11.3f} {d_recall:+8.3f} {d_repeats:+9.1f}  {v}")
 
+    # Отчёт пишется ДО печати сводки. Раньше печать шла первой, и на
+    # Windows при перенаправлении вывода в файл (кодовая страница cp1251)
+    # первая же строка с «Δ» валила прогон с UnicodeEncodeError — весь
+    # замер терялся уже посчитанным, но не сохранённым.
     report = dict(track=args.track, mode=args.mode,
                   whisper=args.whisper_size, ollama_model=args.ollama_model,
                   channel=CHANNEL, reference=reference,
@@ -240,6 +253,14 @@ def main():
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     print(f"\nОтчёт: {args.out}")
+
+    print(f"\n{'SNR':>6} {'пропуски':>9} {'recall ASR':>11} {'recall LLM':>11} "
+          f"{'d recall':>9} {'d повторы':>10}  вердикт")
+    for row in summary:
+        print(f"{row['snr_db']:5.1f}  {row['gaps']:8.1f} "
+              f"{row['recall_raw']:11.3f} {row['recall_llm']:11.3f} "
+              f"{row['d_recall']:+9.3f} {row['d_false_repeats']:+10.1f}  "
+              f"{row['verdict']}")
 
 
 if __name__ == "__main__":

@@ -4,10 +4,15 @@
 """
 
 import logging
+import os
+import sys
 
 import numpy as _np
 
-from pipeline import (
+# Тест лежит в tests/, а пакет nir/ — в корне проекта рядом с ним.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from nir.pipeline import (
     build_timeline,
     clean_response,
     collapse_internal_repeats,
@@ -25,7 +30,8 @@ from pipeline import (
     timeline_to_text,
 )
 
-from metrics import evaluate as evaluate_metrics_all
+from nir.metrics import evaluate as evaluate_metrics_all
+from nir.metrics import false_repeats, fragment_recall
 
 _QUIET_LOG = logging.getLogger("test-quiet")
 _QUIET_LOG.addHandler(logging.NullHandler())
@@ -448,6 +454,98 @@ def test_gap_classifier_still_detects_unintelligible_transmission():
     cls = gap_classifier_from_samples(samples, sr)
     assert cls(2.0, 3.0) is True, "громкий неразборчивый участок не отмечен"
     assert cls(3.0, 4.0) is False
+
+
+def test_merge_duplicates_keeps_pause_after_its_speech_block():
+    """Пауза обязана остаться ПОСЛЕ того блока, за которым она шла.
+
+    Раньше накопленные паузы выводились до самого блока речи, и вход
+    «речь A | пауза | речь B» превращался в «пауза | речь A | речь B»:
+    при синтезе тишина вставлялась на блок раньше, то есть ломался ритм
+    оригинала — ровно то, ради чего паузы и переносятся."""
+    timeline = [
+        {"type": "speech", "text": "Первый совершенно уникальный блок текста"},
+        {"type": "pause", "duration": 3.0},
+        {"type": "speech", "text": "Второй абсолютно другой блок про погоду"},
+    ]
+    merged = merge_duplicates(timeline)
+    assert [t["type"] for t in merged] == ["speech", "pause", "speech"]
+    assert merged[0]["text"].startswith("Первый")
+    assert merged[1]["duration"] == 3.0
+
+
+def test_merge_duplicates_keeps_trailing_pause():
+    """Завершающая пауза не должна пропадать: выход из внутреннего цикла
+    по концу таймлайна миновал ветку, которая её выводила."""
+    timeline = [
+        {"type": "speech", "text": "Единственный блок речи в этом таймлайне"},
+        {"type": "pause", "duration": 2.0},
+    ]
+    merged = merge_duplicates(timeline)
+    assert [t["type"] for t in merged] == ["speech", "pause"]
+    assert merged[1]["duration"] == 2.0
+
+
+def test_false_repeats_ignores_novel_ngrams():
+    """Метрика обязана считать ПОВТОРЫ, а не любые новые n-граммы.
+
+    Раньше штраф получала и n-грамма, встретившаяся один раз и просто
+    отсутствующая в эталоне, поэтому гипотеза без единого повтора
+    оценивалась хуже гипотезы с настоящим дублем, а дедупликация
+    «улучшала» метрику тем, что укорачивала текст."""
+    reference = "один два три четыре пять шесть семь восемь"
+    no_repeats = "альфа браво чарли дельта эхо фокстрот гольф хотел"
+    with_duplicate = "один два три один два три четыре пять шесть семь восемь"
+    assert false_repeats(reference, no_repeats) == 0
+    assert false_repeats(reference, with_duplicate) > 0
+    assert false_repeats(reference, reference) == 0
+
+
+def test_metrics_ignore_timeline_markers():
+    """Служебные маркеры таймлайна не должны попадать в метрики как речь:
+    `[[ПРОПУСК 16.2с]]` давал три «слова», которых в эталоне нет, и они
+    шли в WER, во вставки и в ложные повторы."""
+    reference = "передаём сводку обстановки за истекшие сутки"
+    with_markers = "[[ПРОПУСК 16.2с]] передаём сводку обстановки [[ПАУЗА 3.0с]] за истекшие сутки"
+    stats = evaluate_metrics_all(reference, with_markers)
+    assert stats["insertion_rate"] == 0.0
+    assert stats["word_recall"] == 1.0
+    assert stats["wer"] == 0.0
+
+
+def test_fragment_recall_sees_what_word_recall_misses():
+    """Главный смысл `fragment_recall`: знаменатель — сам утраченный
+    фрагмент, а не вся запись. Общий recall на длинной записи почти не
+    двигается от возврата нескольких слов, и именно поэтому все прежние
+    замеры сообщали «recall не растёт нигде»."""
+    reference = ("передаём сводку обстановки за истекшие сутки в районе северного "
+                 "побережья сохраняется сложная метеорологическая обстановка ветер "
+                 "северо западный от семи до двенадцати метров в секунду")
+    fragment = "в районе северного побережья"
+    lost = reference.replace(fragment + " ", "")
+    restored = reference
+
+    # Фрагмент вернулся целиком — локальная метрика это видит сразу.
+    # Нижняя граница не равна нулю: короткие служебные слова фрагмента
+    # («в») встречаются в записи и в других местах и совпадают случайно.
+    # Это свойство метрики, а не дефект: важен размах между «фрагмента
+    # нет» и «фрагмент вернулся», и он здесь четырёхкратный.
+    assert fragment_recall(fragment, lost) <= 0.3
+    assert fragment_recall(fragment, restored) == 1.0
+
+    # А общий recall на том же событии меняется меньше чем на 0.2 —
+    # на реальной 109-словной дорожке это уже меньше разброса прогонов.
+    from nir.metrics import word_recall
+    assert word_recall(reference, restored) - word_recall(reference, lost) < 0.2
+
+
+def test_fragment_recall_ignores_position():
+    """Восстановленный фрагмент может встать чуть раньше или позже —
+    важно, вернулось ли содержание, а не попал ли он в ту же позицию."""
+    fragment = "аварийная частота прослушивается круглосуточно"
+    assert fragment_recall(fragment, "в начале " + fragment) == 1.0
+    assert fragment_recall(fragment, fragment + " в конце") == 1.0
+    assert fragment_recall(fragment, "совершенно другой текст без совпадений") == 0.0
 
 
 def test_gap_classifier_survives_flat_recording():

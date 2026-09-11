@@ -23,8 +23,8 @@
      итог кодируется в mp3 одним проходом. Скорость речи подгоняется под
      длительность оригинала.
 
-Запуск:
-  python pipeline.py path/to/audio.wav [-o out.mp3] [--device cuda] ...
+Запуск (из корня проекта, как модуль пакета):
+  python -m nir.pipeline path/to/audio.wav [-o out.mp3] [--device cuda] ...
 """
 
 import argparse
@@ -47,24 +47,16 @@ import urllib.request
 # ctranslate2 — и Whisper падает с "OMP: Error #15" ещё на транскрибации.
 # recordings/realtime_ai_receiver.py снимал это у себя, а pipeline.py — нет,
 # хотя README обещает запуск из обоих окружений. Ставим до тяжёлых импортов.
-os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+from . import env_setup
+
+env_setup.allow_duplicate_openmp()
 
 # ctranslate2 (faster-whisper, --device cuda) ищет cublas64_12.dll и т.п. в
-# PATH/DLL search path. Раньше это требовало вручную добавлять bin
-# conda-окружения в PATH перед запуском (см. res.md); теперь конвейер сам
-# регистрирует известные места, где эти DLL могут лежать — работает что из
-# ml-gpu, что из radioconda (D:\radio) без ручной настройки PATH.
-if sys.platform == "win32":
-    # os.add_dll_directory() НЕ помогает — ctranslate2 грузит cublas при
-    # первом обращении к CUDA (лениво, изнутри C++), а не при импорте
-    # модуля, и это обращение не учитывает AddDllDirectory. Работает
-    # только классический PATH.
-    for _dll_dir in (
-        r"C:\Users\kiril\miniconda3\envs\ml-gpu\bin",
-        r"D:\radio\cuda_runtime_dlls",
-    ):
-        if os.path.isdir(_dll_dir) and _dll_dir not in os.environ.get("PATH", ""):
-            os.environ["PATH"] = _dll_dir + os.pathsep + os.environ.get("PATH", "")
+# PATH. Раньше это требовало вручную добавлять bin conda-окружения в PATH
+# перед запуском (см. res.md); теперь каталоги регистрируются сами —
+# работает что из ml-gpu, что из radioconda (D:\radio). Где именно искать,
+# задаёт переменная окружения NIR_CUDA_DLL_DIRS (см. env_setup.py).
+env_setup.register_cuda_dll_dirs()
 
 import av
 import edge_tts
@@ -149,6 +141,7 @@ RESTORE_PROMPT = """Тебе дан результат распознавани�
 Формат входных данных:
 - Блоки речи: БЛОК N: [start-endс] текст (уверенно / нужно восстановить)
 - Маркер [...] внутри текста = ОТДЕЛЬНОЕ СЛОВО не разобрано из-за помех
+- Строка «вариант N: ...» под блоком = ДРУГАЯ ГИПОТЕЗА распознавания того же куска записи. Распознаватель прогнан несколько раз, и варианты расходятся именно там, где сигнал был плох. Выбери из вариантов наиболее осмысленный или собери правильный текст из совпадающих частей; в ответе оставь ОДНУ строку на блок, без пометок «вариант»
 - БЛОК N: [[ПРОПУСК X.Xс]] = передача В ЭТОМ МЕСТЕ ШЛА, но разобрать её не удалось: здесь ПОТЕРЯН фрагмент речи длительностью X.X секунд
 - БЛОК N: [[ПАУЗА X.Xс]] = диктор действительно молчал, здесь ничего не было
 
@@ -507,6 +500,62 @@ _TIMECODE_PREFIX_RE = re.compile(
     re.IGNORECASE)
 
 
+def collect_nbest(model, audio_path: str, primary: list, attempts: int,
+                  pause_gap: float, conf_threshold: float,
+                  word_conf_threshold: float, log: logging.Logger) -> dict:
+    """Собирает альтернативные гипотезы распознавания для блоков таймлайна.
+
+    Зачем. В GenSEC и родственных работах языковой модели подают не одну
+    расшифровку, а список N лучших: там, где сигнал плох, гипотезы
+    расходятся, и по расхождению видно, какие места ненадёжны, — а по
+    совпадению частей можно собрать верный текст. Конвейер до сих пор
+    работал с одной гипотезой, и это записано в его недостатках как
+    известный разрыв с уровнем техники.
+
+    faster-whisper не отдаёт n-best напрямую, поэтому гипотезы получаются
+    повторными прогонами с растущей температурой: при temperature=0
+    декодирование детерминировано, а выше — расходится ровно на плохих
+    участках. Это законный способ получить список гипотез, хотя и дороже:
+    каждая гипотеза — ещё один проход распознавания.
+
+    Возвращает {индекс блока: [альтернативные тексты]}, где индекс — номер
+    speech-блока в основном таймлайне, а тексты не совпадают с основным.
+    Сопоставление — по ПЕРЕСЕЧЕНИЮ ВО ВРЕМЕНИ: границы блоков в разных
+    прогонах не совпадают, зато интервалы перекрываются."""
+    temperatures = [0.2, 0.4, 0.6, 0.8, 1.0][: max(0, attempts - 1)]
+    primary_speech = [t for t in primary if t["type"] == "speech"]
+    variants = {i: [] for i in range(len(primary_speech))}
+    for temp in temperatures:
+        segments, _info = model.transcribe(
+            audio_path, condition_on_previous_text=False, temperature=temp,
+            vad_filter=True, word_timestamps=True)
+        alt = build_timeline(list(segments), pause_gap, conf_threshold,
+                             word_conf_threshold, log)
+        alt_speech = [t for t in alt if t["type"] == "speech"]
+        for i, block in enumerate(primary_speech):
+            b0, b1 = block.get("start"), block.get("end")
+            if b0 is None or b1 is None:
+                continue
+            overlapping = []
+            for a in alt_speech:
+                a0, a1 = a.get("start"), a.get("end")
+                if a0 is None or a1 is None:
+                    continue
+                if min(b1, a1) - max(b0, a0) > 0.3:   # пересечение больше 0.3 с
+                    overlapping.append(a["text"])
+            text = " ".join(overlapping).strip()
+            if not text:
+                continue
+            known = [block["text"]] + variants[i]
+            if all(normalize_for_compare(text) != normalize_for_compare(k) for k in known):
+                variants[i].append(text)
+    total = sum(len(v) for v in variants.values())
+    log.info("N-best: %d дополнительных прогонов, собрано %d альтернативных гипотез "
+             "для %d блоков", len(temperatures), total,
+             sum(1 for v in variants.values() if v))
+    return variants
+
+
 def _emit_speech_lines(chunk: str, timeline: list) -> None:
     """Каждая непустая строка куска текста — отдельный speech-элемент.
     Если строк несколько (LLM ответила построчно), это сохраняет
@@ -596,10 +645,17 @@ def merge_duplicates(timeline: list, threshold: float = 0.8, min_len: int = 10) 
                     pending_pauses = []  # паузы между дубликатами удаляем
                     j += 1
                     continue
-            for p in pending_pauses:
-                result.append(p)
             break
+        # Сначала блок речи, и только потом накопленные за ним паузы.
+        # Раньше паузы выводились внутри цикла, ДО `result.append(best)`,
+        # и пауза оказывалась перед тем блоком, за которым она шла: вход
+        # «речь A | пауза | речь B» давал «пауза | речь A | речь B». При
+        # синтезе тишина вставлялась на блок раньше, то есть страдало
+        # ровно то сохранение ритма оригинала, ради которого паузы и
+        # переносятся. Вдобавок выход из цикла по j == n эту ветку
+        # миновал, и завершающая пауза пропадала совсем.
         result.append(best)
+        result.extend(pending_pauses)
         i = j
     return result
 
@@ -1146,7 +1202,7 @@ def encode_pcm_to_mp3(pcm: np.ndarray, sample_rate: int, out_path: str) -> None:
     container.close()
 
 
-async def render_timeline(timeline: list, voice: str, rate_percent: int,
+async def render_timeline(timeline: list, voice: str, rate_percent,
                           tmp_dir: str, log: logging.Logger, jobs: int = 6):
     """Синтезирует каждый блок речи по отдельности (обычный текст, без SSML —
     edge-tts экранирует и озвучивает SSML-теги буквально, поэтому реальные
@@ -1158,7 +1214,14 @@ async def render_timeline(timeline: list, voice: str, rate_percent: int,
     ожидание ответа, а не на счёт. Порядок сборки при этом строго
     сохраняется, потому что склейка идёт по заранее построенному плану, а
     не по порядку завершения задач. Это основной резерв скорости всего
-    конвейера: при подгонке тайминга синтез выполняется дважды."""
+    конвейера: при подгонке тайминга синтез выполняется дважды.
+
+    `rate_percent` — либо одно число на всю дорожку, либо СПИСОК поправок
+    по одной на речевой блок. Поблочный список нужен для точной подгонки
+    ритма: одна общая поправка растягивает и без того длинные блоки и
+    сжимает короткие, поэтому внутри ролика расхождение с оригиналом
+    остаётся даже при нулевой суммарной ошибке. Возвращается ещё и
+    длительность каждого блока — по ней считается поправка второго прохода."""
     # 1. План: что и в каком порядке склеивать. Синтез ещё не начат.
     plan = []           # ("silence", секунды) | ("speech", номер_блока)
     speech_jobs = []    # (номер_блока, текст)
@@ -1189,10 +1252,16 @@ async def render_timeline(timeline: list, voice: str, rate_percent: int,
     # ошибками, и ретраи съедают весь выигрыш.
     semaphore = asyncio.Semaphore(max(1, jobs))
 
+    def rate_for(block_no: int) -> int:
+        if isinstance(rate_percent, (list, tuple)):
+            return int(rate_percent[block_no]) if block_no < len(rate_percent) else 0
+        return int(rate_percent)
+
     async def synth(block_no: int, text: str) -> np.ndarray:
         async with semaphore:
-            tmp_path = os.path.join(tmp_dir, f"block_{rate_percent:+d}_{block_no:03d}.mp3")
-            await synth_block_to_file(text, voice, rate_percent, tmp_path, log=log)
+            rate = rate_for(block_no)
+            tmp_path = os.path.join(tmp_dir, f"block_{rate:+d}_{block_no:03d}.mp3")
+            await synth_block_to_file(text, voice, rate, tmp_path, log=log)
             return decode_mp3_to_pcm(tmp_path)
 
     rendered = await asyncio.gather(*(synth(n, t) for n, t in speech_jobs))
@@ -1208,7 +1277,8 @@ async def render_timeline(timeline: list, voice: str, rate_percent: int,
             pieces.append(pcm)
             speech_duration += len(pcm) / TTS_SAMPLE_RATE
     combined = np.concatenate(pieces) if pieces else np.zeros(0, dtype=np.int16)
-    return combined, speech_duration
+    block_durations = [len(p) / TTS_SAMPLE_RATE for p in rendered]
+    return combined, speech_duration, block_durations
 
 
 def main():
@@ -1259,6 +1329,25 @@ def main():
     ap.add_argument("--min-language-prob", type=float, default=0.5,
                     help="ниже этой уверенности определения языка выдаётся "
                     "предупреждение: скорее всего распознана не речь, а шум")
+    ap.add_argument("--nbest", type=int, default=1,
+                    help="сколько гипотез распознавания подавать языковой модели. "
+                    "1 (по умолчанию) — одна, как раньше. Больше 1 — распознаватель "
+                    "прогоняется несколько раз с растущей температурой, и расходящиеся "
+                    "варианты добавляются в промпт восстановления, как принято в GenSEC. "
+                    "Каждая гипотеза стоит ещё одного прохода распознавания")
+    ap.add_argument("--per-block-timing", action="store_true",
+                    help="подгонять скорость речи ОТДЕЛЬНО для каждого блока по его "
+                    "длительности в оригинале, а не одной общей поправкой на весь "
+                    "ролик. Требует, чтобы число блоков после LLM совпало с исходным; "
+                    "иначе автоматически откатывается на общую поправку")
+    ap.add_argument("--whisper-guards", action="store_true",
+                    help="включить штатные защиты Whisper от зацикливания: откат "
+                    "по температуре, compression_ratio_threshold=2.4, "
+                    "log_prob_threshold=-1.0. Замер repeat_origin.py: при сильных "
+                    "замираниях убирают катастрофическое зацикливание (16 ложных "
+                    "повторов -> 0) и улучшают WER; при умеренной деградации не "
+                    "меняют ничего. Выключены по умолчанию — порог сжатия однажды "
+                    "выбросил всю речь на ключевой записи")
     ap.add_argument("--no-gap-detect", action="store_true",
                     help="не отличать провалы сигнала от пауз диктора (тогда все "
                     "промежутки считаются паузами, как раньше)")
@@ -1301,12 +1390,32 @@ def main():
     log.info("[1/5] Загрузка Whisper %s (%s/%s)...", args.whisper_size, args.device, args.compute_type)
     model = WhisperModel(args.whisper_size, device=args.device, compute_type=args.compute_type)
     log.info("[1/5] Транскрибация...")
+    # Штатные средства Whisper против зацикливания. Замер `repeat_origin.py`
+    # показал, когда они нужны: при сильных замираниях (WER около 0.7) на
+    # записи с провалами и повтором распознаватель выдал 16 ложных повторов
+    # в среднем (до 48 на отдельном прогоне), а с включёнными защитами — ни
+    # одного, и при этом WER оказался лучше (0.648 против 0.718), и recall
+    # тоже (0.364 против 0.349). При умеренной деградации разницы нет
+    # вообще: во всех прогонах без замираний числа совпали до третьего
+    # знака. По умолчанию защиты ВЫКЛЮЧЕНЫ, потому что на ключевой записи
+    # порог коэффициента сжатия однажды выбросил всю речь (см. index.md), и
+    # включать их молча — значит менять все опубликованные числа разом.
+    decode_opts = dict(temperature=0.0)
+    if args.whisper_guards:
+        decode_opts = dict(
+            temperature=[0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
+            compression_ratio_threshold=2.4,
+            log_prob_threshold=-1.0,
+            no_speech_threshold=0.6,
+        )
+        log.info("Включены штатные защиты Whisper от зацикливания "
+                 "(откат по температуре, пороги сжатия и правдоподобия)")
     segments, info = model.transcribe(
         args.audio,
         condition_on_previous_text=False,
-        temperature=0.0,
         vad_filter=True,
         word_timestamps=True,
+        **decode_opts,
     )
     segments_list = list(segments)
     log.info("Язык: %s (%.2f), сегментов: %d", info.language, info.language_probability, len(segments_list))
@@ -1367,7 +1476,15 @@ def main():
     client = OpenAI(base_url=args.ollama_url + "/v1", api_key="ollama")
 
     log.info("[3/5] Восстановление текста через %s...", args.ollama_model)
+    nbest_variants = {}
+    if args.nbest > 1:
+        log.info("[2b/5] Сбор альтернативных гипотез распознавания (N=%d)...", args.nbest)
+        nbest_variants = collect_nbest(
+            model, args.audio, pre_deduped, args.nbest, args.pause_gap,
+            args.segment_conf, args.word_conf, log)
+
     blocks = []
+    speech_no = 0
     for n, item in enumerate(pre_deduped):
         if item["type"] == "pause":
             blocks.append(f"БЛОК {n}: [[ПАУЗА {item['duration']}с]]")
@@ -1376,6 +1493,9 @@ def main():
         else:
             filled = "(уверенно)" if item.get("filled") else "(нужно восстановить)"
             blocks.append(f"БЛОК {n}: [{item['start']}с-{item['end']}с] {item['text']} {filled}")
+            for k, alt in enumerate(nbest_variants.get(speech_no, []), start=2):
+                blocks.append(f"  вариант {k}: {alt}")
+            speech_no += 1
     lang_hint = f"Язык оригинала: {info.language}." if info.language else ""
     restore_raw = chat(
         client, args.ollama_model, system="",
@@ -1552,18 +1672,61 @@ def main():
             for item in translated:
                 f.write(item_to_text(item) + "\n")
 
+    # Невосстановленные пропуски дойдут до синтеза как цифровая тишина той
+    # же длительности (см. render_timeline), поэтому речью их заполнять не
+    # надо — иначе речь растягивается на интервал, который она занимать не
+    # должна, а итоговый файл выходит длиннее оригинала ровно на сумму
+    # этих пропусков. Целевая длительность речи известна точно только
+    # здесь: какие пропуски LLM восстановила, а какие остались, до этого
+    # места ещё не решено.
+    unrestored_lost_duration = sum(t["duration"] for t in translated
+                                   if t["type"] == "lost")
+    if unrestored_lost_duration:
+        target_speech_duration = max(0.0, target_speech_duration - unrestored_lost_duration)
+        log.info("Невосстановленных пропусков на %.1fс — они озвучиваются тишиной, "
+                 "целевая длительность речи уменьшена до %.1fс",
+                 unrestored_lost_duration, target_speech_duration)
+
+    # Поблочные цели: длительность каждого речевого блока в ОРИГИНАЛЕ.
+    # Одна общая поправка скорости выравнивает суммарную длительность, но
+    # внутри ролика ритм плывёт — длинные блоки растягиваются, короткие
+    # сжимаются. Поблочная подгонка это чинит, но требует знать, какому
+    # исходному блоку соответствует какой переведённый, а LLM блоки
+    # произвольно объединяет и разбивает. Отображение принимается только
+    # тогда, когда их число СОВПАЛО: тогда соответствие по порядку
+    # однозначно. Иначе честно откатываемся на общую поправку.
+    original_block_targets = [round(t["end"] - t["start"], 2)
+                              for t in pre_deduped
+                              if t["type"] == "speech" and "start" in t and "end" in t]
+    translated_speech = [t for t in translated if t["type"] == "speech" and t["text"].strip()]
+    # Отображение считается ВСЕГДА, даже когда поблочная подгонка выключена:
+    # иначе не с чем сравнивать — поблочная ошибка ритма нужна и для режима
+    # с одной общей поправкой, иначе выигрыш нечем измерить.
+    per_block_targets = None
+    if original_block_targets and len(original_block_targets) == len(translated_speech):
+        per_block_targets = original_block_targets
+        log.info("Поблочные цели: блоков %d, соответствие 1:1%s",
+                 len(per_block_targets),
+                 "" if args.per_block_timing else " (подгонка выключена, только замер)")
+    else:
+        log.info("Поблочное соответствие не установлено: блоков в оригинале %d, "
+                 "после LLM %d — применяется общая поправка",
+                 len(original_block_targets), len(translated_speech))
+
     # --- Шаг 5: TTS с настоящими паузами (без SSML — edge-tts озвучивает
     # <break> буквально как текст, поэтому паузы вставляются как тишина
     # между декодированными PCM-кусками) ---
     log.info("[5/5] Озвучка (%s)...", args.voice)
     with tempfile.TemporaryDirectory(prefix="pipeline_tts_", ignore_cleanup_errors=True) as tmp_dir:
-        pcm, speech_duration = asyncio.run(
+        pcm, speech_duration, block_durations = asyncio.run(
             render_timeline(translated, args.voice, 0, tmp_dir, log, jobs=args.tts_jobs))
         log.info("Проход 1: длительность речи %.1fс (цель %.1fс)", speech_duration, target_speech_duration)
 
         rate_percent = 0
         rate_clamped = False
         translation_shortened = False
+        per_block_rates = None
+        per_block_error_pct = None
         if not args.no_timing_align and speech_duration > 0 and target_speech_duration > 0:
             # edge-tts "rate": положительный % = говорить быстрее => короче.
             # Если синтез длиннее цели (speech_duration > target), нужна
@@ -1624,7 +1787,7 @@ def main():
                     translated = candidate
                     shortened_words = len(cand_text.split())
                     log.info("Перевод сокращён до %d слов, пересинтез.", shortened_words)
-                    pcm, speech_duration = asyncio.run(
+                    pcm, speech_duration, block_durations = asyncio.run(
                         render_timeline(translated, args.voice, 0, tmp_dir,
                                         log, jobs=args.tts_jobs))
                     rate_percent = int(round(((speech_duration / target_speech_duration) - 1) * 100))
@@ -1636,14 +1799,62 @@ def main():
                                 "слов было %d, стало %d.",
                                 count_blocks(translated)[0], count_blocks(candidate)[0],
                                 current_words, len(cand_text.split()))
-            if abs(rate_percent) >= 3:
+            if (args.per_block_timing and per_block_targets
+                    and len(block_durations) == len(per_block_targets)):
+                # Поправка считается для каждого блока по его собственной
+                # цели, а не по суммарной длительности ролика.
+                clamp = int(args.rate_clamp)
+                # Цели блоков нормируются на общую целевую длительность.
+                # Без этого поблочная подгонка чинила ритм, но ломала
+                # суммарную длительность: сумма исходных интервалов блоков
+                # не равна целевой длительности речи (из неё вычтены паузы и
+                # невосстановленные пропуски), и ошибка ролика вырастала с
+                # 0.5 до 12 %. После нормировки относительный рисунок ритма
+                # сохраняется, а сумма сходится по построению.
+                targets_sum = sum(per_block_targets)
+                scale = (target_speech_duration / targets_sum) if targets_sum > 0 else 1.0
+                per_block_targets = [round(t * scale, 3) for t in per_block_targets]
+                log.info("Поблочные цели нормированы на общую длительность "
+                         "(коэффициент %.3f)", scale)
+                per_block_rates = []
+                for natural, target in zip(block_durations, per_block_targets):
+                    if natural <= 0 or target <= 0:
+                        per_block_rates.append(0)
+                        continue
+                    r = int(round(((natural / target) - 1) * 100))
+                    per_block_rates.append(max(-clamp, min(clamp, r)))
+                log.info("Подгонка тайминга поблочно: поправки %s", per_block_rates)
+                pcm, speech_duration, block_durations = asyncio.run(
+                    render_timeline(translated, args.voice, per_block_rates,
+                                    tmp_dir, log, jobs=args.tts_jobs))
+                # Средняя по блокам ошибка — та величина, ради которой
+                # поблочная подгонка и делается: суммарная длительность
+                # может сойтись и при полностью разъехавшемся ритме.
+                errors = [abs(d - t) / t * 100
+                          for d, t in zip(block_durations, per_block_targets) if t > 0]
+                per_block_error_pct = round(sum(errors) / len(errors), 1) if errors else None
+                rate_percent = int(round(sum(per_block_rates) / len(per_block_rates))) \
+                    if per_block_rates else 0
+                log.info("Проход 2 (поблочно): длительность речи %.1fс (цель %.1fс), "
+                         "средняя ошибка по блокам %.1f%%",
+                         speech_duration, target_speech_duration,
+                         per_block_error_pct if per_block_error_pct is not None else -1)
+            elif abs(rate_percent) >= 3:
                 log.info("Подгонка тайминга: перерендер речи со скоростью %+d%%", rate_percent)
-                pcm, speech_duration = asyncio.run(
+                pcm, speech_duration, block_durations = asyncio.run(
                     render_timeline(translated, args.voice, rate_percent, tmp_dir, log, jobs=args.tts_jobs))
                 log.info("Проход 2: длительность речи %.1fс (цель %.1fс)", speech_duration, target_speech_duration)
             else:
                 log.info("Подгонка тайминга: расхождение <3%%, второй проход не требуется")
                 rate_percent = 0
+
+        # Ошибка по блокам считается и без поблочной подгонки — иначе
+        # сравнить два режима нечем.
+        if per_block_error_pct is None and per_block_targets \
+                and len(block_durations) == len(per_block_targets):
+            errors = [abs(d - t) / t * 100
+                      for d, t in zip(block_durations, per_block_targets) if t > 0]
+            per_block_error_pct = round(sum(errors) / len(errors), 1) if errors else None
 
     encode_pcm_to_mp3(pcm, TTS_SAMPLE_RATE, output)
 
@@ -1668,12 +1879,17 @@ def main():
         "timeline_speech_blocks": original_speech_count,
         "low_confidence_segments": low_confidence_count,
         "internal_repeats_collapsed": internal_repeats_collapsed,
+        "nbest_hypotheses": args.nbest,
+        "nbest_variants_collected": sum(len(v) for v in nbest_variants.values()),
         "unclear_words_detected": unclear_words_detected,
         "unclear_words_filled_by_llm": unclear_filled,
         "lost_fragments_detected": lost_fragments_detected,
         "lost_fragments_restored_by_llm": lost_filled,
         "lost_fragments_unrecoverable": lost_remaining,
-        "pre_dedup_speech_blocks": s_pre,
+        # Имя поля раньше было "pre_dedup_speech_blocks", хотя s_pre
+        # считается ПОСЛЕ код-уровневой дедупликации: при чтении отчётов
+        # это стабильно понималось наоборот.
+        "speech_blocks_after_code_dedup": s_pre,
         "duplicate_blocks_merged_pre_llm": original_speech_count - s_pre,
         "restored_speech_blocks": restored_speech_count,
         # Разность числа блоков может уйти в МИНУС: LLM иногда разбивает
@@ -1693,6 +1909,9 @@ def main():
         "final_speech_duration_s": round(speech_duration, 1),
         "timing_error_percent": round(timing_error_pct, 1) if timing_error_pct is not None else None,
         "applied_rate_percent": rate_percent,
+        "per_block_timing_used": bool(per_block_rates),
+        "per_block_rates": per_block_rates,
+        "per_block_timing_error_percent": per_block_error_pct,
         "rate_clamp_saturated": bool(rate_clamped),
         "translation_shortened_for_timing": bool(translation_shortened),
         "elapsed_seconds": round(elapsed, 1),
