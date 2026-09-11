@@ -29,6 +29,19 @@ data/new_records/out/
 recordings/*.cfile
 recordings/*_raw.wav
 recordings/*_restored.wav
+# Исключение: пары «принято / после обработки» из таблицы примеров в
+# README (раздел «Реальный SDR-приёмник и GNU Radio») хранятся в
+# репозитории — эфир не повторяется, живые записи заново не получить.
+!recordings/am_from_iq_raw.wav
+!recordings/am_from_iq_restored.wav
+!recordings/am_from_file_raw.wav
+!recordings/am_from_file_restored.wav
+!recordings/fm_live_raw.wav
+!recordings/fm_live_restored.wav
+!recordings/fm_live_llm_raw.wav
+!recordings/fm_live_llm_restored.wav
+!recordings/fm_from_iq_raw.wav
+!recordings/fm_from_iq_restored.wav
 
 # Журнал разработки: рабочий документ, в сдаваемый репозиторий не входит
 /index.md
