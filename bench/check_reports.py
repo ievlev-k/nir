@@ -133,6 +133,23 @@ def check_restore_recall(readme, checks):
         checks.append((f"восстановление по фрагменту: {label}", line in readme, line))
 
 
+def check_compare_analogues(readme, checks):
+    """Таблица сравнения с аналогами против reports/compare_analogues.json.
+
+    Название системы входит в искомую строку — как и у сценариев замера,
+    перестановку строк местами так не пропустить."""
+    rep = load(os.path.join("reports", "compare_analogues.json"))
+    if rep is None:
+        checks.append(("reports/compare_analogues.json отсутствует", False,
+                       "прогоните python bench/compare_analogues.py"))
+        return
+    for row in rep["summary"]:
+        line = ("| %s | %.3f | %.3f | %.3f | %.2f |"
+                % (row["label"], row["wer"], row["word_recall"],
+                   row["insertion_rate"], row["false_repeats"]))
+        checks.append((f"сравнение с аналогами: {row['label']}", line in readme, line))
+
+
 def check_records_summary(readme, checks):
     """Сводка по каталогу записей эфира против new_records/summary.json."""
     path = os.path.join("data", "new_records", "summary.json")
@@ -169,6 +186,7 @@ def main():
     check_eval_tables(readme, checks)
     check_sweep_table(readme, checks)
     check_restore_recall(readme, checks)
+    check_compare_analogues(readme, checks)
     check_records_summary(readme, checks)
 
     bad = [c for c in checks if not c[1]]

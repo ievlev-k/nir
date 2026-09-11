@@ -64,15 +64,23 @@ import numpy as np
 from faster_whisper import WhisperModel
 from openai import OpenAI
 
+# Маркеры принимаются и с ОДИНАРНЫМИ квадратными скобками: модель
+# иногда отвечает «[ПРОПУСК 5.5с]» вместо «[[ПРОПУСК 5.5с]]». Строгий
+# разбор такой маркер не узнавал, он уходил в текст и озвучивался
+# («пропуск пять пять»), а счётчик восстановленного засчитывал этот
+# пропуск как восстановленный — главный показатель метода завышался.
+# Замечено сравнением с аналогами: слушатель разобрал в выходе метода
+# «Пропуск 5-5». Маркер неразобранного слова «[...]» под шаблон не
+# попадает — в нём нет ключевого слова.
 PAUSE_RE = re.compile(
-    r"\[\[\s*ПАУЗА\s*([0-9]+(?:[.,][0-9]+)?)\s*[сs]\s*\]\]",
+    r"\[\[?\s*ПАУЗА\s*([0-9]+(?:[.,][0-9]+)?)\s*[сs]\s*\]\]?",
     re.IGNORECASE,
 )
 # Утраченный из-за плохого сигнала фрагмент: передача шла, но разобрать её
 # не удалось. Именно эти места LLM и должна восстанавливать по контексту —
 # в отличие от паузы, где восстанавливать нечего.
 LOST_RE = re.compile(
-    r"\[\[\s*ПРОПУСК\s*([0-9]+(?:[.,][0-9]+)?)\s*[сs]\s*\]\]",
+    r"\[\[?\s*ПРОПУСК\s*([0-9]+(?:[.,][0-9]+)?)\s*[сs]\s*\]\]?",
     re.IGNORECASE,
 )
 
@@ -570,7 +578,7 @@ def _emit_speech_lines(chunk: str, timeline: list) -> None:
 
 
 _MARKER_RE = re.compile(
-    r"\[\[\s*(ПАУЗА|ПРОПУСК)\s*([0-9]+(?:[.,][0-9]+)?)\s*[сs]\s*\]\]",
+    r"\[\[?\s*(ПАУЗА|ПРОПУСК)\s*([0-9]+(?:[.,][0-9]+)?)\s*[сs]\s*\]\]?",
     re.IGNORECASE,
 )
 
@@ -1281,7 +1289,17 @@ async def render_timeline(timeline: list, voice: str, rate_percent,
     return combined, speech_duration, block_durations
 
 
-def main():
+def translation_quality_ok(text: str) -> bool:
+    """Единый детерминированный критерий «это действительно русский
+    перевод, а не транслитерация/соседний славянский язык». Используется
+    и при отборе попыток перевода, и при приёмке правок само-проверки —
+    иначе проверка той же моделью могла молча заменить прошедший
+    контроль перевод на не прошедший."""
+    return cyrillic_ratio(text) >= 0.5 and looks_like_russian(text)
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    """Параметры командной строки конвейера."""
     ap = argparse.ArgumentParser(
         description="AM-радио аудио -> Whisper -> Qwen (восстановление+перевод) -> Russian TTS")
     ap.add_argument("audio", help="путь к исходному аудиофайлу (wav/mp3/...)")
@@ -1357,36 +1375,15 @@ def main():
                     "разборчивости, а не паузой. Прежний флаг --gap-energy-ratio "
                     "считал долю от СРЕДНЕЙ энергии записи и в шумной записи "
                     "объявлял пропуском почти каждую паузу")
-    args = ap.parse_args()
+    return ap
 
-    if not os.path.isfile(args.audio):
-        sys.exit(f"Файл не найден: {args.audio}")
 
-    stem = os.path.splitext(os.path.basename(args.audio))[0]
-    output = args.output or os.path.join(os.path.dirname(os.path.abspath(args.audio)), f"{stem}_ru.mp3")
-    log_file = args.log_file or os.path.join(os.path.dirname(output) or ".", f"{stem}_pipeline.log")
-    work_dir = os.path.dirname(output)
+def transcribe_audio(args, log):
+    """Этап 1: распознавание с пословными таймкодами и уверенностью.
 
-    log = setup_logging(log_file)
-    log.info("=== Конвейер запущен ===")
-    log.info("Вход: %s", args.audio)
-    log.info("Выход: %s", output)
-    log.info("Лог: %s", log_file)
-
-    t0 = time.time()
-
-    # Прогрев Ollama в фоне: первый запрос к модели включает её загрузку в
-    # память (для 7B — единицы-десятки секунд). Whisper в это время всё
-    # равно грузится и считает на GPU, так что ожидание совмещается и
-    # холодный старт LLM перестаёт добавляться к общему времени прогона.
-    warmup_thread = None
-    if not args.no_warmup:
-        warmup_thread = threading.Thread(
-            target=warm_up_ollama,
-            args=(args.ollama_url, args.ollama_model, log),
-            daemon=True)
-        warmup_thread.start()
-
+    Возвращает (модель, сегменты, сведения о записи). Модель отдаётся
+    наружу, потому что сбор N-best гипотез на этапе восстановления
+    прогоняет её повторно."""
     log.info("[1/5] Загрузка Whisper %s (%s/%s)...", args.whisper_size, args.device, args.compute_type)
     model = WhisperModel(args.whisper_size, device=args.device, compute_type=args.compute_type)
     log.info("[1/5] Транскрибация...")
@@ -1419,7 +1416,15 @@ def main():
     )
     segments_list = list(segments)
     log.info("Язык: %s (%.2f), сегментов: %d", info.language, info.language_probability, len(segments_list))
+    return model, segments_list, info
 
+
+def mark_losses(args, segments_list, info, stem, work_dir, log) -> dict:
+    """Этап 2: разметка утраченного и код-уровневая дедупликация.
+
+    Здесь решается, что именно сообщить языковой модели как потерянное:
+    неразобранные слова, неуверенные блоки и утраченные фрагменты. Сюда же
+    отнесена дедупликация — она работает до LLM и не зависит от неё."""
     log.info("[2/5] Построение таймлайна (паузы >= %.1fс)...", args.pause_gap)
     # Классификатор промежутков смотрит в сам звук и отличает настоящую
     # паузу диктора от провала разборчивости: если сигнал в промежутке был,
@@ -1472,6 +1477,27 @@ def main():
     s_pre, p_pre = count_blocks(pre_deduped)
     log.info("Код-уровневая дедупликация ДО LLM: речь %d -> %d, пауз %d -> %d",
              s, s_pre, p, p_pre)
+    return dict(
+        pre_deduped=pre_deduped, s_pre=s_pre,
+        original_speech_count=original_speech_count,
+        lost_fragments_detected=lost_fragments_detected,
+        unclear_words_detected=unclear_words_detected,
+        low_confidence_count=low_confidence_count,
+        internal_repeats_collapsed=internal_repeats_collapsed,
+        total_audio_duration=total_audio_duration,
+        target_speech_duration=target_speech_duration,
+    )
+
+
+def restore_content(args, model, info, marks: dict, stem, work_dir, log) -> dict:
+    """Этап 3: восстановление содержания языковой моделью.
+
+    Общий проход (заполнение [...], исправление искажений), отдельный
+    запрос на каждый [[ПРОПУСК]] и само-проверка на выдумки. Счётчики
+    восстановленного пересчитываются в самом конце, после всех проходов."""
+    pre_deduped = marks["pre_deduped"]
+    lost_fragments_detected = marks["lost_fragments_detected"]
+    unclear_words_detected = marks["unclear_words_detected"]
 
     client = OpenAI(base_url=args.ollama_url + "/v1", api_key="ollama")
 
@@ -1563,19 +1589,28 @@ def main():
         with open(os.path.join(work_dir, f"{stem}_restored.txt"), "w", encoding="utf-8") as f:
             for item in restored:
                 f.write(item_to_text(item) + "\n")
+    return dict(
+        client=client, restored=restored,
+        invented_pauses_removed=invented_pauses_removed,
+        lost_filled=lost_filled, lost_remaining=lost_remaining,
+        nbest_variants=nbest_variants,
+        restored_speech_count=restored_speech_count,
+        unclear_filled=unclear_filled,
+    )
 
+
+def translate_to_russian(args, client, restored, invented_pauses_removed,
+                         stem, work_dir, log) -> dict:
+    """Этап 4: перевод на русский под детерминированным контролем.
+
+    До трёх попыток основной моделью, затем резервная; каждая попытка
+    проверяется на транслитерацию и сползание в соседний славянский язык.
+    `invented_pauses_removed` — счётчик выдуманных пауз, накопленный на
+    предыдущем этапе; здесь он продолжается."""
     # --- Шаг 4: Перевод ---
     blocks_text = timeline_to_text(restored)
     restored_pause_durations = [t["duration"] for t in restored if t["type"] == "pause"]
     restored_lost_durations = [t["duration"] for t in restored if t["type"] == "lost"]
-
-    def translation_quality_ok(text: str) -> bool:
-        """Единый детерминированный критерий «это действительно русский
-        перевод, а не транслитерация/соседний славянский язык». Используется
-        и при отборе попыток перевода, и при приёмке правок само-проверки —
-        иначе проверка той же моделью могла молча заменить прошедший
-        контроль перевод на не прошедший."""
-        return cyrillic_ratio(text) >= 0.5 and looks_like_russian(text)
 
     fallback_warmed = []
 
@@ -1671,7 +1706,27 @@ def main():
         with open(os.path.join(work_dir, f"{stem}_translated.txt"), "w", encoding="utf-8") as f:
             for item in translated:
                 f.write(item_to_text(item) + "\n")
+    return dict(
+        translated=translated,
+        translation_attempts_used=translation_attempts_used,
+        translation_model_used=translation_model_used,
+        translation_passed_check=translation_passed_check,
+        invented_pauses_removed=invented_pauses_removed,
+        restored_pause_durations=restored_pause_durations,
+        restored_lost_durations=restored_lost_durations,
+    )
 
+
+def synthesize_speech(args, client, translated, pre_deduped, target_speech_duration,
+                      restored_pause_durations, restored_lost_durations,
+                      output, stem, work_dir, log) -> dict:
+    """Этап 5: пересинтез речи с настоящими паузами и подгонка тайминга.
+
+    Первый проход измеряет естественную длительность синтеза, второй
+    применяет поправку скорости — общую или поблочную. Если поправки не
+    хватает, перевод сокращается. Результат кодируется в mp3 здесь же.
+    Возвращает показатели тайминга и уточнённую целевую длительность
+    (из неё вычитаются невосстановленные пропуски)."""
     # Невосстановленные пропуски дойдут до синтеза как цифровая тишина той
     # же длительности (см. render_timeline), поэтому речью их заполнять не
     # надо — иначе речь растягивается на интервал, который она занимать не
@@ -1864,6 +1919,46 @@ def main():
             f.write(f"# целевая длительность речи: {target_speech_duration:.1f}с, "
                     f"фактическая: {speech_duration:.1f}с\n\n")
             f.write(timeline_to_text(translated))
+    return dict(
+        speech_duration=speech_duration,
+        target_speech_duration=target_speech_duration,
+        rate_percent=rate_percent, rate_clamped=rate_clamped,
+        translation_shortened=translation_shortened,
+        per_block_rates=per_block_rates,
+        per_block_error_pct=per_block_error_pct,
+    )
+
+
+def finish_run(args, output, stem, work_dir, t0, info, segments_list,
+               run: dict, log) -> dict:
+    """Итоговый отчёт о прогоне, его запись на диск и предупреждения.
+
+    `run` — объединённые результаты всех этапов; более поздний этап
+    перекрывает значения более раннего (так уточнённая на этапе синтеза
+    целевая длительность заменяет исходную)."""
+    total_audio_duration = run["total_audio_duration"]
+    original_speech_count = run["original_speech_count"]
+    low_confidence_count = run["low_confidence_count"]
+    internal_repeats_collapsed = run["internal_repeats_collapsed"]
+    nbest_variants = run["nbest_variants"]
+    unclear_words_detected = run["unclear_words_detected"]
+    unclear_filled = run["unclear_filled"]
+    lost_fragments_detected = run["lost_fragments_detected"]
+    lost_filled = run["lost_filled"]
+    lost_remaining = run["lost_remaining"]
+    s_pre = run["s_pre"]
+    restored_speech_count = run["restored_speech_count"]
+    invented_pauses_removed = run["invented_pauses_removed"]
+    translation_attempts_used = run["translation_attempts_used"]
+    translation_passed_check = run["translation_passed_check"]
+    translation_model_used = run["translation_model_used"]
+    target_speech_duration = run["target_speech_duration"]
+    speech_duration = run["speech_duration"]
+    rate_percent = run["rate_percent"]
+    per_block_rates = run["per_block_rates"]
+    per_block_error_pct = run["per_block_error_pct"]
+    rate_clamped = run["rate_clamped"]
+    translation_shortened = run["translation_shortened"]
 
     elapsed = time.time() - t0
     timing_error_pct = (abs(speech_duration - target_speech_duration) / target_speech_duration * 100
@@ -1944,6 +2039,55 @@ def main():
                     "(транслитерация вместо перевода или не русский язык). "
                     "Озвучка сделана по тексту, который стоит проверить вручную: %s",
                     os.path.join(work_dir, f"{stem}_translated.txt"))
+    return report
+
+
+def main():
+    """Конвейер целиком: пять этапов по порядку, каждый — отдельная функция."""
+    args = build_arg_parser().parse_args()
+
+    if not os.path.isfile(args.audio):
+        sys.exit(f"Файл не найден: {args.audio}")
+
+    stem = os.path.splitext(os.path.basename(args.audio))[0]
+    output = args.output or os.path.join(os.path.dirname(os.path.abspath(args.audio)), f"{stem}_ru.mp3")
+    log_file = args.log_file or os.path.join(os.path.dirname(output) or ".", f"{stem}_pipeline.log")
+    work_dir = os.path.dirname(output)
+
+    log = setup_logging(log_file)
+    log.info("=== Конвейер запущен ===")
+    log.info("Вход: %s", args.audio)
+    log.info("Выход: %s", output)
+    log.info("Лог: %s", log_file)
+
+    t0 = time.time()
+
+    # Прогрев Ollama в фоне: первый запрос к модели включает её загрузку в
+    # память (для 7B — единицы-десятки секунд). Whisper в это время всё
+    # равно грузится и считает на GPU, так что ожидание совмещается и
+    # холодный старт LLM перестаёт добавляться к общему времени прогона.
+    warmup_thread = None
+    if not args.no_warmup:
+        warmup_thread = threading.Thread(
+            target=warm_up_ollama,
+            args=(args.ollama_url, args.ollama_model, log),
+            daemon=True)
+        warmup_thread.start()
+
+    model, segments_list, info = transcribe_audio(args, log)
+    marks = mark_losses(args, segments_list, info, stem, work_dir, log)
+    restoration = restore_content(args, model, info, marks, stem, work_dir, log)
+    translation = translate_to_russian(
+        args, restoration["client"], restoration["restored"],
+        restoration["invented_pauses_removed"], stem, work_dir, log)
+    synthesis = synthesize_speech(
+        args, restoration["client"], translation["translated"],
+        marks["pre_deduped"], marks["target_speech_duration"],
+        translation["restored_pause_durations"], translation["restored_lost_durations"],
+        output, stem, work_dir, log)
+
+    run = {**marks, **restoration, **translation, **synthesis}
+    finish_run(args, output, stem, work_dir, t0, info, segments_list, run, log)
 
 
 if __name__ == "__main__":

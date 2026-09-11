@@ -513,6 +513,24 @@ def test_metrics_ignore_timeline_markers():
     assert stats["wer"] == 0.0
 
 
+def test_marker_with_single_brackets_is_not_spoken():
+    """Модель иногда пишет маркер с одинарными скобками: «[ПРОПУСК 5.5с]».
+    Строгий разбор его не узнавал — маркер уходил в текст, озвучивался
+    («пропуск пять пять»), а счётчик восстановленного засчитывал пропуск как
+    восстановленный. Замечено на сравнении с аналогами."""
+    raw = ("Ветер северо-западный, порывы до 18 метров,\n[ПРОПУСК 5.5с]\n"
+           "маршрутов и поддерживает связь.\n[ПАУЗА 2.0с]\nКонец передачи.")
+    tl = parse_llm_timeline(raw)
+    assert [t["type"] for t in tl] == ["speech", "lost", "speech", "pause", "speech"]
+    assert tl[1]["duration"] == 5.5 and tl[3]["duration"] == 2.0
+    assert all("ПРОПУСК" not in t.get("text", "") for t in tl)
+    # Маркер неразобранного слова при этом остаётся словом, а не маркером.
+    assert parse_llm_timeline("Ветер [...] метров")[0]["text"] == "Ветер [...] метров"
+    # И в метрики одинарный маркер тоже не попадает как слова.
+    stats = evaluate_metrics_all("ветер северо западный", "ветер [ПРОПУСК 5.5с] северо западный")
+    assert stats["insertion_rate"] == 0.0
+
+
 def test_fragment_recall_sees_what_word_recall_misses():
     """Главный смысл `fragment_recall`: знаменатель — сам утраченный
     фрагмент, а не вся запись. Общий recall на длинной записи почти не

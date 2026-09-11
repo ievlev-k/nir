@@ -2,7 +2,7 @@ __pycache__/
 *.pyc
 .idea/
 ~$*.pptx
-
+help
 # Тестовые дорожки генерируются заново командой `python bench/make_testset.py`
 # (13 МБ WAV). В репозитории хранится только манифест с эталонными текстами.
 data/testdata/*.wav

@@ -23,10 +23,18 @@ scipy==1.15.3
 # Приёмная часть (recordings/): GNU Radio, gr-osmosdr и SoapySDR через pip
 # НЕ ставятся — это бинарный стек, он берётся из radioconda:
 #   https://github.com/ryanvolz/radioconda
-# Проверено на GNU Radio 3.10 (D:\radio). Модули gnuradio, osmosdr, pmt
+# Проверено на GNU Radio 3.10.12.0 (сборка gnuradio-core 3.10.12.0,
+# Python 3.12.9 внутри radioconda, D:\radio). Модули gnuradio, osmosdr, pmt
 # приходят оттуда.
 #
-# Локальная LLM: Ollama (https://ollama.com) с моделью qwen3.5:9b,
-# резервная qwen2.5:7b:
+# Офлайн-конвейер и стенды проверены на Python 3.10.19 (conda-окружение
+# ml-gpu); из radioconda на Python 3.12.9 они работают так же.
+#
+# Локальная LLM: Ollama 0.33.3 (https://ollama.com). Тег модели Ollama может
+# со временем указывать на другую сборку, поэтому ниже зафиксированы digest
+# тех сборок, на которых получены все числа README (сверить: `ollama list`
+# или GET http://localhost:11434/api/tags):
+#   qwen3.5:9b  digest 6488c96fa5fa…  Q4_K_M, 6.6 ГБ   — основная
+#   qwen2.5:7b  digest 845dbda0ea48…  Q4_K_M, 4.7 ГБ   — резервная
 #   ollama pull qwen3.5:9b
 #   ollama pull qwen2.5:7b
