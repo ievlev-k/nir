@@ -1,9 +1,5 @@
-"""Офлайн-тесты компонентов, которые оставались без покрытия.
-
-`test_pipeline_units.py` проверяет чистые функции конвейера и метрики. Здесь —
-всё остальное, от чего зависят замеры: симулятор АМ-канала (на нём стоят все
-количественные выводы), настройка окружения, параметры приёмного тракта
-GNU Radio и классические шумоочистители, с которыми метод сравнивается.
+"""Офлайн-тесты компонентов: симулятор АМ-канала, параметры приёмного
+тракта GNU Radio и классические шумоочистители.
 Без GPU, сети, Ollama и самого GNU Radio.
 
 Запуск: python tests/test_components.py
@@ -19,17 +15,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "recordings"))
 
-from nir import env_setup  # noqa: E402
-from nir.am_channel_sim import simulate_am_channel  # noqa: E402
+from nir.am_channel_sim import simulate_am_channel
 
-import rf_frontend  # noqa: E402
+import rf_frontend
 
 SR = 16000
 
 
 def _speech_like(seconds: float, seed: int = 0) -> np.ndarray:
-    """Амплитудно-модулированный тон — достаточно похож на речь для
-    проверок уровня и длины, и полностью воспроизводим."""
+    """Амплитудно-модулированный тон: похож на речь по уровню и полностью
+    воспроизводим."""
     rng = np.random.default_rng(seed)
     t = np.arange(int(seconds * SR)) / SR
     envelope = 0.5 + 0.5 * np.sin(2 * np.pi * 3.0 * t) ** 2
@@ -42,8 +37,7 @@ def _speech_like(seconds: float, seed: int = 0) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 def test_am_channel_preserves_length_and_is_finite():
-    """Все стенды сравнивают выход с эталоном по времени: симулятор не
-    должен ни укорачивать, ни удлинять запись."""
+    """Симулятор не должен менять длину записи: стенды сравнивают по времени."""
     clean = _speech_like(20.0)
     for repeat_prob in (0.0, 1.0):
         out = simulate_am_channel(clean, SR, snr_db=5.0, seed=1,
@@ -53,8 +47,7 @@ def test_am_channel_preserves_length_and_is_finite():
 
 
 def test_am_channel_is_reproducible_by_seed():
-    """Воспроизводимость замеров держится на том, что один сид даёт одну и
-    ту же запись, а разные сиды — разные."""
+    """Один сид даёт одну и ту же запись, разные сиды — разные."""
     clean = _speech_like(20.0)
     a = simulate_am_channel(clean, SR, snr_db=5.0, seed=7)
     b = simulate_am_channel(clean, SR, snr_db=5.0, seed=7)
@@ -64,8 +57,7 @@ def test_am_channel_is_reproducible_by_seed():
 
 
 def test_am_channel_noise_follows_snr():
-    """Больше SNR — ближе к исходнику. Без событий замирания разница между
-    уровнями шума — единственное, что меняется."""
+    """Больше SNR — ближе к исходнику."""
     clean = _speech_like(20.0)
     errors = []
     for snr in (0.0, 10.0, 20.0):
@@ -75,9 +67,7 @@ def test_am_channel_noise_follows_snr():
 
 
 def test_am_channel_repeat_changes_the_signal():
-    """Сценарий «повтор фразы» обязан реально вставлять повтор: иначе
-    замер на целевом артефакте измерял бы пустое место — такой дефект в
-    истории проекта уже был."""
+    """Сценарий «повтор фразы» обязан реально вставлять повтор."""
     clean = _speech_like(20.0)
     with_repeat = simulate_am_channel(clean, SR, snr_db=20.0, seed=5,
                                       repeat_prob=1.0, n_events=1)
@@ -87,37 +77,11 @@ def test_am_channel_repeat_changes_the_signal():
 
 
 # ---------------------------------------------------------------------------
-# Настройка окружения
-# ---------------------------------------------------------------------------
-
-def test_env_setup_reads_cuda_dirs_from_environment():
-    """Пути к библиотекам CUDA задаются переменной окружения, а не
-    захардкожены: иначе на другой машине они молча не срабатывают."""
-    old = os.environ.get("NIR_CUDA_DLL_DIRS")
-    try:
-        os.environ["NIR_CUDA_DLL_DIRS"] = os.pathsep.join(["dir_a", "dir_b"])
-        assert env_setup.cuda_dll_dirs() == ["dir_a", "dir_b"]
-    finally:
-        if old is None:
-            os.environ.pop("NIR_CUDA_DLL_DIRS", None)
-        else:
-            os.environ["NIR_CUDA_DLL_DIRS"] = old
-
-
-def test_env_setup_skips_missing_dirs_without_touching_path():
-    path_before = os.environ.get("PATH", "")
-    found = env_setup.register_cuda_dll_dirs([os.path.join(ROOT, "нет_такого_каталога")])
-    assert found == []
-    assert os.environ.get("PATH", "") == path_before
-
-
-# ---------------------------------------------------------------------------
 # Приёмный тракт GNU Radio (параметры, без самого GNU Radio)
 # ---------------------------------------------------------------------------
 
 def test_rf_frontend_modes_reach_audio_rate_exactly():
-    """После ресемплера каждый тракт должен выдавать РОВНО частоту ИИ-блока:
-    иначе речь идёт с неверной скоростью, а распознаватель её не узнаёт."""
+    """После ресемплера тракт должен выдавать ровно частоту ИИ-блока."""
     assert {"am", "nbfm", "wbfm"} <= set(rf_frontend.MODES)
     for mode in rf_frontend.MODES:
         p = rf_frontend.preset(mode)
@@ -155,8 +119,7 @@ def test_classical_filters_keep_length_and_do_not_clip():
 
 
 def test_classical_filters_suppress_stationary_noise():
-    """Без этого сравнение с аналогами было бы нечестным: если бы
-    шумоочиститель не работал, метод выигрывал бы у сломанного аналога."""
+    """Иначе сравнение шло бы с неработающим аналогом."""
     rng = np.random.default_rng(1)
     noise = (0.2 * rng.normal(size=6 * SR)).astype(np.float32)
     for name, fn in _filters().items():

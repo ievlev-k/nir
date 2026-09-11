@@ -1,6 +1,6 @@
 {
-  "input_audio": "test.wav",
-  "output_audio": "D:\\nir\\test_ru.mp3",
+  "input_audio": "data/test.wav",
+  "output_audio": "runs/check_ru.mp3",
   "detected_language": "fa",
   "language_probability": 0.733,
   "language_confident": true,
@@ -9,6 +9,8 @@
   "timeline_speech_blocks": 10,
   "low_confidence_segments": 3,
   "internal_repeats_collapsed": 0,
+  "nbest_hypotheses": 1,
+  "nbest_variants_collected": 0,
   "unclear_words_detected": 3,
   "unclear_words_filled_by_llm": 3,
   "lost_fragments_detected": 0,
@@ -24,10 +26,13 @@
   "translation_passed_language_check": true,
   "translation_model_used": "qwen3.5:9b",
   "target_speech_duration_s": 29.7,
-  "final_speech_duration_s": 29.5,
-  "timing_error_percent": 0.5,
-  "applied_rate_percent": -14,
+  "final_speech_duration_s": 29.7,
+  "timing_error_percent": 0.1,
+  "applied_rate_percent": -16,
+  "per_block_timing_used": false,
+  "per_block_rates": null,
+  "per_block_timing_error_percent": 63.0,
   "rate_clamp_saturated": false,
   "translation_shortened_for_timing": false,
-  "elapsed_seconds": 29.7
+  "elapsed_seconds": 54.2
 }

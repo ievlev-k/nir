@@ -1,35 +1,13 @@
-r"""Возвращает ли модель УТРАЧЕННОЕ содержание — замер по самому фрагменту.
+r"""Возвращает ли модель утраченное содержание — замер по самому фрагменту.
 
-Вопрос, ради которого написан стенд. Заявленная суть метода — вернуть
-слова, пропавшие из-за провала сигнала. Все прежние замеры отвечали на это
-«recall не растёт нигде», но ответ был получен метрикой, которая по
-построению не могла показать эффект: `word_recall` считается по ВСЕМУ
-эталону, а восстановление возвращает единицы слов. На дорожке в 109 слов
-вернувшийся фрагмент из пяти меняет общий recall на 0.05 — меньше разброса
-между прогонами. То есть до сих пор мерили не то.
+Из чистой записи заглушается фрагмент с точно известным текстом (его даёт
+пословная разметка чистой речи), и качество считается только по нему
+(`fragment_recall`), а не по всему эталону: общий recall к возврату
+нескольких слов почти не чувствителен. Сравниваются сырой ASR и он же
+после восстановления моделью. Итог — reports/restore_recall.json.
 
-Здесь замер устроен иначе. Из чистой записи вырезается фрагмент с ТОЧНО
-ИЗВЕСТНЫМ текстом, и качество восстановления считается ТОЛЬКО по нему
-(`fragment_recall`): знаменатель — сам фрагмент, а не вся запись. Если
-модель вернула содержание, это видно сразу; если сочинила правдоподобное —
-recall останется низким, а доля вставок вырастет.
-
-Как узнаётся текст вырезанного фрагмента. Whisper прогоняется по ЧИСТОЙ
-записи с пословными таймкодами — на чистой речи он почти безошибочен
-(WER около 0.11 на этой дорожке). Слова, попавшие в вырезаемый интервал,
-и есть эталон фрагмента. Так замер не зависит от того, где именно проходят
-границы фраз.
-
-Что сравнивается:
-
-  сырой ASR   — что осталось после вырезания фрагмента (нижняя граница:
-                содержания в записи физически нет);
-  + LLM       — после общего восстановления и отдельного запроса на каждый
-                [[ПРОПУСК]] (`restore_gaps_with_llm`) — то, ради чего
-                метод и создан.
-
-Запуск:
-  python bench/restore_recall.py            # -> reports/restore_recall.json
+Запуск (из корня проекта):
+  python bench/restore_recall.py
 """
 
 import argparse
@@ -38,44 +16,32 @@ import os
 import sys
 import tempfile
 
-# Стенд лежит в bench/, а пакет nir/ — рядом с ним, поэтому корень проекта
-# добавляется в sys.path: так скрипт запускается и как `python bench/имя.py`,
-# и как `python -m bench.имя`.
+# Корень проекта в sys.path: стенд лежит в bench/, а пакет nir/ — рядом.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from nir import env_setup  # noqa: E402
+import numpy as np
+from faster_whisper import WhisperModel
+from openai import OpenAI
 
-env_setup.prepare(utf8=True)
-
-import numpy as np  # noqa: E402
-from faster_whisper import WhisperModel  # noqa: E402
-from openai import OpenAI  # noqa: E402
-
-from nir.am_channel_sim import read_audio, write_wav  # noqa: E402
-from nir.metrics import fragment_recall, insertion_rate, word_recall  # noqa: E402
-from nir.pipeline import (  # noqa: E402
+from nir.am_channel_sim import read_audio, write_wav
+from nir.metrics import fragment_recall, insertion_rate, word_recall
+from nir.pipeline import (
     build_timeline,
     gap_classifier_from_samples,
     restore_gaps_with_llm,
     timeline_to_text,
 )
-from bench.evaluate_metrics import restore_text  # noqa: E402
+from bench.evaluate_metrics import restore_text
 
-# Пути по умолчанию считаются от КОРНЯ проекта, а не от текущего каталога:
-# стенд лежит в bench/, а данные и отчёты — в data/ и reports/.
+# Пути по умолчанию считаются от корня проекта, а не от текущего каталога.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Длительность заглушаемого фрагмента. 4 секунды — это 6-8 слов радиообмена:
-# достаточно, чтобы восстановление было содержательной задачей, и достаточно
-# мало, чтобы соседние блоки давали контекст.
+# 4 секунды — это 6-8 слов радиообмена: восстановление ещё содержательная
+# задача, но соседние блоки дают контекст.
 FRAGMENT_S = 4.0
-# Порог разрыва между сегментами, ниже которого промежуток не рассматривается
-# вовсе. У конвейера по умолчанию 2.5 с — и с ним маркер [[ПРОПУСК]] на этой
-# дорожке не ставится НИ РАЗУ даже при шестисекундном провале: Whisper с
-# включённым VAD не оставляет таких разрывов, он растягивает границы сегмента
-# через мёртвый интервал. Развёртка по SNR не наткнулась на это только потому,
-# что зовёт build_timeline с порогом 0.6. Здесь берётся то же значение, иначе
-# замерять было бы нечего.
+# Порог разрыва между сегментами. У конвейера по умолчанию 2.5 с, и с ним
+# маркер [[ПРОПУСК]] здесь не ставится ни разу: Whisper с VAD растягивает
+# границы сегмента через мёртвый интервал.
 PAUSE_GAP = 0.6
 SEEDS = [1, 2, 3, 4, 5]
 
@@ -94,24 +60,13 @@ def clean_word_times(model, path):
 
 
 def cut_fragment(audio, sr, words, seed, fragment_s=FRAGMENT_S, mask="noise"):
-    """Заглушает в записи интервал длиной fragment_s и возвращает
-    (испорченную запись, текст заглушённого, начало, конец).
+    """Заглушает интервал длиной fragment_s и возвращает (испорченную
+    запись, текст заглушённого, начало, конец).
 
-    Как именно заглушать — принципиально, и первая версия стенда ошиблась.
-    Ставить цифровую тишину нельзя: конвейер по построению считает тишину
-    ПАУЗОЙ ДИКТОРА, а не утраченным фрагментом, и восстанавливать там
-    нечего — это его правильное поведение, а не дефект. Метод целится в
-    другой случай: «передача ШЛА, а разобрать её не удалось». Поэтому по
-    умолчанию интервал заполняется шумом на УРОВНЕ РЕЧИ (`mask="noise"`):
-    энергия есть, содержания нет — ровно то, что классификатор обязан
-    пометить как `[[ПРОПУСК]]`.
-
-    Режим `mask="silence"` оставлен для контраста: он показывает, что на
-    цифровой тишине маркер не ставится, и это ожидаемо.
-
-    Интервал выбирается внутри речи, не задевая первые и последние
-    5 секунд: пропуск в самом начале восстанавливать не из чего — слева
-    нет контекста, и это была бы проверка не метода, а везения."""
+    По умолчанию интервал заполняется шумом на уровне речи: конвейер считает
+    цифровую тишину паузой диктора, а метод целится в случай «передача шла,
+    а разобрать не удалось». Режим `mask="silence"` оставлен для контраста.
+    Интервал берётся внутри речи, не задевая первые и последние 5 секунд."""
     rng = np.random.default_rng(seed)
     if len(words) < 8:
         raise SystemExit("В записи слишком мало слов для замера.")
@@ -228,7 +183,7 @@ def main():
               f"{p['fragment_recall_llm']:.3f}", flush=True)
         print(f"          вырезано: «{p['lost_text']}»", flush=True)
 
-    mean = lambda k: round(float(np.mean([p[k] for p in points])), 3)  # noqa: E731
+    mean = lambda k: round(float(np.mean([p[k] for p in points])), 3)
     summary = dict(
         n=len(points),
         fragment_s=args.fragment_s,
@@ -239,9 +194,7 @@ def main():
         gaps_filled_mean=mean("gaps_filled"),
         fragment_recall_raw=mean("fragment_recall_raw"),
         fragment_recall_llm=mean("fragment_recall_llm"),
-        # Общий recall по всей записи — ровно та величина, которой мерили
-        # раньше. Приводится рядом, чтобы было видно, насколько она слепа
-        # к тому же самому событию.
+        # Общий recall по всей записи — та величина, которой мерили раньше.
         word_recall_raw=round(float(np.mean(
             [word_recall(reference, p["raw_text"]) for p in points])), 3),
         word_recall_llm=round(float(np.mean(
@@ -254,22 +207,13 @@ def main():
 
     report = dict(track=args.track, whisper=args.whisper_size,
                   ollama_model=args.ollama_model, fragment_s=args.fragment_s,
-                  mask=args.mask,
-        pause_gap=args.pause_gap,
+                  mask=args.mask, pause_gap=args.pause_gap,
                   reference=reference, summary=summary, points=points)
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     print(f"\nОтчёт: {args.out}")
-
-    print(f"\n{'показатель':38} {'сырой ASR':>10} {'+ LLM':>10}")
-    print(f"{'recall ПО ФРАГМЕНТУ (главное)':38} "
-          f"{summary['fragment_recall_raw']:10.3f} {summary['fragment_recall_llm']:10.3f}")
-    print(f"{'общий word_recall (мерили раньше)':38} "
-          f"{summary['word_recall_raw']:10.3f} {summary['word_recall_llm']:10.3f}")
-    print(f"{'доля вставок':38} "
-          f"{summary['insertion_rate_raw']:10.3f} {summary['insertion_rate_llm']:10.3f}")
-    print(f"\nПропусков найдено в среднем {summary['gaps_detected_mean']}, "
+    print(f"Пропусков найдено в среднем {summary['gaps_detected_mean']}, "
           f"восстановлено {summary['gaps_filled_mean']}; "
           f"в вырезанном фрагменте {summary['lost_words_mean']} слов.")
 

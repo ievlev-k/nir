@@ -1,104 +1,48 @@
-r"""
-Схема GNU Radio с «ИИ-блоком» для приёма и ВОССТАНОВЛЕНИЯ речи в
-(почти-)реальном времени. Модуляция — АМ (исходная тема НИР) или ЧМ.
+r"""Схема GNU Radio с ИИ-блоком: приём и восстановление речи в почти
+реальном времени, модуляция АМ или ЧМ.
 
-Полный тракт, целиком внутри одного flowgraph GNU Radio:
+Тракт целиком внутри одного flowgraph: приёмник (или файл) -> канальный
+фильтр, шумоподавитель, детектор, ресемплер -> ИИ-блок (окно chunk_sec:
+распознавание, разметка потерь, опционально LLM и перевод, пересинтез) ->
+колонки и WAV.
 
-    RTL-SDR ─► канальный ─► шумо-  ─► детектор ─► ресемплер ─► уровень
-              фильтр       подави-   (АМ или                     │
-           (приём со сдвигом) тель     ЧМ)                        ▼
-                                                        ┌───────────────────────┐
-                                                        │   AIRestoreBlock      │
-                                                        │  окно chunk_sec       │
-                                                        │  ├ ASR (whisper)      │
-                                                        │  ├ разметка потерь    │
-                                                        │  ├ [опц.] LLM + пер.  │
-                                                        │  └ пересинтез (TTS)   │
-                                                        └───────────┬───────────┘
-                                                                    │ чистая речь
-                                                    ┌───────────────┴───────────┐
-                                                    ▼                           ▼
-                                             audio.sink                  wavfile_sink
-                                          (слушать вживую)             (записать итог)
+Тракт буферизованный: окно накапливается и обрабатывается целиком, поэтому
+задержка равна длительности окна плюс время обработки. `--raw-wav` пишет
+принятый звук до обработки, `--out-wav` — после; обработанная дорожка
+отстаёт от принятой на задержку метода.
 
-То есть на выходе схемы — не только очищенный ТЕКСТ (как было раньше), но и
-чистая озвучка принятого сигнала: приём, распознавание, восстановление и
-работа со звуком идут одним потоком обработки, по мере поступления сигнала.
+Живой приём АМ на имеющемся приёмнике недоступен (он не берёт СВ/КВ),
+поэтому есть ЧМ-режимы: меняется только детектор в `rf_frontend.py`, а
+содержательная часть метода работает с демодулированным звуком.
 
-ВАЖНО про «реальное время». Тракт буферизованный, а не сэмпл-синхронный:
-окно длительностью chunk_sec накапливается, затем обрабатывается целиком.
-Задержка = длительность окна + время обработки. Замеры на этой машине
-(RTX 4070 Ti, Whisper small): окно 8с обрабатывается за ~1.1с вместе с
-пересинтезом речи, то есть 0.14 от реального времени — схема устойчиво
-успевает за эфиром, очередь окон не растёт. Флаги `--use-llm` и
-`--translate` добавляют по запросу к локальной LLM на окно и увеличивают
-отставание до единиц секунд, оставаясь потоковыми. Сэмпл-точная задержка
-для моделей такого размера физически недостижима; буферизованный потоковый
-режим — стандартный паттерн для ИИ-инференса поверх GNU Radio.
+Запуск (из окружения radioconda, где стоит GNU Radio):
 
-Запуск (окружение radioconda, D:\radio — GNU Radio + все ML-зависимости уже
-установлены туда, отдельно настраивать PATH/окружение не нужно):
+  # вся схема на файле, с озвучкой результата в колонки
+  python recordings/realtime_ai_receiver.py --input-file data/testdata/atc_ru_am.wav --speak
 
-  # офлайн-проверка всей схемы на файле, с озвучкой результата в колонки
-  D:\radio\python.exe realtime_ai_receiver.py --input-file ..\data\testdata\atc_ru_am.wav --speak
-
-  # то же, с записью восстановленной речи в файл и переводом на русский
-  D:\radio\python.exe realtime_ai_receiver.py --input-file ..\data\test.wav ^
-      --use-llm --translate --out-wav restored.wav
-
-  # живой приём АМ с RTL-SDR
-  D:\radio\python.exe realtime_ai_receiver.py --mode am --freq 119.9933e6 --speak
-
-  # живой приём ЧМ с записью ОБЕИХ дорожек для сравнения на слух
-  D:\radio\python.exe realtime_ai_receiver.py --mode wbfm --freq 99.0e6 --gain 40 ^
+  # живой приём ЧМ с записью обеих дорожек для сравнения на слух
+  python recordings/realtime_ai_receiver.py --mode wbfm --freq 99.0e6 --gain 40 ^
       --raw-wav live_raw.wav --out-wav live_restored.wav
 
-  # проверка тракта целиком без приёмника, на записанном IQ
-  D:\radio\python.exe realtime_ai_receiver.py --mode am --iq-file rf_test_am.cfile ^
+  # тракт целиком без приёмника, на записанном IQ
+  python recordings/realtime_ai_receiver.py --mode am --iq-file recordings/rf_test_am.cfile ^
       --raw-wav am_raw.wav --out-wav am_restored.wav
 
-ЧМ-режимы (`--mode nbfm|wbfm`) добавлены для демонстрации на приёмнике,
-который принимает только 24–1750 МГц и потому не берёт ни СВ/КВ, ни
-уверенного сигнала авиационной АМ. Меняется РОВНО детектор внутри приёмного
-тракта (`rf_frontend.py`); содержательная часть метода — разметка потерь,
-дедупликация, восстановление содержания, перевод, пересинтез — работает с
-уже демодулированным звуком и о виде модуляции ничего не знает.
-
-`--raw-wav` пишет принятый звук ДО обработки, `--out-wav` — после. Обе
-дорожки снимаются с одного прогона, поэтому их можно сравнивать напрямую;
-обработанная отстаёт от принятой ровно на задержку метода (окно накопления
-плюс инференс).
-
-Графические версии этих схем для gnuradio-companion — `am_ai_receiver.grc`,
-`fm_ai_receiver.grc`, `fm_ai_receiver_qtgui.grc` и их варианты со входом из
-файла, в этом каталоге.
+Графические версии схем для gnuradio-companion лежат в этом же каталоге.
 """
-
-import os
-import sys
-
-# GNU Radio (OpenMP из MKL/сборки блоков) и scipy/numpy иногда линкуют два
-# разных рантайма OpenMP в одном процессе — без этого падает с
-# "OMP: Error #15" при импорте. Плюс каталоги с библиотеками CUDA, которые
-# ctranslate2 ищет в PATH. Всё до любых тяжёлых импортов, подробности и
-# переменная окружения NIR_CUDA_DLL_DIRS — в env_setup.py. Корень проекта
-# в sys.path нужен уже здесь: env_setup лежит рядом с pipeline.py, а этот
-# файл запускается из каталога recordings.
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from nir import env_setup  # noqa: E402
-
-# utf8=True: описания флагов содержат «ёлочки» и тире, а при
-# перенаправлении вывода в файл Python на Windows берёт cp1251 — даже
-# `--help` падал с UnicodeEncodeError.
-env_setup.prepare(utf8=True)
 
 import argparse
 import asyncio
 import logging
+import os
 import queue
+import sys
 import tempfile
 import threading
 import time
+
+# Корень проекта в sys.path: файл запускается из каталога recordings.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np
 from gnuradio import analog, audio, blocks, filter as gr_filter, gr
@@ -108,7 +52,7 @@ WHISPER_SR = 16_000  # faster-whisper на ndarray-входе ожидает р�
                      # ресемплинг из файла/ffmpeg тут не подключается
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from nir.pipeline import (  # noqa: E402
+from nir.pipeline import (
     RESTORE_MARKER,
     RESTORE_PROMPT,
     TRANSLATE_MARKER,
@@ -131,36 +75,24 @@ from nir.pipeline import (  # noqa: E402
     timeline_to_text,
 )
 
-import rf_frontend  # noqa: E402  (лежит рядом со схемами)
+import rf_frontend  # (лежит рядом со схемами)
 
-AUDIO_RATE = 24_000  # частота и на выходе демодулятора, и у edge-tts —
-                     # поэтому пересинтезированную речь можно отдавать в тот
-                     # же тракт без дополнительного ресемплинга
+AUDIO_RATE = 24_000  # частота и на выходе демодулятора, и у edge-tts
 
 
 class AIRestoreBlock(gr.sync_block):
-    """Единый «ИИ-блок» схемы: вход — демодулированное AM-аудио, выход —
-    восстановленная (пересинтезированная) речь.
+    """ИИ-блок схемы: вход — демодулированный звук, выход — восстановленная
+    речь.
 
-    Внутри: буферизация окнами по chunk_sec -> фоновый поток с ASR
-    (faster-whisper) -> разметка утраченного и дедупликация AM-артефактов ->
-    опционально LLM-восстановление и перевод (Ollama) -> пересинтез речи
-    (edge-tts) -> очередь готового звука, из которой блок отдаёт PCM на
-    выход.
+    Внутри: буферизация окнами по chunk_sec -> фоновый поток с
+    распознаванием -> разметка утраченного и дедупликация -> опционально
+    восстановление и перевод LLM -> пересинтез речи -> очередь готового
+    звука.
 
-    Почему один блок со входом И выходом, а не пара «сток + источник»: так
-    это корректная схема GNU Radio с отношением 1:1 по отсчётам (вход и
-    выход на одной частоте дискретизации AUDIO_RATE), её можно собрать
-    мышью в gnuradio-companion, и она нормально завершается на конечном
-    входном файле. Вариант «сток + отдельный бесконечный источник» такой
-    схемой не является: источник никогда не заканчивается, и flowgraph не
-    завершается вовсе (проверено — `tb.wait()` висел).
-
-    Пока ИИ-часть считает очередное окно, блок обязан что-то выдавать —
-    иначе он застопорит планировщик всего flowgraph. Поэтому в отсутствие
-    готового звука он выдаёт тишину: схема продолжает идти в реальном
-    времени, а восстановленная речь появляется на выходе с задержкой на
-    обработку."""
+    Один блок со входом и выходом, а не пара «сток + источник»: так схема
+    работает 1:1 по отсчётам и нормально завершается на конечном файле.
+    Пока ИИ-часть считает окно, блок выдаёт тишину, иначе он застопорит
+    планировщик всего flowgraph."""
 
     def __init__(self, model=None, chunk_sec=8.0, sample_rate=AUDIO_RATE, use_llm=False,
                  ollama_url="http://localhost:11434", ollama_model="qwen3.5:9b",
@@ -178,20 +110,17 @@ class AIRestoreBlock(gr.sync_block):
         self.voice = voice
         self.ollama_url = ollama_url
         self.ollama_model = ollama_model
-        # model=None означает «загрузить Whisper самостоятельно при первом
-        # окне». Это нужно для gnuradio-companion: он инстанцирует блок уже
-        # на этапе редактирования схемы, чтобы вычитать его порты, и грузить
-        # ради этого модель в память было бы неприемлемо долго.
+        # model=None — загрузить модель при первом окне: gnuradio-companion
+        # создаёт блок уже при редактировании схемы, ради этого грузить
+        # модель в память нельзя.
         self.model = model
         self.whisper_size = whisper_size
         self.device = device
         self.compute_type = compute_type
         self.chunk_idx = 0
         self.log = logging.getLogger("realtime")
-        # Текст предыдущего окна. Окна идут подряд, но обрабатываются
-        # изолированно, поэтому пропуск в начале окна восстанавливать не из
-        # чего: слева от него в этом окне ничего нет. Передаём хвост
-        # прошлого окна как контекст.
+        # Хвост предыдущего окна: без него пропуск в начале окна
+        # восстанавливать не из чего — слева ничего нет.
         self.prev_text = ""
 
         # Готовая к выдаче восстановленная речь.
@@ -199,21 +128,17 @@ class AIRestoreBlock(gr.sync_block):
         self.pending = np.zeros(0, dtype=np.float32)
 
         # Сколько окон принято в обработку и ещё не доведено до выхода.
-        # Считать по пустоте очередей нельзя: между `queue.get()` и
-        # появлением результата в `out_queue` обе очереди пусты, и
-        # `idle()` объявлял схему доработавшей прямо посреди инференса
-        # последнего окна — в файл и в колонки не попадал его хвост,
-        # несмотря на `flush()`. Счётчик увеличивается ДО постановки окна
-        # в очередь и уменьшается после того, как результат отдан.
+        # По пустоте очередей это не определить: между взятием окна из
+        # очереди и появлением результата обе очереди пусты.
         self._inflight = 0
         self._inflight_lock = threading.Lock()
 
         self.worker = None
 
     def start(self) -> bool:
-        """Планировщик GNU Radio вызывает это при запуске flowgraph. Фоновый
-        поток поднимаем здесь, а не в конструкторе: иначе каждый разбор схемы
-        в gnuradio-companion оставлял бы висеть по потоку."""
+        """Планировщик GNU Radio вызывает это при запуске flowgraph. Поток
+        поднимаем здесь, а не в конструкторе: иначе каждый разбор схемы в
+        gnuradio-companion оставлял бы висеть по потоку."""
         if self.worker is None:
             self.worker = threading.Thread(target=self._worker_loop, daemon=True)
             self.worker.start()
@@ -259,9 +184,8 @@ class AIRestoreBlock(gr.sync_block):
         self.queue.put(piece)
 
     def flush(self, min_sec: float = 1.0) -> None:
-        """Отдаёт в обработку последний неполный буфер. Нужно в конце файла:
-        иначе хвост короче окна (на 26-секундной записи с окном 8с — почти
-        две секунды речи) просто терялся."""
+        """Отдаёт в обработку последний неполный буфер: иначе хвост короче
+        окна теряется в конце файла."""
         if len(self.buffer) >= int(min_sec * self.sample_rate):
             self._enqueue(self.buffer.copy())
         self.buffer = np.zeros(0, dtype=np.float32)
@@ -299,9 +223,8 @@ class AIRestoreBlock(gr.sync_block):
                     self._inflight -= 1
             dt = time.time() - t0
             window_s = self.chunk_len / self.sample_rate
-            # Отношение времени обработки к длительности окна — главный
-            # показатель того, успевает ли схема за эфиром: <1 значит, что
-            # обработка быстрее реального времени и очередь не растёт.
+            # Отношение времени обработки к длительности окна: меньше
+            # единицы — схема успевает за эфиром.
             print(f"[окно {self.chunk_idx}] обработано за {dt:.1f}с "
                   f"({dt / window_s:.2f}x реального времени, "
                   f"в очереди окон: {self.queue.qsize()})")
@@ -328,10 +251,9 @@ class AIRestoreBlock(gr.sync_block):
 
     def _translate_with_llm(self, client, timeline, pause_durations,
                             lost_durations=()):
-        """Перевод окна на русский с той же детерминированной проверкой на
-        транслитерацию, что и в офлайн-конвейере. В реальном времени
-        ретраить до посинения нельзя (окна идут потоком), поэтому попытка
-        одна: не прошла — отдаём исходный текст и сообщаем об этом."""
+        """Перевод окна на русский с той же проверкой на транслитерацию, что
+        и в офлайн-конвейере. Попытка одна: окна идут потоком, и на ретраи
+        времени нет — не прошла, отдаём исходный текст."""
         raw = chat(client, self.ollama_model,
                    system="Ответ должен быть на русском языке, без китайских символов.",
                    user=TRANSLATE_PROMPT.format(blocks_text=timeline_to_text(timeline)),
@@ -340,10 +262,8 @@ class AIRestoreBlock(gr.sync_block):
             clean_response(extract_after_marker(raw, TRANSLATE_MARKER)))
         if not candidate:
             return timeline
-        # allowed_lost обязателен и здесь: невосстановленный пропуск —
-        # это законная цифровая тишина в результате, а без списка
-        # разрешённых фильтр снимал его как выдуманный, и из ответа
-        # пропадала отметка о потерянном фрагменте вместе с её паузой.
+        # allowed_lost обязателен: невосстановленный пропуск — законная
+        # тишина в результате, без списка фильтр снимет его как выдуманный.
         candidate = filter_invented_pauses(candidate, pause_durations, self.log,
                                            allowed_lost=list(lost_durations))
         text = timeline_to_text(candidate)
@@ -369,10 +289,8 @@ class AIRestoreBlock(gr.sync_block):
         if not len(pcm):
             return
         speech = pcm.astype(np.float32) / 32768.0
-        # Блок работает 1:1 по отсчётам, поэтому выход обязан быть на той же
-        # частоте, что и вход. edge-tts всегда отдаёт 24 кГц; на файле с
-        # другой частотой (реальный test.wav — 12 кГц) без ресемплинга речь
-        # звучала бы вдвое медленнее и ниже.
+        # Блок работает 1:1 по отсчётам: выход должен быть на частоте входа.
+        # edge-tts всегда отдаёт 24 кГц, файл может быть другим.
         if self.sample_rate != AUDIO_RATE:
             speech = resample_poly(speech, self.sample_rate, AUDIO_RATE).astype(np.float32)
         self.out_queue.put(speech)
@@ -381,12 +299,8 @@ class AIRestoreBlock(gr.sync_block):
     @staticmethod
     def _chunk_gap_classifier(samples: np.ndarray, sample_rate: int,
                               margin: float = 0.35):
-        """Классификатор пропусков по окну, лежащему в памяти блока.
-
-        Раньше здесь была своя копия логики, сравнивавшая промежуток со
-        средней энергией окна. Копия повторяла и дефект оригинала (в шумной
-        записи пропуском объявлялась почти каждая пауза), поэтому теперь
-        обе схемы используют одну общую реализацию из `pipeline.py`."""
+        """Классификатор пропусков по окну в памяти блока — общая
+        реализация из `pipeline.py`, чтобы схемы не расходились."""
         return gap_classifier_from_samples(samples, sample_rate, margin=margin)
 
     def _process_chunk(self, audio_chunk: np.ndarray, client):
@@ -417,9 +331,7 @@ class AIRestoreBlock(gr.sync_block):
         if self.use_llm and client is not None:
             cleaned = self._restore_with_llm(client, cleaned, pause_durations,
                                              lost_durations)
-            # Восстановление содержимого пропусков — то, ради чего метод и
-            # создан. В потоковом режиме это по одному запросу на пропуск,
-            # поэтому шаг включается только вместе с --use-llm.
+            # По одному запросу на каждый пропуск, поэтому только с --use-llm.
             cleaned, filled = restore_gaps_with_llm(
                 client, self.ollama_model, cleaned,
                 lang_hint=f"Язык оригинала: {info.language}." if info.language else "",
@@ -460,10 +372,8 @@ def build_flowgraph(args, model):
                               voice=args.voice)
 
     if args.input_file:
-        # Частоту берём из самого файла, а не из AUDIO_RATE. Реальная
-        # запись test.wav — 12 кГц, и при жёстком 24 кГц она разгонялась
-        # вдвое, ресемплировалась из неверной частоты и Whisper не
-        # находил в ней речи вообще (VAD молчал на всех окнах).
+        # Частота берётся из самого файла: при жёстких 24 кГц запись на
+        # другой частоте разгоняется и речь в ней не распознаётся.
         file_rate = wav_sample_rate(args.input_file)
         if file_rate != AUDIO_RATE:
             print(f"Входной файл на {file_rate} Гц (тракт рассчитан на {AUDIO_RATE} Гц) — "
@@ -475,11 +385,8 @@ def build_flowgraph(args, model):
         chain_out = throttle
         tb.connect(chain_out, ai_block)
     elif args.iq_file:
-        # Записанный IQ вместо приёмника. Тракт тот же самый целиком, но не
-        # зависит ни от подключённого приёмника, ни от того, ведёт ли
-        # кто-нибудь передачу в эфире прямо сейчас. throttle обязателен:
-        # ИИ-блок буферизует окна ПО ВРЕМЕНИ, и без него файл проглатывается
-        # мгновенно, а «реальное время» перестаёт что-либо значить.
+        # Записанный IQ вместо приёмника: тракт тот же. throttle обязателен —
+        # ИИ-блок буферизует окна по времени, иначе файл проглатывается сразу.
         samp_rate = rf_frontend.samp_rate(args.mode)
         src = blocks.file_source(gr.sizeof_gr_complex, args.iq_file, False)
         throttle = blocks.throttle(gr.sizeof_gr_complex, samp_rate)
@@ -488,9 +395,7 @@ def build_flowgraph(args, model):
                                             squelch_db=args.squelch_db)
         tb.connect(chain_out, ai_block)
     else:
-        # Живой приём. Тракт один и тот же для АМ и ЧМ: различается только
-        # детектор внутри build_chain. ИИ-подсистема за детектором работает
-        # с обычным звуком и о виде модуляции не знает.
+        # Живой приём. Тракт общий для АМ и ЧМ, различается только детектор.
         import osmosdr
         src = osmosdr.source(args="numchan=1")
         rf_frontend.tune_source(src, args.mode, args.freq, args.gain)
@@ -498,11 +403,8 @@ def build_flowgraph(args, model):
                                             squelch_db=args.squelch_db)
         tb.connect(chain_out, ai_block)
 
-    # Запись «до обработки»: тот же звук, что уходит в ИИ-блок, — принятый
-    # из эфира, со всеми помехами. Нужна для прямого сравнения на слух с
-    # восстановленным: без неё сравнивать не с чем, потому что эфир не
-    # повторяется. Пишется в ТОТ ЖЕ момент времени, что и вход ИИ-блока,
-    # поэтому обработанная дорожка отстаёт от неё ровно на задержку метода.
+    # Запись «до обработки»: тот же звук, что уходит в ИИ-блок. Нужна для
+    # сравнения на слух — эфир не повторяется.
     if args.raw_wav:
         raw_rate = ai_block.sample_rate
         tb.connect(chain_out, blocks.wavfile_sink(
@@ -511,7 +413,6 @@ def build_flowgraph(args, model):
             blocks.wavfile_subformat_t.FORMAT_PCM_16))
 
     # Выходная ветка: слушать и/или записывать восстановленную речь.
-    # Частота — та же, что на входе блока (он работает 1:1 по отсчётам).
     out_rate = ai_block.sample_rate
     if args.speak:
         tb.connect(ai_block, audio.sink(out_rate, "", True))
@@ -521,8 +422,7 @@ def build_flowgraph(args, model):
             blocks.wavfile_format_t.FORMAT_WAV,
             blocks.wavfile_subformat_t.FORMAT_PCM_16))
     if not args.speak and not args.out_wav:
-        # Выход блока обязан быть подключён, даже если восстановленная речь
-        # никому не нужна (режим «только текст»).
+        # Выход блока обязан быть подключён и в режиме «только текст».
         tb.connect(ai_block, blocks.null_sink(gr.sizeof_float))
 
     return tb, ai_block
@@ -582,7 +482,7 @@ def main():
                     help="модель для потокового режима. gemma3:4b быстрее и втрое "
                     "меньше и на стенде набирает те же 5/5, но в реальной схеме она "
                     "дописывает выдуманные реплики (один сегмент превратился в "
-                    "четыре) — см. model_benchmarks.md")
+                    "четыре) — см. reports/model_benchmarks.json")
     ap.add_argument("--whisper-size", default="small",
                     help="для near-real-time лучше small/base, не large-v3")
     ap.add_argument("--device", default="cuda", choices=["cuda", "cpu"])
@@ -609,9 +509,8 @@ def main():
     tb.start()
     try:
         if args.input_file:
-            # Ждём ровно длительность входного файла: throttle проигрывает
-            # его в реальном времени. tb.wait() здесь не годится — при
-            # включённой звуковой карте ветка вывода не заканчивается сама.
+            # Ждём длительность файла: throttle проигрывает его в реальном
+            # времени, а tb.wait() с включённой звуковой картой не вернётся.
             time.sleep(wav_duration_seconds(args.input_file) + 1.0)
         elif args.iq_file:
             time.sleep(iq_duration_seconds(args.iq_file, args.mode) + 1.0)
@@ -620,9 +519,8 @@ def main():
     except KeyboardInterrupt:
         pass
 
-    # Хвост короче окна обработки иначе теряется, а ИИ-часть к моменту
-    # конца входа ещё не доработала последние окна — без ожидания
-    # восстановленная речь не успевает ни прозвучать, ни попасть в файл.
+    # Без этого теряется хвост короче окна и последние окна не успевают
+    # доработать: речь не попадает ни в колонки, ни в файл.
     ai_block.flush()
     deadline = time.time() + args.drain_sec
     while time.time() < deadline and not ai_block.idle():

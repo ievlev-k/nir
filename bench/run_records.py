@@ -1,18 +1,9 @@
-r"""Прогон всех записей радиоэфира через конвейер и сводная таблица.
+r"""Прогон всех записей радиоэфира через конвейер одной командой.
 
-Раньше записи прогонялись по одной руками, и сводка собиралась глазами по
-отдельным `*_report.json`. Здесь это делается одной командой, а результат
-ложится в файл — чтобы таблицу в отчёте НИР можно было пересобрать, а не
-переписывать.
 
-Каждая запись обрабатывается ЗАПУСКОМ конвейера (`python -m nir.pipeline`)
-как отдельного процесса, а не импортом его функций. Так замеряется ровно тот путь, который
-описан в работе и которым пользуется человек, вместе с загрузкой моделей и
-всеми значениями по умолчанию.
-
-Запуск:
-  D:\radio\python.exe run_records.py
-  D:\radio\python.exe bench\run_records.py --only "Универ*"
+Запуск (из корня проекта):
+  python bench/run_records.py
+  python bench/run_records.py --only "Универ*"
 """
 
 import argparse
@@ -27,24 +18,6 @@ import time
 # Пути по умолчанию считаются от КОРНЯ проекта, а не от текущего каталога:
 # стенд лежит в bench/, а данные и отчёты — в data/ и reports/.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-
-# Поля отчёта, которые идут в сводку. Порядок — как в таблице.
-COLUMNS = [
-    ("detected_language", "язык"),
-    ("language_probability", "увер."),
-    ("audio_duration_s", "длит., с"),
-    ("timeline_speech_blocks", "блоков"),
-    ("unclear_words_detected", "неразобр."),
-    ("unclear_words_filled_by_llm", "заполнено"),
-    ("lost_fragments_detected", "пропусков"),
-    ("lost_fragments_restored_by_llm", "восст."),
-    ("duplicate_blocks_merged_total", "дублей"),
-    ("llm_split_speech_blocks", "разбито LLM"),
-    ("translation_attempts_used", "попыток пер."),
-    ("timing_error_percent", "ошибка тайминга, %"),
-    ("elapsed_seconds", "время, с"),
-]
 
 
 def run_one(python_exe: str, wav: str, out_dir: str, extra_args) -> dict:
@@ -73,26 +46,6 @@ def run_one(python_exe: str, wav: str, out_dir: str, extra_args) -> dict:
     return report
 
 
-def markdown_table(rows) -> str:
-    head = "| запись | " + " | ".join(label for _, label in COLUMNS) + " |"
-    sep = "|---" * (len(COLUMNS) + 1) + "|"
-    lines = [head, sep]
-    for r in rows:
-        if not r.get("ok"):
-            lines.append(f"| `{r['file']}` | " +
-                         " | ".join(["—"] * (len(COLUMNS) - 1)) +
-                         f" | **ошибка: {r.get('error', '')}** |")
-            continue
-        cells = []
-        for key, _ in COLUMNS:
-            value = r.get(key, "—")
-            if isinstance(value, float):
-                value = f"{value:.2f}".rstrip("0").rstrip(".")
-            cells.append(str(value))
-        lines.append(f"| `{r['file']}` | " + " | ".join(cells) + " |")
-    return "\n".join(lines)
-
-
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__,
@@ -104,8 +57,7 @@ def main():
     ap.add_argument("--only", default=None,
                     help="обработать только записи по маске, например \"Кит*\"")
     ap.add_argument("--summary", default=None,
-                    help="файл сводки (по умолчанию <dir>/summary.md, "
-                         "рядом кладётся и .json)")
+                    help="файл сводки (по умолчанию <dir>/summary.json)")
     ap.add_argument("--python", default=sys.executable,
                     help="каким интерпретатором запускать конвейер")
     ap.add_argument("pipeline_args", nargs="*",
@@ -139,19 +91,12 @@ def main():
         else:
             print(f"    ОШИБКА: {row.get('error')}", flush=True)
 
-    summary_md = args.summary or os.path.join(args.dir, "summary.md")
-    summary_json = os.path.splitext(summary_md)[0] + ".json"
-    table = markdown_table(rows)
-    with open(summary_md, "w", encoding="utf-8", newline="\n") as f:
-        f.write("# Прогон записей радиоэфира\n\n")
-        f.write(f"Каталог: `{args.dir}`, записей: {len(rows)}, "
-                f"успешно: {sum(1 for r in rows if r.get('ok'))}.\n\n")
-        f.write(table + "\n")
+    summary_json = args.summary or os.path.join(args.dir, "summary.json")
     with open(summary_json, "w", encoding="utf-8", newline="\n") as f:
         json.dump(rows, f, ensure_ascii=False, indent=2)
 
-    print("\n" + table)
-    print(f"\nСводка: {summary_md} и {summary_json}")
+    ok = sum(1 for r in rows if r.get("ok"))
+    print(f"\nУспешно: {ok} из {len(rows)}. Сводка: {summary_json}")
 
 
 if __name__ == "__main__":

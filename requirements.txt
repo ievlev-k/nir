@@ -6,11 +6,12 @@
 #
 #   pip install -r requirements.txt
 #
-# Версия faster-whisper тянет за собой ctranslate2; на CUDA нужны
-# библиотеки cuBLAS/cuDNN, которые ставятся вместе с окружением
-# (в проекте это conda-окружение ml-gpu либо radioconda из D:\radio).
-# Путь к ним конвейер добавляет в PATH сам — см. переменную окружения
-# NIR_CUDA_DLL_DIRS в README.
+# Версия faster-whisper тянет за собой ctranslate2; на GPU ему нужны
+# библиотеки CUDA 12 (cuBLAS, при необходимости cuDNN). Они должны лежать
+# там, где окружение само добавляет их в PATH при активации: в conda это
+# <окружение>\Library\bin или <окружение>\bin. Поставить можно conda-пакетом
+# CUDA 12, командой `pip install nvidia-cublas-cu12` или скопировав файлы из
+# CUDA Toolkit 12.
 
 faster-whisper==1.2.1
 ctranslate2==4.7.2
@@ -24,7 +25,7 @@ scipy==1.15.3
 # НЕ ставятся — это бинарный стек, он берётся из radioconda:
 #   https://github.com/ryanvolz/radioconda
 # Проверено на GNU Radio 3.10.12.0 (сборка gnuradio-core 3.10.12.0,
-# Python 3.12.9 внутри radioconda, D:\radio). Модули gnuradio, osmosdr, pmt
+# Python 3.12.9 внутри radioconda). Модули gnuradio, osmosdr, pmt
 # приходят оттуда.
 #
 # Офлайн-конвейер и стенды проверены на Python 3.10.19 (conda-окружение

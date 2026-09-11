@@ -1,34 +1,7 @@
-r"""Где восстановление содержания работает, а где начинает сочинять.
+"""Развёртка по отношению сигнал/шум через настоящий приёмный тракт.
 
-Вопрос, на который отвечает этот стенд: **при каком отношении сигнал/шум
-LLM-восстановление возвращает утраченное содержание, а при каком просто
-дописывает правдоподобный текст.** Граница между этими режимами до сих пор
-не была измерена, хотя риск сочинения записан в ограничениях метода с
-самого начала.
-
-Почему нужен именно радиочастотный тракт. `evaluate_metrics.py` портит уже
-демодулированный звук — этого достаточно для метрик, но не для вопроса о
-пороге: при разных SNR по-разному ведут себя детектор и шумоподавитель, и
-именно они определяют, что вообще дойдёт до распознавателя. Здесь сигнал
-модулируется, портится и демодулируется настоящим трактом из
-`rf_frontend.py` — тем же, что стоит в схемах GNU Radio.
-
-Как читать результат. Сравниваются две стадии относительно эталонного
-текста: сырой ASR и он же после LLM-восстановления.
-
-  * **recall** — доля эталонных слов, дошедших до результата. Растёт, если
-    восстановление вернуло то, что было сказано на самом деле.
-  * **ложные повторы** — n-граммы, повторённые чаще, чем в эталоне. Растут,
-    когда модель дописывает правдоподобное вместо утраченного.
-
-Эти две метрики разделяют восстановление и сочинение: настоящее
-восстановление поднимает recall, не трогая повторы; сочинение поднимает
-повторы, не трогая recall. По одному WER эти случаи неразличимы (проверено
-в прошлых замерах: удаление дубля не меняет расстояние Левенштейна вовсе).
-
-Запуск (окружение radioconda — нужен GNU Radio):
-  D:\radio\python.exe bench\snr_sweep.py   # -> reports\snr_sweep_report.json
-Нужна поднятая Ollama с моделью восстановления.
+Запуск (из окружения radioconda, нужен GNU Radio и поднятая Ollama):
+  python bench/snr_sweep.py
 """
 
 import argparse
@@ -38,36 +11,22 @@ import os
 import sys
 import tempfile
 
-# OpenMP, каталоги CUDA и UTF-8-вывод — всё до тяжёлых импортов,
-# подробности в env_setup.py. Прогон длинный, вывод обычно
-# перенаправляют в файл, поэтому UTF-8 здесь обязателен.
-# Стенд лежит в bench/, а пакет nir/ — рядом с ним, поэтому корень проекта
-# добавляется в sys.path: так скрипт запускается и как `python bench/имя.py`,
-# и как `python -m bench.имя`.
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from nir import env_setup  # noqa: E402
-
-env_setup.prepare(utf8=True)
-
-
-# Пути по умолчанию считаются от КОРНЯ проекта, а не от текущего каталога:
-# стенд лежит в bench/, а данные и отчёты — в data/ и reports/.
+# Пути по умолчанию считаются от корня проекта. Он и каталог схем нужны в
+# sys.path: стенд лежит в bench/, а пакет nir/ и recordings/ — рядом.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "recordings"))
 
 import numpy as np
 from gnuradio import blocks, gr
 from openai import OpenAI
 
-# Приёмный тракт и генератор тестового IQ живут рядом со схемами GNU Radio.
-sys.path.insert(0, os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "recordings"))
-import make_rf_iq  # noqa: E402
-import rf_frontend  # noqa: E402
-from bench.evaluate_metrics import restore_text, transcribe  # noqa: E402
-from nir.am_channel_sim import read_audio, write_wav  # noqa: E402
-from nir.metrics import false_repeats, insertion_rate, word_error_rate, word_recall  # noqa: E402
-from nir.pipeline import (  # noqa: E402
+import make_rf_iq
+import rf_frontend
+from bench.evaluate_metrics import restore_text, transcribe
+from nir.am_channel_sim import read_audio, write_wav
+from nir.metrics import false_repeats, insertion_rate, word_error_rate, word_recall
+from nir.pipeline import (
     build_timeline,
     count_lost,
     make_gap_classifier,
@@ -79,9 +38,7 @@ from nir.pipeline import (  # noqa: E402
 SNR_LEVELS_DB = [0.0, 3.0, 6.0, 9.0, 12.0, 15.0, 20.0]
 SEEDS = [1, 2]
 
-# Провалы передачи фиксированы во всех точках: меняться должен ТОЛЬКО шум,
-# иначе непонятно, чем вызвана разница — уровнем шума или тем, что в одной
-# записи пропусков было больше.
+# Провалы передачи фиксированы во всех точках: меняться должен только шум.
 CHANNEL = dict(fade_rate_hz=0.2, fade_depth=0.7, n_dropouts=2,
                dropout_len_s=1.5)
 
@@ -95,17 +52,9 @@ atexit.register(shutil.rmtree, _IQ_DIR, True)
 
 
 def demodulate(iq: np.ndarray, mode: str) -> np.ndarray:
-    """Пропускает IQ через настоящий приёмный тракт, без ограничения темпа.
+    """Пропускает IQ через приёмный тракт, без ограничения темпа: throttle
+    растянул бы каждую точку замера на длительность записи."""
 
-    throttle здесь не нужен и вреден: он растянул бы каждую точку замера на
-    длительность записи. Ограничение темпа нужно ИИ-блоку, который считает
-    окна по времени, а тракт от него не зависит.
-    """
-    # Через файл, а не vector_source_c: минута записи — это пятнадцать
-    # миллионов отсчётов, и tolist() на них уходит дольше, чем весь
-    # остальной замер. Файл ОДИН на весь прогон и перезаписывается:
-    # file_source держит дескриптор открытым и после tb.run(), поэтому
-    # временный каталог на каждую точку Windows удалить не даёт.
     path = os.path.join(_IQ_DIR, "iq.cfile")
     iq.tofile(path)
     tb = gr.top_block()
@@ -160,11 +109,8 @@ def one_point(model, client, ollama_model, clean_audio, sr, reference,
 
 
 def verdict(d_recall: float, d_repeats: float) -> str:
-    """Словесный итог по паре «прирост recall / прирост ложных повторов».
-
-    Пороги грубые намеренно: разброс между сидами того же порядка, и
-    притворяться, будто граница известна с точностью до сотых, нечестно.
-    """
+    """Словесный итог по приросту recall и ложных повторов. Пороги грубые:
+    разброс между сидами того же порядка."""
     if d_recall >= 0.03 and d_repeats <= 5:
         return "восстанавливает"
     if d_recall >= 0.03:
@@ -230,7 +176,7 @@ def main():
         sel = [p for p in points if p["snr_db"] == snr_db]
         if not sel:
             continue
-        avg = lambda f: sum(f(p) for p in sel) / len(sel)  # noqa: E731
+        avg = lambda f: sum(f(p) for p in sel) / len(sel)
         r_raw, r_llm = avg(lambda p: p["raw"]["recall"]), avg(lambda p: p["llm"]["recall"])
         fr_raw = avg(lambda p: p["raw"]["false_repeats"])
         fr_llm = avg(lambda p: p["llm"]["false_repeats"])
@@ -242,10 +188,6 @@ def main():
                             d_recall=round(d_recall, 3),
                             d_false_repeats=round(d_repeats, 1), verdict=v))
 
-    # Отчёт пишется ДО печати сводки. Раньше печать шла первой, и на
-    # Windows при перенаправлении вывода в файл (кодовая страница cp1251)
-    # первая же строка с «Δ» валила прогон с UnicodeEncodeError — весь
-    # замер терялся уже посчитанным, но не сохранённым.
     report = dict(track=args.track, mode=args.mode,
                   whisper=args.whisper_size, ollama_model=args.ollama_model,
                   channel=CHANNEL, reference=reference,
@@ -253,14 +195,6 @@ def main():
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     print(f"\nОтчёт: {args.out}")
-
-    print(f"\n{'SNR':>6} {'пропуски':>9} {'recall ASR':>11} {'recall LLM':>11} "
-          f"{'d recall':>9} {'d повторы':>10}  вердикт")
-    for row in summary:
-        print(f"{row['snr_db']:5.1f}  {row['gaps']:8.1f} "
-              f"{row['recall_raw']:11.3f} {row['recall_llm']:11.3f} "
-              f"{row['d_recall']:+9.3f} {row['d_false_repeats']:+10.1f}  "
-              f"{row['verdict']}")
 
 
 if __name__ == "__main__":
