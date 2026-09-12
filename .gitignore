@@ -21,7 +21,7 @@ data/new_records/out/
 # Тестовые IQ-записи (~50 МБ на 26 секунд) и результаты прогонов схем:
 # каждая пишет две дорожки, *_raw.wav (принято) и *_restored.wav (после
 # обработки). Регенерируются двумя командами — генератору нужны входной
-# WAV и имя выходного файла, полный вид команд в recordings/README.md:
+
 #   python recordings\make_rf_iq.py data\testdata\atc_ru_clean.wav ^
 #       recordings\rf_test_nbfm.cfile --mode nbfm --snr-db 6
 #   python recordings\make_rf_iq.py data\testdata\atc_ru_clean.wav ^

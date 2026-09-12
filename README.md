@@ -344,49 +344,140 @@ AM-аудио (шум, замирания, провалы сигнала)
 | ЧМ, живой приём | FM-станция 99.0 МГц | `fm_live_raw.wav` | `fm_live_restored.wav` |
 | ЧМ, живой приём с LLM | та же станция, включено восстановление языковой моделью | `fm_live_llm_raw.wav` | `fm_live_llm_restored.wav` |
 | ЧМ, из радиосигнала | тот же авиационный обмен в узкополосной ЧМ, с шумом | `fm_from_iq_raw.wav` | `fm_from_iq_restored.wav` |
-### Пример схемы
+### Пример схемы GNU Radio
 ![img.png](img.png)
 
+### Приемник
+
+![img_1.png](img_1.png)
 
 ## Установка и запуск
 
-Зависимости — в [`requirements.txt`](requirements.txt) (версии зафиксированы
-теми, на которых получены все числа ниже):
+Проверено на: Python 3.10.19 (conda-окружение), Python 3.12.9 внутри
+radioconda, GNU Radio 3.10.12.0, Ollama 0.33.3, видеокарта NVIDIA.
+
+### Что понадобится
+
+| Компонент | Зачем |
+|---|---|
+| [Miniconda](https://www.anaconda.com/download) | окружение для офлайн-части |
+| [radioconda](https://github.com/ryanvolz/radioconda) | GNU Radio и работа с приёмником (только для приёмной части) |
+| [Ollama](https://ollama.com) | локальная языковая модель |
+| Видеокарта NVIDIA | распознавание; на процессоре работает, но заметно медленнее |
+
+### 1. Окружение офлайн-части
+
+```bash
+conda create -n nir python=3.10 -y
+```
+
+```bash
+conda activate nir
+```
 
 ```bash
 pip install -r requirements.txt
 ```
 
-**Окружение настраивается один раз, и команды запускаются из
-активированного окружения** — нужные переменные хранятся в нём, а не в коде:
+### 2. Переменные окружения
+
+Настройка хранится в самом окружении, а не в коде, поэтому задаётся один раз:
 
 ```bash
-conda env config vars set KMP_DUPLICATE_LIB_OK=TRUE PYTHONUTF8=1 -n <окружение>
-conda activate <окружение>
+conda env config vars set KMP_DUPLICATE_LIB_OK=TRUE PYTHONUTF8=1 -n nir
 ```
 
-Первая переменная нужна там, где в одном процессе оказываются две копии
-библиотеки OpenMP (это окружение с GNU Radio), вторая — чтобы русский вывод
-не падал при перенаправлении в файл на Windows. Для работы на GPU библиотеки
-CUDA 12 должны лежать в каталоге, который окружение добавляет в PATH при
-активации: `<окружение>\Library\bin` или `<окружение>\bin`.
+```bash
+conda activate nir
+```
 
-**Все команды запускаются из корня проекта.** Конвейер — модуль пакета
-`nir`, поэтому вызывается через `-m`, а не по пути к файлу:
+
+### 3. Библиотеки CUDA
 
 ```bash
-# основной конвейер (faster-whisper, openai, edge-tts, av, numpy)
+pip install nvidia-cublas-cu12 nvidia-cudnn-cu12
+```
+
+Проверка:
+
+```bash
+python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cuda'); print('GPU ok')"
+```
+
+### 4. Локальная модель
+
+```bash
+ollama pull qwen3.5:9b
+```
+
+```bash
+ollama pull qwen2.5:7b
+```
+
+Основная — `qwen3.5:9b`, резервная — `qwen2.5:7b` (digest сборок
+зафиксированы в [`requirements.txt`](requirements.txt)). Ollama должна быть
+запущена: `curl http://localhost:11434/api/version`.
+
+
+### 5. Проверка установки
+
+```bash
+python tests/test_components.py
+```
+
+```bash
+python tests/test_pipeline_units.py
+```
+
+Ожидается 8 и 37 пройденных тестов. Ни сети, ни видеокарты, ни Ollama они не
+требуют.
+
+### 6. Основной конвейер
+
+Все команды — из корня проекта. Конвейер вызывается как модуль пакета:
+
+```bash
 python -m nir.pipeline data/test.wav -o runs/test_ru.mp3
-
-# результат рядом с указанным выходным файлом: test_ru.mp3,
-# test_pipeline.log, test_report.json, test_timeline.json,
-# test_restored.txt, test_translated.txt, test_timing_plan.txt
 ```
 
-Ollama должна быть запущена локально с моделью `qwen3.5:9b`
-(`ollama pull qwen3.5:9b`; резервная — `qwen2.5:7b`). Полный список аргументов CLI — в `docs/res.md`.
-Приём с реального SDR и near-real-time схема на GNU Radio — в
-`recordings/` (`recordings/README.md`).
+Рядом с выходным файлом появятся `test_ru.mp3`, `test_pipeline.log`,
+`test_report.json`, `test_timeline.json`, `test_restored.txt`,
+`test_translated.txt` и `test_timing_plan.txt`.
+### 7. Стенды оценки
+
+Требуют видеокарту и запущенную Ollama, результаты пишутся в `reports/`:
+
+```bash
+python bench/evaluate_metrics.py      # метрики по стадиям
+python bench/compare_analogues.py     # сравнение с аналогами (~20 минут)
+python bench/restore_recall.py        # возвращает ли метод утраченное
+python bench/benchmark_models.py      # сравнение локальных моделей
+```
+
+### 9. Приёмная часть: второе окружение
+
+Здесь нужен GNU Radio, поэтому работа идёт в radioconda:
+
+```bash
+conda env config vars set KMP_DUPLICATE_LIB_OK=TRUE PYTHONUTF8=1 -p <путь к radioconda>
+```
+
+```bash
+conda activate <путь к radioconda>
+```
+
+```bash
+pip install faster-whisper ctranslate2 openai edge-tts av
+```
+
+
+### 10. Схемы GNU Radio
+
+Открыть мышью:
+
+```bash
+gnuradio-companion recordings/fm_ai_receiver.grc
+```
 
 ## Выбор модели
 
@@ -398,31 +489,22 @@ python bench/benchmark_models.py                 # все установленн
 python bench/benchmark_models.py -m gemma3:12b   # конкретную
 ```
 
-Через модели ТЕ ЖЕ промпты и ТЕ ЖЕ детерминированные проверки,
-что применяет конвейер (перевод fa→ru и en→ru, восстановление пропуска,
-заполнение неразобранных слов, соблюдение маркер-протокола, дописывание
-несуществующих блоков), и дописывает результат в
-[`reports/model_benchmarks.json`](reports/model_benchmarks.json) — журнал, по которому можно
-сравнивать замеры разных дней.
+Результаты в
+[`reports/model_benchmarks.json`](reports/model_benchmarks.json)
 
 Испытаны шесть моделей; победила `qwen3.5:9b`. Отдельный вывод журнала: на
 стенде максимум набирают четыре модели, но `gemma3:4b` при этом
-проваливается на реальном входе — дописывает выдуманные реплики. **Решение
-о модели нельзя принимать по одному стенду, нужен прогон в самой схеме.**
+проваливается на реальном входе — дописывает выдуманные реплики. 
 
 ## Тестовый набор
 
-Реальная запись `data/test.wav` — единственная настоящая, и эталонной
-расшифровки у неё нет. Чтобы получить записи с ИЗВЕСТНЫМ текстом и закрыть
-непроверенные случаи (другие языки, длительность больше минуты), есть
-генератор набора:
+Для тестирования записи эфира были записаны через [приемник WebCDR](http://websdr.ru/?frequency=4625000&modulation=USB)
 
 ```bash
 python bench/make_testset.py
 ```
 
-Он синтезирует чистую речь по заданным текстам радиообмена (авиация, флот,
-метео) и прогоняет её через симулятор AM-канала. На выходе — `data/testdata/` с
+Он синтезирует чистую речь по заданным текстам радиообмена и прогоняет её через симулятор AM-канала. На выходе — `data/testdata/` с
 парами «чистый эталон / деградированная запись» и `manifest.json` с точным
 текстом для расчёта WER:
 
@@ -437,7 +519,7 @@ python bench/make_testset.py
 ## Структура репозитория
 
 ```
-nir/          ядро метода: конвейер, метрики, симулятор канала
+nir/          конвейер, метрики, симулятор канала
 bench/        стенды оценки и генераторы данных
 tests/        офлайн юнит-тесты
 reports/      машинные отчёты замеров
