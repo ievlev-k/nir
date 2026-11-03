@@ -28,6 +28,7 @@ from scipy.signal import istft, stft
 
 from nir.am_channel_sim import read_audio, simulate_am_channel, write_wav
 from nir.metrics import evaluate as evaluate_all
+from nir.runmeta import run_meta
 
 # Пути по умолчанию считаются от корня проекта, а не от текущего каталога.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -271,7 +272,9 @@ def main():
                                         false_repeats=mean(sel, key, "false_repeats"))
                                    for key, label in SYSTEMS]
 
-    report = dict(scenario="замирание с повтором фразы (repeat_prob=1.0)",
+    report = dict(meta=run_meta(asr=args.asr, listener=args.listener,
+                                points=len(rows)),
+                  scenario="замирание с повтором фразы (repeat_prob=1.0)",
                   tracks=args.tracks, snr_levels=args.snr, seeds=args.seeds,
                   asr=args.asr, listener=args.listener,
                   systems=[dict(key=k, label=l) for k, l in SYSTEMS],

@@ -25,6 +25,7 @@ from openai import OpenAI
 
 from nir.am_channel_sim import read_audio, write_wav
 from nir.metrics import fragment_recall, insertion_rate, word_recall
+from nir.runmeta import ollama_version, run_meta
 from nir.pipeline import (
     build_timeline,
     gap_classifier_from_samples,
@@ -205,7 +206,11 @@ def main():
             [insertion_rate(reference, p["llm_text"]) for p in points])), 3),
     )
 
-    report = dict(track=args.track, whisper=args.whisper_size,
+    report = dict(meta=run_meta(whisper=args.whisper_size,
+                                ollama_model=args.ollama_model,
+                                ollama=ollama_version(args.ollama_url),
+                                points=len(points)),
+                  track=args.track, whisper=args.whisper_size,
                   ollama_model=args.ollama_model, fragment_s=args.fragment_s,
                   mask=args.mask, pause_gap=args.pause_gap,
                   reference=reference, summary=summary, points=points)

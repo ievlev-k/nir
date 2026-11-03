@@ -26,6 +26,7 @@ import rf_frontend
 from bench.evaluate_metrics import restore_text, transcribe
 from nir.am_channel_sim import read_audio, write_wav
 from nir.metrics import false_repeats, insertion_rate, word_error_rate, word_recall
+from nir.runmeta import ollama_version, run_meta
 from nir.pipeline import (
     build_timeline,
     count_lost,
@@ -188,7 +189,11 @@ def main():
                             d_recall=round(d_recall, 3),
                             d_false_repeats=round(d_repeats, 1), verdict=v))
 
-    report = dict(track=args.track, mode=args.mode,
+    report = dict(meta=run_meta(whisper=args.whisper_size,
+                                ollama_model=args.ollama_model,
+                                ollama=ollama_version(args.ollama_url),
+                                points=len(points)),
+                  track=args.track, mode=args.mode,
                   whisper=args.whisper_size, ollama_model=args.ollama_model,
                   channel=CHANNEL, reference=reference,
                   summary=summary, points=points)

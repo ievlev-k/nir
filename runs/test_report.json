@@ -1,6 +1,7 @@
 {
-  "input_audio": "data/test.wav",
-  "output_audio": "runs/check_ru.mp3",
+  "input_audio": "data\\test.wav",
+  "output_audio": "runs\\test_ru.mp3",
+  "tts_skipped": false,
   "detected_language": "fa",
   "language_probability": 0.733,
   "language_confident": true,
@@ -26,13 +27,13 @@
   "translation_passed_language_check": true,
   "translation_model_used": "qwen3.5:9b",
   "target_speech_duration_s": 29.7,
-  "final_speech_duration_s": 29.7,
-  "timing_error_percent": 0.1,
-  "applied_rate_percent": -16,
+  "final_speech_duration_s": 29.2,
+  "timing_error_percent": 1.6,
+  "applied_rate_percent": -11,
   "per_block_timing_used": false,
   "per_block_rates": null,
-  "per_block_timing_error_percent": 63.0,
+  "per_block_timing_error_percent": 60.9,
   "rate_clamp_saturated": false,
   "translation_shortened_for_timing": false,
-  "elapsed_seconds": 54.2
+  "elapsed_seconds": 63.6
 }

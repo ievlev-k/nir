@@ -25,6 +25,7 @@ from faster_whisper import WhisperModel
 
 from nir.am_channel_sim import read_audio, write_wav
 from nir.metrics import evaluate as evaluate_all
+from nir.runmeta import run_meta
 from nir.pipeline import build_timeline, merge_duplicates
 
 # Провал 2.2 с: VAD закрывает сегмент примерно после 2 с тишины, более
@@ -230,7 +231,9 @@ def main():
                     insertions_raw=mean("raw", "insertion_rate"),
                     merged_blocks=round(float(np.mean([p["merged"] for p in sel])), 2)))
 
-    report = dict(track=args.track, whisper=args.whisper_size,
+    report = dict(meta=run_meta(whisper=args.whisper_size,
+                                points=len(points)),
+                  track=args.track, whisper=args.whisper_size,
                   channel_levels=levels, gap_s=GAP_S, phrase_s=PHRASE_S,
                   seeds=args.seeds, reference=reference,
                   decode_modes=list(DECODE_MODES),

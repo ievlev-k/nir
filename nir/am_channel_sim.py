@@ -13,14 +13,16 @@
 import argparse
 import wave
 
-import av
 import numpy as np
 
 
 def read_audio(path: str):
     """Читает аудиофайл (wav/mp3/...) в моно float32.
 
-    Через PyAV, а не soundfile: PyAV стоит в обоих рабочих окружениях."""
+    Через PyAV, а не soundfile: PyAV стоит в обоих рабочих окружениях.
+    Импорт внутри функции: офлайн-тестам симулятора PyAV не нужен."""
+    import av
+
     container = av.open(path)
     stream = container.streams.audio[0]
     sample_rate = stream.rate

@@ -24,6 +24,7 @@ from nir.pipeline import (GAP_FILL_MARKER, GAP_FILL_PROMPT, RESTORE_MARKER,
                       foreign_cyrillic_stats, looks_like_russian,
                       normalize_for_compare, ollama_chat, parse_llm_timeline,
                       strip_label_preamble)
+from nir.runmeta import ollama_version, run_meta
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -232,6 +233,7 @@ def main():
 
     journal["runs"].append({
         "date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "meta": run_meta(ollama=ollama_version(OLLAMA_URL)),
         "note": args.note,
         "results": results,
     })

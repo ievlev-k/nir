@@ -32,6 +32,7 @@ from openai import OpenAI
 
 from nir.am_channel_sim import read_audio, simulate_am_channel, write_wav
 from nir.metrics import evaluate as evaluate_all
+from nir.runmeta import ollama_version, run_meta
 from nir.metrics import word_error_rate
 from nir.pipeline import (
     RESTORE_MARKER,
@@ -230,6 +231,10 @@ def main():
     summary_by_scenario = {s: summarize(rows) for s, rows in by_scenario.items()}
 
     report = {
+        "meta": run_meta(whisper=args.whisper_size,
+                         ollama_model=args.ollama_model,
+                         ollama=ollama_version(args.ollama_url),
+                         points=len(results)),
         "scenarios": {k: v["label"] for k, v in SCENARIOS.items()},
         "per_sample": results,
         "summary_by_scenario_and_snr": summary,

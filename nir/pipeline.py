@@ -20,6 +20,7 @@ import difflib
 import json
 import logging
 import os
+import random
 import re
 import sys
 import tempfile
@@ -29,11 +30,13 @@ import unicodedata
 import urllib.error
 import urllib.request
 
-import av
-import edge_tts
 import numpy as np
-from faster_whisper import WhisperModel
-from openai import OpenAI
+
+# av, edge_tts, faster_whisper и openai импортируются внутри функций: иначе
+# офлайн-тестам чистых функций нужно всё тяжёлое окружение целиком.
+
+# Повторы синтеза: сервис edge-tts отказывает случайно.
+TTS_ATTEMPTS = 6
 
 # Маркеры принимаются и с одинарными скобками: модель иногда отвечает
 # «[ПРОПУСК 5.5с]». Строгий разбор такой маркер не узнавал, и он уходил
@@ -828,7 +831,7 @@ def strip_label_preamble(text: str) -> str:
     return "\n".join(lines[idx:]) if idx < len(lines) else text
 
 
-def verify_with_llm(client: OpenAI, model: str, prompt_template: str,
+def verify_with_llm(client: "OpenAI", model: str, prompt_template: str,
                      format_kwargs: dict, current: list, label: str,
                      log: logging.Logger, validator=None) -> list:
     """Само-проверка: просит LLM подтвердить (OK) или вернуть исправленный
@@ -858,7 +861,7 @@ def verify_with_llm(client: OpenAI, model: str, prompt_template: str,
     return fixed
 
 
-def restore_gaps_with_llm(client: OpenAI, model: str, timeline: list,
+def restore_gaps_with_llm(client: "OpenAI", model: str, timeline: list,
                           lang_hint: str, log: logging.Logger,
                           context_blocks: int = 2, prev_context: str = ""):
     """Восстанавливает содержимое утраченных фрагментов ([[ПРОПУСК X.Xс]])
@@ -943,11 +946,15 @@ def count_lost(timeline: list) -> int:
 
 async def synth_block_to_file(text: str, voice: str, rate_percent: int, out_path: str,
                               log: logging.Logger = None) -> None:
-    """edge-tts иногда падает с NoAudioReceived на ровном месте (сервис
-    Microsoft), поэтому пробуем несколько раз перед тем, как сдаться."""
+    """Сервис Microsoft отказывает случайно: замер 04.11.2026 на одной записи
+    дал пустой ответ примерно в каждом шестом запросе, причём на тех же
+    текстах, что до и после отдавались нормально. Поэтому повторов много, а
+    пауза растёт — ровная пауза в полторы секунды не спасала."""
+    import edge_tts
+
     rate = f"{rate_percent:+d}%"
     last_exc = None
-    for attempt in range(3):
+    for attempt in range(TTS_ATTEMPTS):
         try:
             comm = edge_tts.Communicate(text, voice, rate=rate)
             await comm.save(out_path)
@@ -955,13 +962,18 @@ async def synth_block_to_file(text: str, voice: str, rate_percent: int, out_path
         except Exception as e:
             last_exc = e
             if log:
-                log.warning("edge-tts не вернул аудио (попытка %d/3): %s", attempt + 1, e)
-            await asyncio.sleep(1.5)
+                log.warning("edge-tts не вернул аудио (попытка %d/%d): %s",
+                            attempt + 1, TTS_ATTEMPTS, e)
+            # Нарастающая пауза со случайной добавкой: параллельные задания
+            # иначе повторяют запрос одновременно.
+            await asyncio.sleep(min(1.0 * 2 ** attempt, 8.0) + random.random())
     raise last_exc
 
 
 def decode_mp3_to_pcm(path: str, target_sr: int = TTS_SAMPLE_RATE) -> np.ndarray:
     """Декодирует mp3 в моно PCM int16 на фиксированной частоте дискретизации."""
+    import av
+
     container = av.open(path)
     stream = container.streams.audio[0]
     resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=target_sr)
@@ -980,6 +992,8 @@ def decode_mp3_to_pcm(path: str, target_sr: int = TTS_SAMPLE_RATE) -> np.ndarray
 def decode_audio_to_pcm(path: str):
     """Декодирует аудиофайл в моно PCM int16 в его собственной частоте
     дискретизации: для анализа энергии важны исходные тайминги."""
+    import av
+
     container = av.open(path)
     stream = container.streams.audio[0]
     sample_rate = stream.rate
@@ -1002,6 +1016,8 @@ def make_silence(duration_s: float, target_sr: int = TTS_SAMPLE_RATE) -> np.ndar
 
 
 def encode_pcm_to_mp3(pcm: np.ndarray, sample_rate: int, out_path: str) -> None:
+    import av
+
     container = av.open(out_path, mode="w")
     stream = container.add_stream("libmp3lame", rate=sample_rate)
     stream.layout = "mono"
@@ -1159,6 +1175,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
                     "(откат по температуре, пороги сжатия и правдоподобия). "
                     "Выключены по умолчанию: порог сжатия принимает АМ-дубли "
                     "за сбой и способен выбросить всю речь")
+    ap.add_argument("--no-tts", action="store_true",
+                    help="остановиться после перевода. Нужно, когда "
+                         "замеряется только текст, и когда edge-tts "
+                         "недоступен: синтез идёт через сервис Microsoft")
     ap.add_argument("--no-gap-detect", action="store_true",
                     help="не отличать провалы сигнала от пауз диктора (тогда все "
                     "промежутки считаются паузами, как раньше)")
@@ -1173,6 +1193,8 @@ def transcribe_audio(args, log):
     """Этап 1: распознавание с пословными таймкодами и уверенностью.
     Возвращает (модель, сегменты, сведения о записи); модель нужна дальше
     для сбора N-best гипотез."""
+    from faster_whisper import WhisperModel
+
     log.info("[1/5] Загрузка Whisper %s (%s/%s)...", args.whisper_size, args.device, args.compute_type)
     model = WhisperModel(args.whisper_size, device=args.device, compute_type=args.compute_type)
     log.info("[1/5] Транскрибация...")
@@ -1268,6 +1290,8 @@ def restore_content(args, model, info, marks: dict, stem, work_dir, log) -> dict
     pre_deduped = marks["pre_deduped"]
     lost_fragments_detected = marks["lost_fragments_detected"]
     unclear_words_detected = marks["unclear_words_detected"]
+
+    from openai import OpenAI
 
     client = OpenAI(base_url=args.ollama_url + "/v1", api_key="ollama")
 
@@ -1699,10 +1723,12 @@ def finish_run(args, output, stem, work_dir, t0, info, segments_list,
 
     elapsed = time.time() - t0
     timing_error_pct = (abs(speech_duration - target_speech_duration) / target_speech_duration * 100
-                        if target_speech_duration > 0 else None)
+                        if speech_duration is not None and target_speech_duration > 0
+                        else None)
     report = {
         "input_audio": args.audio,
-        "output_audio": output,
+        "output_audio": None if args.no_tts else output,
+        "tts_skipped": bool(args.no_tts),
         "detected_language": info.language,
         "language_probability": round(info.language_probability, 3),
         "language_confident": bool(info.language_probability >= args.min_language_prob),
@@ -1730,7 +1756,8 @@ def finish_run(args, output, stem, work_dir, t0, info, segments_list,
         "translation_passed_language_check": translation_passed_check,
         "translation_model_used": translation_model_used,
         "target_speech_duration_s": round(target_speech_duration, 1),
-        "final_speech_duration_s": round(speech_duration, 1),
+        "final_speech_duration_s": (round(speech_duration, 1)
+                                    if speech_duration is not None else None),
         "timing_error_percent": round(timing_error_pct, 1) if timing_error_pct is not None else None,
         "applied_rate_percent": rate_percent,
         "per_block_timing_used": bool(per_block_rates),
@@ -1801,11 +1828,19 @@ def main():
     translation = translate_to_russian(
         args, restoration["client"], restoration["restored"],
         restoration["invented_pauses_removed"], stem, work_dir, log)
-    synthesis = synthesize_speech(
-        args, restoration["client"], translation["translated"],
-        marks["pre_deduped"], marks["target_speech_duration"],
-        translation["restored_pause_durations"], translation["restored_lost_durations"],
-        output, stem, work_dir, log)
+    if args.no_tts:
+        log.info("[5/5] Синтез пропущен (--no-tts)")
+        synthesis = dict(speech_duration=None,
+                         target_speech_duration=marks["target_speech_duration"],
+                         rate_percent=0, rate_clamped=False,
+                         translation_shortened=False, per_block_rates=None,
+                         per_block_error_pct=None)
+    else:
+        synthesis = synthesize_speech(
+            args, restoration["client"], translation["translated"],
+            marks["pre_deduped"], marks["target_speech_duration"],
+            translation["restored_pause_durations"], translation["restored_lost_durations"],
+            output, stem, work_dir, log)
 
     run = {**marks, **restoration, **translation, **synthesis}
     finish_run(args, output, stem, work_dir, t0, info, segments_list, run, log)
