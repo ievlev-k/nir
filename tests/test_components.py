@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "recordings"))
 
-from nir.am_channel_sim import simulate_am_channel
+from nir.am_channel_sim import garble, simulate_am_channel
 
 import rf_frontend
 
@@ -130,6 +130,86 @@ def test_classical_filters_suppress_stationary_noise():
 def check(name, condition):
     print(f"[{'OK  ' if condition else 'FAIL'}] {name}")
     return condition
+
+
+def _band_share(audio: np.ndarray, low: float, high: float) -> float:
+    """Доля энергии спектра в полосе [low, high)."""
+    spectrum = np.abs(np.fft.rfft(audio))
+    freqs = np.fft.rfftfreq(len(audio), 1.0 / SR)
+    total = spectrum.sum() or 1e-9
+    return float(spectrum[(freqs >= low) & (freqs < high)].sum() / total)
+
+
+def test_garble_keeps_level_and_length():
+    """Неразборчивый участок должен остаться слышимым: уровень и длина те
+    же. Иначе он неотличим от паузы диктора, и ядру метода нечего делать."""
+    x = _speech_like(2.0, seed=3)
+    y = garble(x, SR, seed=3)
+    assert len(y) == len(x)
+    rms = lambda a: float(np.sqrt(np.mean(a ** 2)))
+    assert abs(rms(y) - rms(x)) < 1e-4
+    assert np.all(np.isfinite(y)) and np.max(np.abs(y)) <= 1.0
+
+
+def test_garble_destroys_the_upper_band():
+    """Разборчивость держится на верхней части полосы (согласные). Она и
+    должна исчезнуть, а сигнал — остаться."""
+    x = _speech_like(2.0, seed=4)
+    y = garble(x, SR, seed=4)
+    assert _band_share(y, 1800.0, SR / 2) < 0.01
+    assert not np.allclose(x, y)
+
+
+def test_garble_is_reproducible_by_seed():
+    """Замер должен повторяться."""
+    x = _speech_like(1.0, seed=5)
+    assert np.array_equal(garble(x, SR, seed=7), garble(x, SR, seed=7))
+
+
+def _voice_like(seconds: float, seed: int = 0) -> np.ndarray:
+    """Речеподобный сигнал с ПЛЫВУЩИМ основным тоном.
+
+    Для режекции узкополосных помех это принципиально: `_speech_like` —
+    ровный тон, и честный режектор обязан его вырезать, так что проверять
+    на нём нельзя."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(int(seconds * SR)) / SR
+    f0 = 120.0 + 30.0 * np.sin(2 * np.pi * 1.7 * t)
+    phase = 2 * np.pi * np.cumsum(f0) / SR
+    envelope = 0.5 + 0.5 * np.sin(2 * np.pi * 3.0 * t) ** 2
+    voice = envelope * (0.4 * np.sin(phase) + 0.25 * np.sin(3 * phase)
+                        + 0.15 * np.sin(7 * phase))
+    return (voice + 0.02 * rng.normal(size=t.size)).astype(np.float32)
+
+
+def _energy_at(audio: np.ndarray, freq: float, half: float = 60.0) -> float:
+    spectrum = np.abs(np.fft.rfft(audio))
+    freqs = np.fft.rfftfreq(len(audio), 1.0 / SR)
+    return float(spectrum[(freqs > freq - half) & (freqs < freq + half)].sum())
+
+
+def test_notch_suppresses_a_steady_tone_and_keeps_speech():
+    """Гетеродинный свист — тон на одной частоте. Он должен исчезнуть, а
+    речь остаться: этим режекция и отличается от шумоподавителя."""
+    from bench.compare_analogues import notch_tones
+    voice = _voice_like(2.0, seed=11)
+    t = np.arange(len(voice)) / SR
+    tone = (0.3 * np.sin(2 * np.pi * 1500 * t)).astype(np.float32)
+    y = notch_tones(voice + tone, SR)
+
+    assert _energy_at(y, 1500.0) < 0.15 * _energy_at(voice + tone, 1500.0)
+    assert _energy_at(y, 360.0, 150.0) > 0.8 * _energy_at(voice, 360.0, 150.0)
+    assert len(y) == len(voice) and np.all(np.isfinite(y))
+
+
+def test_notch_leaves_speech_without_interference_alone():
+    """Без помехи резать нечего: условия не выполняются, и запись остаётся
+    почти такой же. Иначе фильтр портил бы чистый сигнал."""
+    from bench.compare_analogues import notch_tones
+    voice = _voice_like(2.0, seed=12)
+    y = notch_tones(voice, SR)
+    rms = lambda a: float(np.sqrt(np.mean(a ** 2)))
+    assert abs(rms(y) - rms(voice)) < 0.05 * rms(voice)
 
 
 def main():

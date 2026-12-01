@@ -50,6 +50,45 @@ def write_wav(path: str, audio: np.ndarray, sample_rate: int) -> None:
         w.writeframes(pcm.tobytes())
 
 
+def garble(audio: np.ndarray, sr: int, low_hz: float = 300.0,
+           high_hz: float = 900.0, clip_quantile: float = 0.3,
+           seed: int = None) -> np.ndarray:
+    """Делает участок речи неразборчивым, НЕ убирая энергию.
+
+    Провал передачи (тишина или шум) на приёмнике неотличим от паузы
+    диктора, поэтому на нём ядро метода проверить нельзя: восстанавливать
+    по определению нечего. Нужен другой случай — «передача шла, речь
+    слышна, разобрать нельзя». Он и делается здесь: полоса режется до
+    узкой (согласные живут выше), остаток жёстко ограничивается по
+    амплитуде, затем уровень возвращается к исходному. Основной тон и ритм
+    при этом частично сохраняются — так и ведёт себя плохой АМ-канал.
+
+    Фильтр через rfft, а не scipy: симулятор обходится одним numpy."""
+    if not len(audio):
+        return audio
+    rng = np.random.default_rng(seed)
+    spec = np.fft.rfft(audio)
+    freqs = np.fft.rfftfreq(len(audio), 1.0 / sr)
+    spec[(freqs < low_hz) | (freqs > high_hz)] = 0.0
+    narrow = np.fft.irfft(spec, n=len(audio)).astype(np.float32)
+
+    level = float(np.sqrt(np.mean(audio ** 2)))
+    if level <= 0:
+        return audio
+    limit = float(np.quantile(np.abs(narrow), 1.0 - clip_quantile)) or 1e-6
+    clipped = np.clip(narrow, -limit, limit)
+    # Немного шума: чистый ограниченный тон распознаватель иногда вовсе
+    # игнорирует, а в канале шум есть всегда.
+    clipped = clipped + rng.normal(0, limit * 0.2, len(clipped)).astype(np.float32)
+    # Ограничение рождает гармоники далеко за полосой канала, поэтому
+    # полоса режется ещё раз: иначе вместо плохого канала получается треск.
+    spec = np.fft.rfft(clipped)
+    spec[freqs > high_hz * 2] = 0.0
+    clipped = np.fft.irfft(spec, n=len(audio)).astype(np.float32)
+    out_level = float(np.sqrt(np.mean(clipped ** 2))) or 1e-6
+    return np.clip(clipped * (level / out_level), -1.0, 1.0).astype(np.float32)
+
+
 def simulate_am_channel(audio: np.ndarray, sr: int, snr_db: float = 8.0,
                         fade_rate_hz: float = 0.25, repeat_prob: float = 0.5,
                         n_events: int = 1, event_len_s: float = 3.0,

@@ -1,8 +1,48 @@
 
 import difflib
+import random
 from collections import Counter
 
 from .pipeline import LOST_RE, PAUSE_RE, normalize_for_compare
+
+
+def bootstrap_ci(values, confidence: float = 0.95, resamples: int = 2000,
+                 seed: int = 0):
+    """Доверительный интервал среднего по бутстрэпу.
+
+    Нужен там, где выводы звучат как «прибавка меньше разброса между
+    прогонами»: без интервала это не доказательство, а отсутствие
+    доказательства. Если в интервале разницы лежит ноль, прибавки не
+    видно, и так и надо писать.
+
+    Возвращает (низ, верх) или None, если точек меньше двух."""
+    data = [float(v) for v in values if v is not None]
+    if len(data) < 2:
+        return None
+    rng = random.Random(seed)
+    n = len(data)
+    means = []
+    for _ in range(resamples):
+        sample = [data[rng.randrange(n)] for _ in range(n)]
+        means.append(sum(sample) / n)
+    means.sort()
+    tail = (1.0 - confidence) / 2.0
+    low = means[int(tail * (resamples - 1))]
+    high = means[int((1.0 - tail) * (resamples - 1))]
+    return round(low, 3), round(high, 3)
+
+
+def paired_delta_ci(before, after, confidence: float = 0.95,
+                    resamples: int = 2000, seed: int = 0):
+    """Интервал средней разницы «после минус до» по тем же прогонам.
+
+    Парный интервал, а не два отдельных: прогоны одни и те же, и разброс
+    между записями из разницы уходит."""
+    pairs = [(b, a) for b, a in zip(before, after)
+             if b is not None and a is not None]
+    if len(pairs) < 2:
+        return None
+    return bootstrap_ci([a - b for b, a in pairs], confidence, resamples, seed)
 
 
 def _words(text: str) -> list:

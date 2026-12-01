@@ -33,6 +33,7 @@ r"""Схема GNU Radio с ИИ-блоком: приём и восстанов�
 
 import argparse
 import asyncio
+import json
 import logging
 import os
 import queue
@@ -63,15 +64,15 @@ from nir.pipeline import (
     count_blocks,
     count_lost,
     cyrillic_ratio,
-    decode_mp3_to_pcm,
     extract_after_marker,
+    edit_structured_timeline,
     filter_invented_pauses,
     gap_classifier_from_samples,
     looks_like_russian,
     merge_duplicates,
     parse_llm_timeline,
     restore_gaps_with_llm,
-    synth_block_to_file,
+    render_timeline,
     timeline_to_text,
 )
 
@@ -97,13 +98,27 @@ class AIRestoreBlock(gr.sync_block):
     def __init__(self, model=None, chunk_sec=8.0, sample_rate=AUDIO_RATE, use_llm=False,
                  ollama_url="http://localhost:11434", ollama_model="qwen3.5:9b",
                  translate=False, speak=True, voice="ru-RU-DmitryNeural",
-                 whisper_size="small", device="cuda", compute_type="float16"):
+                 whisper_size="small", device="cuda", compute_type="float16",
+                 max_pending_windows=3, overload_policy="drop_oldest", structured_llm=False):
+        if max_pending_windows < 1:
+            raise ValueError("max_pending_windows должен быть положительным")
+        if overload_policy not in ("drop_oldest", "drop_newest"):
+            raise ValueError("Неизвестная политика перегрузки")
+        if sample_rate <= 0 or int(chunk_sec * sample_rate) < 1:
+            raise ValueError("Окно и частота должны быть положительными")
         gr.sync_block.__init__(self, name="ai_restore",
                                in_sig=[np.float32], out_sig=[np.float32])
         self.sample_rate = sample_rate
         self.chunk_len = int(chunk_sec * sample_rate)
         self.buffer = np.zeros(0, dtype=np.float32)
-        self.queue = queue.Queue()
+        self.queue = queue.Queue(maxsize=max_pending_windows)
+        self.overload_policy = overload_policy
+        self.structured_llm = structured_llm
+        self.dropped_windows = 0
+        self.dropped_output_blocks = 0
+        self.max_queue_wait_s = 0.0
+        self._window_sequence = 0
+        self._last_processed_sequence = 0
         self.use_llm = use_llm
         self.translate = translate
         self.speak = speak
@@ -124,7 +139,7 @@ class AIRestoreBlock(gr.sync_block):
         self.prev_text = ""
 
         # Готовая к выдаче восстановленная речь.
-        self.out_queue = queue.Queue()
+        self.out_queue = queue.Queue(maxsize=max_pending_windows)
         self.pending = np.zeros(0, dtype=np.float32)
 
         # Сколько окон принято в обработку и ещё не доведено до выхода.
@@ -178,10 +193,48 @@ class AIRestoreBlock(gr.sync_block):
         self.chunk_len = int(chunk_sec * self.sample_rate)
 
     def _enqueue(self, piece: np.ndarray) -> None:
-        """Ставит окно в обработку, отметив его как незавершённое."""
+        """Не блокирует планировщик при перегрузке; потери считаются явно."""
         with self._inflight_lock:
+            self._window_sequence += 1
+            window = (self._window_sequence, time.monotonic(), piece)
+            if self.queue.full():
+                if self.overload_policy == "drop_newest":
+                    self.dropped_windows += 1
+                    return
+                try:
+                    self.queue.get_nowait()
+                    self.queue.task_done()
+                    self._inflight -= 1
+                    self.dropped_windows += 1
+                except queue.Empty:
+                    pass  # обработчик уже забрал самое старое окно
             self._inflight += 1
-        self.queue.put(piece)
+            self.queue.put_nowait(window)
+
+    def queue_stats(self) -> dict:
+        with self._inflight_lock:
+            with self.queue.mutex:
+                oldest = self.queue.queue[0][1] if self.queue.queue else None
+            return dict(max_pending_windows=self.queue.maxsize, overload_policy=self.overload_policy,
+                        pending_windows=self.queue.qsize(), inflight_windows=self._inflight,
+                        pending_output_blocks=self.out_queue.qsize(),
+                        oldest_wait_s=max(0.0, time.monotonic() - oldest) if oldest else 0.0,
+                        max_queue_wait_s=self.max_queue_wait_s,
+                        dropped_windows=self.dropped_windows,
+                        dropped_output_blocks=self.dropped_output_blocks)
+
+    def _publish_audio(self, speech: np.ndarray) -> None:
+        with self._inflight_lock:
+            if self.out_queue.full():
+                if self.overload_policy == "drop_newest":
+                    self.dropped_output_blocks += 1
+                    return
+                try:
+                    self.out_queue.get_nowait()
+                    self.dropped_output_blocks += 1
+                except queue.Empty:
+                    pass
+            self.out_queue.put_nowait(speech)
 
     def flush(self, min_sec: float = 1.0) -> None:
         """Отдаёт в обработку последний неполный буфер: иначе хвост короче
@@ -201,35 +254,51 @@ class AIRestoreBlock(gr.sync_block):
 
     def _worker_loop(self):
         client = None
-        if self.use_llm or self.translate:
-            from openai import OpenAI
-            client = OpenAI(base_url=self.ollama_url + "/v1", api_key="ollama")
-
         while True:
-            piece = self.queue.get()
+            window = self.queue.get()
+            if (self.use_llm or self.translate) and client is None:
+                try:
+                    from openai import OpenAI
+                    client = OpenAI(base_url=self.ollama_url + "/v1", api_key="ollama")
+                except Exception as exc:
+                    self.log.error("Не удалось создать клиент LLM: %s", exc)
+            self._process_window(window, client)
+
+    def _process_window(self, window, client):
+        sequence, enqueued_at, piece = window
+        self.chunk_idx += 1
+        t0 = time.monotonic()
+        with self._inflight_lock:
+            self.max_queue_wait_s = max(self.max_queue_wait_s, t0 - enqueued_at)
+        if sequence != self._last_processed_sequence + 1:
+            self.prev_text = ""
+        self._last_processed_sequence = sequence
+        try:
             if self.model is None:
-                print(f"Загрузка Whisper {self.whisper_size} ({self.device})...")
                 from faster_whisper import WhisperModel
                 self.model = WhisperModel(self.whisper_size, device=self.device,
                                           compute_type=self.compute_type)
-            self.chunk_idx += 1
-            t0 = time.time()
-            try:
-                self._process_chunk(piece, client)
-            except Exception as e:
-                print(f"[окно {self.chunk_idx}] ошибка обработки: {e}")
-            finally:
-                with self._inflight_lock:
-                    self._inflight -= 1
-            dt = time.time() - t0
-            window_s = self.chunk_len / self.sample_rate
-            # Отношение времени обработки к длительности окна: меньше
-            # единицы — схема успевает за эфиром.
-            print(f"[окно {self.chunk_idx}] обработано за {dt:.1f}с "
-                  f"({dt / window_s:.2f}x реального времени, "
-                  f"в очереди окон: {self.queue.qsize()})")
+            self._process_chunk(piece, client)
+        except Exception as e:
+            self.prev_text = ""
+            print(f"[окно {self.chunk_idx}] ошибка обработки: {e}")
+        finally:
+            with self._inflight_lock:
+                self._inflight -= 1
+            self.queue.task_done()
+        dt = time.monotonic() - t0
+        window_s = len(piece) / self.sample_rate
+        print(f"[окно {self.chunk_idx}] обработано за {dt:.1f}с "
+              f"({dt / window_s:.2f}x реального времени, "
+              f"очередь: {self.queue_stats()})")
 
     def _restore_with_llm(self, client, cleaned, pause_durations, lost_durations=None):
+        if self.structured_llm:
+            candidate = edit_structured_timeline(
+                client, self.ollama_model, cleaned,
+                "Исправь ошибки распознавания и заполни [...] по контексту. "
+                "Не придумывай новые факты, числа и позывные.", self.log)
+            return cleaned if candidate is None else candidate
         block_lines = []
         for n, item in enumerate(cleaned):
             if item["type"] == "pause":
@@ -254,6 +323,15 @@ class AIRestoreBlock(gr.sync_block):
         """Перевод окна на русский с той же проверкой на транслитерацию, что
         и в офлайн-конвейере. Попытка одна: окна идут потоком, и на ретраи
         времени нет — не прошла, отдаём исходный текст."""
+        if self.structured_llm:
+            candidate = edit_structured_timeline(
+                client, self.ollama_model, timeline,
+                "Переведи речь на русский язык по смыслу, кириллицей, без транслитерации.",
+                self.log)
+            if candidate is not None and looks_like_russian(timeline_to_text(candidate)) \
+                    and cyrillic_ratio(timeline_to_text(candidate)) >= 0.5:
+                return candidate
+            return timeline
         raw = chat(client, self.ollama_model,
                    system="Ответ должен быть на русском языке, без китайских символов.",
                    user=TRANSLATE_PROMPT.format(blocks_text=timeline_to_text(timeline)),
@@ -275,15 +353,14 @@ class AIRestoreBlock(gr.sync_block):
 
     def _synthesize(self, timeline):
         """Пересинтез восстановленного текста и отправка PCM на выход блока."""
-        text = " ".join(t["text"] for t in timeline if t["type"] == "speech").strip()
-        if not text:
+        if not timeline:
             return
 
         async def render():
             with tempfile.TemporaryDirectory(prefix="rt_tts_", ignore_cleanup_errors=True) as tmp:
-                path = os.path.join(tmp, "chunk.mp3")
-                await synth_block_to_file(text, self.voice, 0, path, log=self.log)
-                return decode_mp3_to_pcm(path)
+                pcm, _, _ = await render_timeline(
+                    timeline, self.voice, 0, tmp, self.log)
+                return pcm
 
         pcm = asyncio.run(render())
         if not len(pcm):
@@ -293,7 +370,7 @@ class AIRestoreBlock(gr.sync_block):
         # edge-tts всегда отдаёт 24 кГц, файл может быть другим.
         if self.sample_rate != AUDIO_RATE:
             speech = resample_poly(speech, self.sample_rate, AUDIO_RATE).astype(np.float32)
-        self.out_queue.put(speech)
+        self._publish_audio(speech)
         print(f"[окно {self.chunk_idx}] озвучено {len(speech) / self.sample_rate:.1f}с речи")
 
     @staticmethod
@@ -312,6 +389,7 @@ class AIRestoreBlock(gr.sync_block):
             vad_filter=True, word_timestamps=True)
         segments = list(segments)
         if not segments:
+            self.prev_text = ""
             print(f"[окно {self.chunk_idx}] (тишина/нет речи)")
             return
         timeline = build_timeline(
@@ -369,7 +447,8 @@ def build_flowgraph(args, model):
                               ollama_model=args.ollama_model,
                               translate=args.translate,
                               speak=bool(args.speak or args.out_wav),
-                              voice=args.voice)
+                              voice=args.voice, max_pending_windows=args.max_pending_windows,
+                              overload_policy=args.overload_policy, structured_llm=args.structured_llm)
 
     if args.input_file:
         # Частота берётся из самого файла: при жёстких 24 кГц запись на
@@ -464,6 +543,13 @@ def main():
     ap.add_argument("--gain", type=float, default=20.0)
     ap.add_argument("--chunk-sec", type=float, default=8.0,
                     help="длительность окна обработки, с")
+    ap.add_argument("--max-pending-windows", type=int, default=3,
+                    help="предел числа ожидающих окон и готовых блоков озвучки")
+    ap.add_argument("--overload-policy", choices=["drop_oldest", "drop_newest"],
+                    default="drop_oldest", help="какие окна отбрасывать при переполнении")
+    ap.add_argument("--structured-llm", action="store_true",
+                    help="контроль ID и структуры блоков в JSON-ответах LLM")
+    ap.add_argument("--stats-json", help="сохранить счётчики перегрузки и ожидания в JSON")
     ap.add_argument("--use-llm", action="store_true",
                     help="доп. LLM-восстановление на каждом окне (медленнее, качественнее)")
     ap.add_argument("--translate", action="store_true",
@@ -493,6 +579,9 @@ def main():
                     help="сколько секунд после конца входа ждать, пока доиграет "
                     "восстановленная речь (обработка отстаёт от входа на время инференса)")
     args = ap.parse_args()
+
+    if args.max_pending_windows < 1 or args.chunk_sec <= 0:
+        ap.error("--max-pending-windows и --chunk-sec должны быть положительными")
 
     if not args.input_file and not args.iq_file and args.freq is None:
         sys.exit("Укажите --input-file (звук), --iq-file (записанный эфир) "
@@ -528,6 +617,10 @@ def main():
 
     tb.stop()
     tb.wait()
+    if args.stats_json:
+        os.makedirs(os.path.dirname(os.path.abspath(args.stats_json)), exist_ok=True)
+        with open(args.stats_json, "w", encoding="utf-8") as stream:
+            json.dump(ai_block.queue_stats(), stream, ensure_ascii=False, indent=2)
     if args.out_wav:
         print(f"Восстановленная речь записана: {args.out_wav}")
 

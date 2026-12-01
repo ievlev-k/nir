@@ -43,6 +43,7 @@ SYSTEMS = [
     ("raw", "без обработки"),
     ("specsub", "спектральное вычитание"),
     ("wiener", "винеровский фильтр"),
+    ("notch", "режекция узкополосных помех"),
     ("dedup_tts", "метод без LLM"),
     ("method", "метод полностью"),
 ]
@@ -88,6 +89,46 @@ def spectral_subtraction(x: np.ndarray, sr: int, alpha: float = 2.0,
     noise = np.sqrt(_noise_power(mag ** 2))
     gain = np.maximum(1.0 - alpha * noise / np.maximum(mag, 1e-10), floor)
     _, y = istft(spec * gain, fs=sr, nperseg=_NPERSEG, noverlap=_NOVERLAP)
+    return _restore_length(y, len(x))
+
+
+def notch_tones(x: np.ndarray, sr: int, max_tones: int = 3,
+                min_steadiness: float = 0.8, min_excess: float = 10.0,
+                half_width: int = 3) -> np.ndarray:
+    """Вырезает узкополосные помехи: гетеродинные свисты и несущие соседних
+    станций.
+
+    Ищет не шум, а ТОН — полосу, которая звучит ровно всю запись. Главный
+    признак — постоянство во времени: у тона медиана по кадрам равна
+    максимуму, у речи много меньше (замер на речеподобном сигнале: 1.0
+    против 0.54). Превышения над местным фоном по частоте для различения не
+    хватает: у речевых гармоник оно доходит до 200, потому что энергия речи
+    и так собрана в низких полосах. Поэтому берутся оба условия, и не более
+    `max_tones` полос. Вырезается полоса шириной `half_width` корзин в
+    каждую сторону (около 94 Гц): из-за растекания оконного преобразования
+    при одной корзине от тона остаётся четверть энергии, при трёх — десятая
+    часть, а речь при этом не задевается."""
+    _, _, spec = stft(x, fs=sr, nperseg=_NPERSEG, noverlap=_NOVERLAP)
+    mag = np.abs(spec)
+    median_t = np.median(mag, axis=1)
+    steadiness = median_t / np.maximum(mag.max(axis=1), 1e-12)
+    window = max(3, len(median_t) // 8)
+    background = np.array([
+        np.median(median_t[max(0, i - window):i + window + 1])
+        for i in range(len(median_t))])
+    excess = median_t / np.maximum(background, 1e-10)
+    score = np.where((steadiness >= min_steadiness) & (excess >= min_excess),
+                     excess, 0.0)
+
+    spec = spec.copy()
+    for _ in range(max_tones):
+        peak = int(np.argmax(score))
+        if score[peak] <= 0.0:
+            break
+        lo, hi = max(0, peak - half_width), min(len(score) - 1, peak + half_width)
+        spec[lo:hi + 1, :] = 0.0
+        score[lo:hi + 1] = 0.0
+    _, y = istft(spec, fs=sr, nperseg=_NPERSEG, noverlap=_NOVERLAP)
     return _restore_length(y, len(x))
 
 
@@ -234,7 +275,8 @@ def main():
     rows = []
     for s in samples:
         outputs = {"raw": s["input_wav"], "method": s["method_out"]}
-        for key, fn in (("specsub", spectral_subtraction), ("wiener", wiener_filter)):
+        for key, fn in (("specsub", spectral_subtraction),
+                        ("wiener", wiener_filter), ("notch", notch_tones)):
             path = os.path.join(work, f"{s['tag']}_{key}.wav")
             write_wav(path, fn(s["audio"], s["sr"]), s["sr"])
             outputs[key] = path

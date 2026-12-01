@@ -32,6 +32,10 @@ import urllib.request
 
 import numpy as np
 
+from .phrasebook import load_phrasebook, phrasebook_context, phrasebook_initial_prompt
+from .timeline_protocol import (identify_blocks, parse_structured_timeline,
+                                structured_prompt, timing_targets_by_id)
+
 # av, edge_tts, faster_whisper и openai импортируются внутри функций: иначе
 # офлайн-тестам чистых функций нужно всё тяжёлое окружение целиком.
 
@@ -275,14 +279,97 @@ def setup_logging(log_path: str) -> logging.Logger:
     return logger
 
 
+def _words_to_text(words, word_conf_threshold: float):
+    """Текст блока из слов: неразобранное слово заменяется на [...].
+
+    Токен берётся как есть, вместе с собственным пробелом: иначе рушится
+    текст языков без словоразделителя."""
+    parts, dropped = [], 0
+    for word in words:
+        if not word.word.strip():
+            continue
+        # word.probability — вероятность в [0, 1], а не логарифм.
+        wp = getattr(word, "probability", None)
+        if wp is not None and wp < word_conf_threshold:
+            dropped += 1
+            parts.append(" [...] ")
+        else:
+            parts.append(word.word)
+    return _SPACE_RE.sub(" ", "".join(parts)).strip(), dropped
+
+
+def find_inner_losses(words, word_conf_threshold: float, min_duration: float,
+                      signal_present=None) -> list:
+    """Утраченные участки ВНУТРИ распознанного блока.
+
+    Классификатор промежутков видит только то, что лежит МЕЖДУ сегментами, а
+    распознаватель сшивает речь через неразобранное место: заглушенный
+    фрагмент оказывается внутри сегмента и пропуском не считается. Здесь
+    ищутся два признака:
+
+    - дырка в пословных таймкодах длиной от `min_duration`: слова по краям
+      распознаны, а между ними времени больше, чем нужно на их произнесение;
+    - подряд идущие слова ниже порога уверенности той же длительности.
+
+    Дырка считается потерей только при подтверждении `signal_present(a, b)`;
+    без классификатора она не выделяется. Там, где слова
+    всё-таки распознаны, передача шла заведомо. Участок из неуверенных слов
+    не выделяется, если покрывает блок целиком: выбросить всё распознанное
+    хуже, чем отдать его с пометками.
+
+    Возвращает список (начало, конец, признак); признак — hole или unclear."""
+    if min_duration <= 0:
+        return []
+    timed = [w for w in words if w.word.strip()
+             and getattr(w, "start", None) is not None
+             and getattr(w, "end", None) is not None]
+    if len(timed) < 2:
+        return []
+
+    spans = []
+    for prev, nxt in zip(timed, timed[1:]):
+        hole = nxt.start - prev.end
+        if (hole >= min_duration and signal_present is not None
+                and signal_present(prev.end, nxt.start)):
+            spans.append((prev.end, nxt.start, "hole"))
+
+    runs, run = [], []
+    for w in timed:
+        wp = getattr(w, "probability", None)
+        if wp is not None and wp < word_conf_threshold:
+            run.append(w)
+            continue
+        if run:
+            runs.append(run)
+            run = []
+    if run:
+        runs.append(run)
+    for r in runs:
+        if r[-1].end - r[0].start >= min_duration and len(r) < len(timed):
+            spans.append((r[0].start, r[-1].end, "unclear"))
+
+    spans.sort()
+    merged = []
+    for start, end, kind in spans:
+        if merged and start <= merged[-1][1]:
+            prev_start, prev_end, prev_kind = merged[-1]
+            merged[-1] = (prev_start, max(prev_end, end), prev_kind)
+        else:
+            merged.append((start, end, kind))
+    return merged
+
+
 def build_timeline(segments, pause_gap: float, conf_threshold: float,
                    word_conf_threshold: float, log: logging.Logger,
-                   gap_classifier=None) -> list:
+                   gap_classifier=None, inner_loss_min: float = 0.0) -> list:
     """Строит таймлайн: блоки речи, паузы и пропуски (утраченные фрагменты).
 
     Здесь конвейер решает, что считать недораспознанным и сообщить LLM.
     `gap_classifier(start, end) -> bool` (необязателен) отвечает, был ли в
-    промежутке сигнал: если был, а речи нет — это пропуск, а не пауза."""
+    промежутке сигнал: если был, а речи нет — это пропуск, а не пауза.
+    `inner_loss_min` > 0 включает поиск утраченного ВНУТРИ блока
+    (`find_inner_losses`): блок тогда разбивается, а между частями встаёт
+    пропуск."""
     timeline = []
     prev_end = 0.0
     for idx, seg in enumerate(segments):
@@ -304,41 +391,56 @@ def build_timeline(segments, pause_gap: float, conf_threshold: float,
         # порог уверенности сегмента не срабатывает никогда.
         seg_logprob = getattr(seg, "avg_logprob", None)
 
-        confident_words = []
-        dropped = 0
-        for word in seg.words or []:
-            if not word.word.strip():
-                continue
-            # word.probability — вероятность в [0, 1], а не логарифм:
-            # порог должен быть из того же диапазона.
-            wp = getattr(word, "probability", None)
-            if wp is not None and wp < word_conf_threshold:
-                dropped += 1
-                confident_words.append(" [...] ")
-            else:
-                # Токен берётся как есть, вместе с собственным пробелом:
-                # иначе рушится текст языков без словоразделителя.
-                confident_words.append(word.word)
-        seg_text = _SPACE_RE.sub(" ", "".join(confident_words)).strip()
-
-        # Неуверенный сегмент не выбрасывается, а помечается: у LLM должно
-        # остаться, на что опереться.
+        words = [w for w in (seg.words or []) if w.word.strip()]
         low_conf_segment = seg_logprob is not None and seg_logprob < conf_threshold
-        needs_fill = dropped > 0 or low_conf_segment
-        timeline.append({
-            "type": "speech", "index": idx, "text": seg_text,
-            "confidence": round(seg_logprob, 3) if seg_logprob is not None else None,
-            "start": round(seg.start, 1), "end": round(seg.end, 1),
-            "filled": not needs_fill,
-            "unclear_words": dropped,
-            "low_confidence": low_conf_segment,
-        })
-        marker = "OK" if not needs_fill else "FIX"
-        preview = seg_text[:60] + "..." if len(seg_text) > 60 else seg_text
-        log.info("  [%s] Сегмент #%d: [%.1f-%.1f] \"%s\" (logprob=%s, "
-                 "неуверенных слов: %d)",
-                 marker, idx, seg.start, seg.end, preview,
-                 f"{seg_logprob:.2f}" if seg_logprob is not None else "н/д", dropped)
+
+        # Блок разбивается по найденным внутри участкам: слова внутри
+        # участка неразборчивы, и вместо них встаёт пропуск.
+        parts, rest = [], list(words)
+        for start, end, origin in find_inner_losses(
+                words, word_conf_threshold, inner_loss_min, gap_classifier):
+            before = [w for w in rest
+                      if getattr(w, "end", None) is not None and w.end <= start]
+            rest = [w for w in rest
+                    if getattr(w, "start", None) is None or w.start >= end]
+            parts.append(("speech", before, None))
+            parts.append(("lost", None, (start, end, origin)))
+        parts.append(("speech", rest, None))
+
+        for kind, part_words, span in parts:
+            if kind == "lost":
+                start, end, origin = span
+                timeline.append({"type": "lost", "duration": round(end - start, 1),
+                                 "start": round(start, 1), "end": round(end, 1),
+                                 "origin": origin})
+                log.info("  ПРОПУСК %.1fс ВНУТРИ сегм. %d (%s)",
+                         end - start, idx, origin)
+                continue
+            if not part_words:
+                continue
+            part_text, dropped = _words_to_text(part_words, word_conf_threshold)
+            if not part_text:
+                continue
+            # Неуверенный блок не выбрасывается, а помечается: у LLM должно
+            # остаться, на что опереться.
+            needs_fill = dropped > 0 or low_conf_segment
+            part_start = getattr(part_words[0], "start", None)
+            part_end = getattr(part_words[-1], "end", None)
+            timeline.append({
+                "type": "speech", "index": idx, "text": part_text,
+                "confidence": round(seg_logprob, 3) if seg_logprob is not None else None,
+                "start": round(seg.start if part_start is None else part_start, 1),
+                "end": round(seg.end if part_end is None else part_end, 1),
+                "filled": not needs_fill,
+                "unclear_words": dropped,
+                "low_confidence": low_conf_segment,
+            })
+            marker = "OK" if not needs_fill else "FIX"
+            preview = part_text[:60] + "..." if len(part_text) > 60 else part_text
+            log.info("  [%s] Сегмент #%d: [%.1f-%.1f] \"%s\" (logprob=%s, "
+                     "неуверенных слов: %d)",
+                     marker, idx, seg.start, seg.end, preview,
+                     f"{seg_logprob:.2f}" if seg_logprob is not None else "н/д", dropped)
         prev_end = seg.end
     return timeline
 
@@ -419,15 +521,17 @@ _TIMECODE_PREFIX_RE = re.compile(
 
 def collect_nbest(model, audio_path: str, primary: list, attempts: int,
                   pause_gap: float, conf_threshold: float,
-                  word_conf_threshold: float, log: logging.Logger) -> dict:
+                  word_conf_threshold: float, log: logging.Logger,
+                  phrasebook: tuple[str, ...] = ()) -> dict:
 
     temperatures = [0.2, 0.4, 0.6, 0.8, 1.0][: max(0, attempts - 1)]
     primary_speech = [t for t in primary if t["type"] == "speech"]
     variants = {i: [] for i in range(len(primary_speech))}
+    decode_opts = {"initial_prompt": phrasebook_initial_prompt(phrasebook)} if phrasebook else {}
     for temp in temperatures:
         segments, _info = model.transcribe(
             audio_path, condition_on_previous_text=False, temperature=temp,
-            vad_filter=True, word_timestamps=True)
+            vad_filter=True, word_timestamps=True, **decode_opts)
         alt = build_timeline(list(segments), pause_gap, conf_threshold,
                              word_conf_threshold, log)
         alt_speech = [t for t in alt if t["type"] == "speech"]
@@ -500,6 +604,25 @@ def clean_response(raw: str) -> str:
     return "\n".join(lines)
 
 
+def numeric_tokens(text: str) -> list:
+    """Числа и буквенно-цифровые позывные, которые нельзя терять при сравнении."""
+    tokens = re.findall(r"[+-]?\w+(?:[-/.,]\w+)*",
+                        unicodedata.normalize("NFKC", text).casefold().replace("−", "-"))
+    return [token for token in tokens if any(c.isdigit() for c in token)]
+
+
+# Основные формы русских количественных числительных для консервативной
+# проверки вставок. Совпадение слова не подтверждает всё число или факт.
+_RU_NUMBER_WORDS = frozenset("""
+    ноль нуль один одна одно два две три четыре пять шесть семь восемь девять
+    десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать
+    семнадцать восемнадцать девятнадцать двадцать тридцать сорок пятьдесят
+    шестьдесят семьдесят восемьдесят девяносто сто двести триста четыреста
+    пятьсот шестьсот семьсот восемьсот девятьсот тысяча тысячи тысяч миллион
+    миллиона миллионов миллиард миллиарда миллиардов
+""".split())
+
+
 def merge_duplicates(timeline: list, threshold: float = 0.8, min_len: int = 10) -> list:
     """Дедупликация: объединяет соседние похожие блоки речи, удаляя паузы
     между дубликатами. Работает и на сыром таймлайне (основной механизм
@@ -524,7 +647,8 @@ def merge_duplicates(timeline: list, threshold: float = 0.8, min_len: int = 10) 
                 j += 1
                 continue
             if (nxt["type"] == "speech" and len(nxt["text"]) >= min_len
-                    and len(best["text"]) >= min_len):
+                    and len(best["text"]) >= min_len
+                    and numeric_tokens(best["text"]) == numeric_tokens(nxt["text"])):
                 ratio = difflib.SequenceMatcher(
                     None, normalize_for_compare(best["text"]), normalize_for_compare(nxt["text"])).ratio()
                 if ratio >= threshold:
@@ -565,6 +689,9 @@ def collapse_internal_repeats(text: str, min_repeat_words: int = 3,
                     continue
                 tail = " ".join(words[len(words) - k:])
                 head = " ".join(words[start:start + k])
+                bridge = " ".join(words[start + k:len(words) - k])
+                if numeric_tokens(bridge) or numeric_tokens(head) != numeric_tokens(tail):
+                    continue
                 ratio = difflib.SequenceMatcher(
                     None, normalize_for_compare(head),
                     normalize_for_compare(tail)).ratio()
@@ -685,7 +812,7 @@ def warm_up_ollama(base_url: str, model: str, log: logging.Logger,
 
 
 def ollama_chat(base_url: str, model: str, system: str, user: str,
-                temperature: float, timeout: float = 600.0) -> str:
+                temperature: float, timeout: float = 600.0, json_mode: bool = False) -> str:
     """Запрос к родному API Ollama (/api/chat) с отключением «размышления».
 
     Не OpenAI-совместимый /v1: через него thinking-модели возвращают пустой
@@ -694,13 +821,16 @@ def ollama_chat(base_url: str, model: str, system: str, user: str,
     if system:
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": user})
-    payload = json.dumps({
+    request_data = {
         "model": model,
         "messages": messages,
         "stream": False,
         "think": False,
         "options": {"temperature": temperature},
-    }).encode("utf-8")
+    }
+    if json_mode:
+        request_data["format"] = "json"
+    payload = json.dumps(request_data).encode("utf-8")
     req = urllib.request.Request(base_url.rstrip("/") + "/api/chat", data=payload,
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -709,7 +839,8 @@ def ollama_chat(base_url: str, model: str, system: str, user: str,
 
 
 def chat(client, model: str, system: str, user: str,
-         temperature: float, log: logging.Logger) -> str:
+         temperature: float, log: logging.Logger, json_mode: bool = False,
+         strict: bool = False) -> str:
     """Обращение к LLM с ретраями. `client` — либо OpenAI-клиент (тогда
     берётся его base_url), либо строка с адресом Ollama."""
     base_url = client if isinstance(client, str) else str(
@@ -719,16 +850,22 @@ def chat(client, model: str, system: str, user: str,
     if base_url.endswith("/v1"):
         base_url = base_url[:-3]
 
+    last_error = None
     for attempt in range(3):
         try:
-            content = ollama_chat(base_url, model, system, user, temperature)
+            options = {"json_mode": True} if json_mode else {}
+            content = ollama_chat(base_url, model, system, user, temperature, **options)
             if content:
                 return content
+            last_error = ValueError("Пустой ответ")
             log.warning("Пустой ответ от LLM (попытка %d/3)", attempt + 1)
-            time.sleep(2)
         except Exception as e:
+            last_error = e
             log.error("Ошибка обращения к Ollama (попытка %d/3): %s", attempt + 1, e)
+        if attempt < 2:
             time.sleep(2)
+    if strict:
+        raise RuntimeError(f"Не получен ответ Ollama от модели {model}") from last_error
     return ""
 
 
@@ -831,15 +968,37 @@ def strip_label_preamble(text: str) -> str:
     return "\n".join(lines[idx:]) if idx < len(lines) else text
 
 
+def edit_structured_timeline(client, model: str, timeline: list, instruction: str,
+                             log: logging.Logger, temperature: float = 0.2):
+    """Возвращает проверенный таймлайн либо None при нарушении протокола."""
+    raw = chat(client, model, system="", user=structured_prompt(timeline, instruction),
+               temperature=temperature, log=log, json_mode=True)
+    try:
+        return parse_structured_timeline(raw, timeline)
+    except (ValueError, TypeError) as exc:
+        log.warning("Структурированный ответ отклонён: %s", exc)
+        return None
+
+
 def verify_with_llm(client: "OpenAI", model: str, prompt_template: str,
                      format_kwargs: dict, current: list, label: str,
-                     log: logging.Logger, validator=None) -> list:
+                     log: logging.Logger, validator=None, structured: bool = False) -> list:
     """Само-проверка: просит LLM подтвердить (OK) или вернуть исправленный
     текст без выдумок. При OK, пустом ответе или ошибке разбора возвращает
     текущий вариант.
 
     `validator` решает, годится ли исправление: проверяет та же модель, что
     делала ошибки, и её правка может быть хуже исходного варианта."""
+    if structured:
+        fixed = edit_structured_timeline(
+            client, model, current,
+            "Проверь результат обработки речи: исправь только выдуманные факты и ошибки "
+            "смысла. Сохраняй уже заполненные неразборчивые слова. "
+            "При проверке перевода пиши по-русски. Контекст проверки:\n" +
+            json.dumps(format_kwargs, ensure_ascii=False), log, temperature=0.0)
+        if fixed is None or (validator is not None and not validator(timeline_to_text(fixed))):
+            return current
+        return fixed
     raw = chat(client, model, system="", user=prompt_template.format(**format_kwargs),
                temperature=0.0, log=log)
     if not raw:
@@ -863,7 +1022,8 @@ def verify_with_llm(client: "OpenAI", model: str, prompt_template: str,
 
 def restore_gaps_with_llm(client: "OpenAI", model: str, timeline: list,
                           lang_hint: str, log: logging.Logger,
-                          context_blocks: int = 2, prev_context: str = ""):
+                          context_blocks: int = 2, prev_context: str = "",
+                          phrasebook: tuple[str, ...] = (), strict: bool = False):
     """Восстанавливает содержимое утраченных фрагментов ([[ПРОПУСК X.Xс]])
     по соседним блокам — заявленная суть метода. Каждый пропуск идёт
     отдельным запросом с узким промптом.
@@ -871,6 +1031,8 @@ def restore_gaps_with_llm(client: "OpenAI", model: str, timeline: list,
     Возвращает (новый таймлайн, сколько пропусков восстановлено)."""
     if not any(item["type"] == "lost" for item in timeline):
         return timeline, 0
+
+    lang_hint += phrasebook_context(phrasebook)
 
     def context_text(items, fallback_prev=""):
         parts = [item_to_text(i) for i in items if i["type"] == "speech"]
@@ -882,6 +1044,8 @@ def restore_gaps_with_llm(client: "OpenAI", model: str, timeline: list,
 
     result = []
     filled = 0
+    chat_options = {"strict": True} if strict else {}
+    normalized_phrases = {normalize_for_compare(phrase) for phrase in phrasebook}
     for idx, item in enumerate(timeline):
         if item["type"] != "lost":
             result.append(item)
@@ -895,14 +1059,42 @@ def restore_gaps_with_llm(client: "OpenAI", model: str, timeline: list,
                    user=GAP_FILL_PROMPT.format(
                        duration=f"{duration:.1f}", lang_hint=lang_hint,
                        before=before, after=after, words_hint=f"{low}-{high}"),
-                   temperature=0.4, log=log)
+                   temperature=0.4, log=log, **chat_options)
+        if not _marker_pattern(GAP_FILL_MARKER).search(raw):
+            log.warning("  ПРОПУСК %.1fс: ответ без маркера результата — оставляю пропуск",
+                        duration)
+            result.append(item)
+            continue
         text = " ".join(extract_after_marker(raw, GAP_FILL_MARKER).split())
         text = _MARKER_RE.sub("", text).strip().strip('"«»')
 
         refusal = (not text or text.upper().rstrip(".!") in ("НЕТ", "NO", "NONE")
-                   or len(text.split()) < 2)
+                   or len(text.split()) < 2
+                   or re.match(r"^(?:невозможно восстановить|не могу восстановить|"
+                               r"не удалось восстановить|недостаточно (?:данных|контекста)|"
+                               r"cannot (?:restore|recover)|unable to (?:restore|recover))\b",
+                               text, re.IGNORECASE))
         if refusal:
             log.info("  ПРОПУСК %.1fс: восстановить не удалось, оставляю маркер", duration)
+            result.append(item)
+            continue
+        known_numbers = set(numeric_tokens(before + " " + after))
+        if any(token not in known_numbers for token in numeric_tokens(text)):
+            log.warning("  ПРОПУСК %.1fс: ответ добавляет числа или позывные — оставляю пропуск",
+                        duration)
+            result.append(item)
+            continue
+        norm_text = normalize_for_compare(text)
+        known_words = set(normalize_for_compare(before + " " + after).split())
+        new_number_words = (_RU_NUMBER_WORDS & set(norm_text.split())) - known_words
+        if new_number_words:
+            log.warning("  ПРОПУСК %.1fс: новое числительное прописью — оставляю пропуск",
+                        duration)
+            result.append(item)
+            continue
+        if norm_text in normalized_phrases:
+            log.warning("  ПРОПУСК %.1fс: ответ дословно повторяет подсказку — оставляю пропуск",
+                        duration)
             result.append(item)
             continue
         # Слишком длинный ответ — признак того, что модель ушла в сочинение
@@ -918,7 +1110,6 @@ def restore_gaps_with_llm(client: "OpenAI", model: str, timeline: list,
         neighbours = [i["text"] for i in
                       timeline[max(0, idx - context_blocks): idx + 1 + context_blocks]
                       if i["type"] == "speech"]
-        norm_text = normalize_for_compare(text)
         if any(difflib.SequenceMatcher(None, norm_text,
                                        normalize_for_compare(n)).ratio() >= 0.8
                for n in neighbours):
@@ -927,7 +1118,7 @@ def restore_gaps_with_llm(client: "OpenAI", model: str, timeline: list,
             result.append(item)
             continue
         log.info("  ПРОПУСК %.1fс ВОССТАНОВЛЕН: %r", duration, text[:90])
-        result.append({"type": "speech", "text": text, "restored_gap": True,
+        result.append({**item, "type": "speech", "text": text, "restored_gap": True,
                        "duration_hint": duration})
         filled += 1
     return result, filled
@@ -1114,11 +1305,19 @@ def translation_quality_ok(text: str) -> bool:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     """Параметры командной строки конвейера."""
+    def phrasebook_arg(path: str) -> tuple[str, ...]:
+        try:
+            return load_phrasebook(path)
+        except (OSError, ValueError) as exc:
+            raise argparse.ArgumentTypeError(f"Не удалось прочитать словарь {path}: {exc}") from exc
+
     ap = argparse.ArgumentParser(
         description="AM-радио аудио -> Whisper -> Qwen (восстановление+перевод) -> Russian TTS")
     ap.add_argument("audio", help="путь к исходному аудиофайлу (wav/mp3/...)")
     ap.add_argument("-o", "--output", help="путь к выходному mp3 (по умолчанию <имя>_ru.mp3 рядом с входом)")
     ap.add_argument("--whisper-size", default="large-v3")
+    ap.add_argument("--phrasebook", metavar="PATH", type=phrasebook_arg, default=(),
+                    help="лексическая подсказка для Whisper и восстановления: UTF-8, один оборот на строку")
     ap.add_argument("--device", default="cuda", choices=["cuda", "cpu"])
     ap.add_argument("--compute-type", default="float16")
     ap.add_argument("--ollama-url", default="http://localhost:11434")
@@ -1134,6 +1333,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
                     help="сохранять промежуточные файлы (включено по умолчанию)")
     ap.add_argument("--no-verify", action="store_true",
                     help="отключить само-проверку восстановления/перевода LLM на выдумки (2 доп. запроса к Ollama)")
+    ap.add_argument("--structured-llm", action="store_true",
+                    help="JSON-протокол LLM: сохранять ID, порядок, типы блоков и таймкоды; "
+                         "при нарушении структуры оставлять исходный таймлайн")
     ap.add_argument("--no-shorten", action="store_true",
                     help="не сокращать перевод, когда поправка скорости речи "
                     "упёрлась в предел (тогда останется ошибка тайминга)")
@@ -1182,6 +1384,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--no-gap-detect", action="store_true",
                     help="не отличать провалы сигнала от пауз диктора (тогда все "
                     "промежутки считаются паузами, как раньше)")
+    ap.add_argument("--inner-loss", type=float, default=1.0,
+                    help="минимальная длительность утраченного участка ВНУТРИ "
+                         "распознанного блока (дырка в пословных таймкодах "
+                         "или серия неуверенных слов); 0 — не искать")
     ap.add_argument("--gap-margin", type=float, default=0.35,
                     help="доля пути от уровня шума к уровню речи, выше которой "
                     "промежуток без распознанной речи считается провалом "
@@ -1211,6 +1417,9 @@ def transcribe_audio(args, log):
         )
         log.info("Включены штатные защиты Whisper от зацикливания "
                  "(откат по температуре, пороги сжатия и правдоподобия)")
+    phrasebook = getattr(args, "phrasebook", ())
+    if phrasebook:
+        decode_opts["initial_prompt"] = phrasebook_initial_prompt(phrasebook)
     segments, info = model.transcribe(
         args.audio,
         condition_on_previous_text=False,
@@ -1235,19 +1444,25 @@ def mark_losses(args, segments_list, info, stem, work_dir, log) -> dict:
     timeline = build_timeline(segments_list, args.pause_gap,
                               conf_threshold=args.segment_conf,
                               word_conf_threshold=args.word_conf, log=log,
-                              gap_classifier=gap_classifier)
+                              gap_classifier=gap_classifier,
+                              inner_loss_min=args.inner_loss)
     s, p = count_blocks(timeline)
     original_speech_count = s
     lost_fragments_detected = count_lost(timeline)
+    # Отдельно: сколько пропусков найдено ВНУТРИ распознанной речи. Между
+    # сегментами их находил и прежний классификатор, внутри — только этот.
+    lost_inside_speech = sum(1 for t in timeline if t["type"] == "lost"
+                             and t.get("origin"))
     unclear_words_detected = sum(t.get("unclear_words", 0) for t in timeline
                                  if t["type"] == "speech")
     low_confidence_count = sum(1 for t in timeline if t["type"] == "speech" and not t.get("filled", True))
     log.info("Таймлайн: %d элементов (речь: %d, пауз: %d, ПРОПУСКОВ: %d)",
              len(timeline), s, p, lost_fragments_detected)
     log.info("К восстановлению: неразобранных слов %d, неуверенных блоков %d, "
-             "утраченных фрагментов %d (%.1fс)",
+             "утраченных фрагментов %d (%.1fс), из них внутри речи %d",
              unclear_words_detected, low_confidence_count, lost_fragments_detected,
-             sum(t["duration"] for t in timeline if t["type"] == "lost"))
+             sum(t["duration"] for t in timeline if t["type"] == "lost"),
+             lost_inside_speech)
 
     total_pause_duration = sum(t["duration"] for t in timeline if t["type"] == "pause")
     total_audio_duration = getattr(info, "duration", None) or (
@@ -1268,6 +1483,11 @@ def mark_losses(args, segments_list, info, stem, work_dir, log) -> dict:
         log.info("Схлопнуто повторов внутри блоков: %d", internal_repeats_collapsed)
 
     pre_deduped = merge_duplicates(timeline)
+    if args.structured_llm:
+        pre_deduped = identify_blocks(pre_deduped)
+        if args.keep_intermediate:
+            with open(os.path.join(work_dir, f"{stem}_source_timeline.json"), "w", encoding="utf-8") as f:
+                json.dump(pre_deduped, f, ensure_ascii=False, indent=2)
     s_pre, p_pre = count_blocks(pre_deduped)
     log.info("Код-уровневая дедупликация ДО LLM: речь %d -> %d, пауз %d -> %d",
              s, s_pre, p, p_pre)
@@ -1275,6 +1495,7 @@ def mark_losses(args, segments_list, info, stem, work_dir, log) -> dict:
         pre_deduped=pre_deduped, s_pre=s_pre,
         original_speech_count=original_speech_count,
         lost_fragments_detected=lost_fragments_detected,
+        lost_inside_speech=lost_inside_speech,
         unclear_words_detected=unclear_words_detected,
         low_confidence_count=low_confidence_count,
         internal_repeats_collapsed=internal_repeats_collapsed,
@@ -1296,12 +1517,13 @@ def restore_content(args, model, info, marks: dict, stem, work_dir, log) -> dict
     client = OpenAI(base_url=args.ollama_url + "/v1", api_key="ollama")
 
     log.info("[3/5] Восстановление текста через %s...", args.ollama_model)
+    phrasebook = getattr(args, "phrasebook", ())
     nbest_variants = {}
     if args.nbest > 1:
         log.info("[2b/5] Сбор альтернативных гипотез распознавания (N=%d)...", args.nbest)
         nbest_variants = collect_nbest(
             model, args.audio, pre_deduped, args.nbest, args.pause_gap,
-            args.segment_conf, args.word_conf, log)
+            args.segment_conf, args.word_conf, log, phrasebook=phrasebook)
 
     blocks = []
     speech_no = 0
@@ -1317,12 +1539,25 @@ def restore_content(args, model, info, marks: dict, stem, work_dir, log) -> dict
                 blocks.append(f"  вариант {k}: {alt}")
             speech_no += 1
     lang_hint = f"Язык оригинала: {info.language}." if info.language else ""
-    restore_raw = chat(
+    restore_hint = lang_hint + phrasebook_context(phrasebook)
+    if args.structured_llm:
+        restored = edit_structured_timeline(
+            client, args.ollama_model, pre_deduped,
+            "Восстанови неразборчивые слова [...] и исправь ошибки распознавания "
+            "по контексту. Не придумывай новые факты, числа и позывные. " + restore_hint +
+            "\nДополнительные гипотезы распознавания:\n" +
+            json.dumps(nbest_variants, ensure_ascii=False), log, temperature=0.6)
+        if restored is None:
+            restored = [dict(t) for t in pre_deduped]
+    else:
+        restored = None
+    restore_raw = "" if args.structured_llm else chat(
         client, args.ollama_model, system="",
-        user=RESTORE_PROMPT.format(lang_hint=lang_hint, timeline_text="\n".join(blocks)),
+        user=RESTORE_PROMPT.format(lang_hint=restore_hint, timeline_text="\n".join(blocks)),
         temperature=0.6, log=log)
     log.info("Сырой ответ восстановления:\n%s", restore_raw)
-    restored = merge_duplicates(parse_llm_timeline(clean_response(extract_after_marker(restore_raw, RESTORE_MARKER))))
+    if not args.structured_llm:
+        restored = merge_duplicates(parse_llm_timeline(clean_response(extract_after_marker(restore_raw, RESTORE_MARKER))))
     if not restored:
         log.warning("Восстановление вернуло пусто — использую таймлайн как есть.")
         restored = [dict(t) for t in pre_deduped]
@@ -1347,7 +1582,7 @@ def restore_content(args, model, info, marks: dict, stem, work_dir, log) -> dict
         log.info("[3a/5] Восстановление содержимого пропусков (%d шт., %.1fс)...",
                  lost_remaining, sum(t["duration"] for t in restored if t["type"] == "lost"))
         restored, lost_filled = restore_gaps_with_llm(
-            client, args.ollama_model, restored, lang_hint, log)
+            client, args.ollama_model, restored, lang_hint, log, phrasebook=phrasebook)
         lost_remaining = count_lost(restored)
         restored_speech_count = count_blocks(restored)[0]
 
@@ -1356,7 +1591,7 @@ def restore_content(args, model, info, marks: dict, stem, work_dir, log) -> dict
         restored = verify_with_llm(
             client, args.ollama_model, VERIFY_RESTORE_PROMPT,
             {"original_text": timeline_to_text(pre_deduped), "restored_text": timeline_to_text(restored)},
-            restored, "restore", log)
+            restored, "restore", log, structured=args.structured_llm)
         restored, removed2 = apply_pause_filter(restored, original_pause_durations, log,
                                                 allowed_lost=original_lost_durations)
         invented_pauses_removed += removed2
@@ -1374,6 +1609,9 @@ def restore_content(args, model, info, marks: dict, stem, work_dir, log) -> dict
              lost_filled, lost_fragments_detected, lost_remaining)
 
     if args.keep_intermediate:
+        if args.structured_llm:
+            with open(os.path.join(work_dir, f"{stem}_restored_timeline.json"), "w", encoding="utf-8") as f:
+                json.dump(restored, f, ensure_ascii=False, indent=2)
         with open(os.path.join(work_dir, f"{stem}_restored.txt"), "w", encoding="utf-8") as f:
             for item in restored:
                 f.write(item_to_text(item) + "\n")
@@ -1419,7 +1657,14 @@ def translate_to_russian(args, client, restored, invented_pauses_removed,
         nonlocal invented_pauses_removed
         best_candidate = None
         for attempt in range(max_attempts):
-            translate_raw = chat(
+            if args.structured_llm:
+                candidate = edit_structured_timeline(
+                    client, model, restored,
+                    "Переведи текст каждого речевого блока на русский язык по смыслу, "
+                    "кириллицей, без фонетической транслитерации.", log)
+            else:
+                candidate = None
+            translate_raw = "" if args.structured_llm else chat(
                 client, model,
                 system="Ответ должен быть на русском языке, без китайских символов.",
                 user=TRANSLATE_PROMPT.format(blocks_text=blocks_text),
@@ -1427,10 +1672,11 @@ def translate_to_russian(args, client, restored, invented_pauses_removed,
             log.info("Сырой ответ перевода (%s, попытка %d/%d):\n%s",
                      model, attempt + 1, max_attempts, translate_raw)
             translate_raw = extract_after_marker(translate_raw, TRANSLATE_MARKER)
-            candidate = strip_pause_markers(parse_llm_timeline(clean_response(translate_raw)), log)
-            candidate, removed = apply_pause_filter(candidate, restored_pause_durations, log,
-                                                    allowed_lost=restored_lost_durations)
-            invented_pauses_removed += removed
+            if not args.structured_llm:
+                candidate = strip_pause_markers(parse_llm_timeline(clean_response(translate_raw)), log)
+                candidate, removed = apply_pause_filter(candidate, restored_pause_durations, log,
+                                                        allowed_lost=restored_lost_durations)
+                invented_pauses_removed += removed
             if not candidate:
                 log.warning("Перевод (%s) вернул пусто (попытка %d/%d).", model, attempt + 1, max_attempts)
                 continue
@@ -1481,12 +1727,16 @@ def translate_to_russian(args, client, restored, invented_pauses_removed,
             client, args.ollama_model, VERIFY_TRANSLATE_PROMPT,
             {"original_text": timeline_to_text(restored), "translated_text": timeline_to_text(translated)},
             translated, "translate", log,
-            validator=translation_quality_ok if translation_passed_check else None)
+            validator=translation_quality_ok if translation_passed_check else None,
+            structured=args.structured_llm)
         translated, removed = apply_pause_filter(translated, restored_pause_durations, log,
                                                  allowed_lost=restored_lost_durations)
         invented_pauses_removed += removed
 
     if args.keep_intermediate:
+        if args.structured_llm:
+            with open(os.path.join(work_dir, f"{stem}_translated_timeline.json"), "w", encoding="utf-8") as f:
+                json.dump(translated, f, ensure_ascii=False, indent=2)
         with open(os.path.join(work_dir, f"{stem}_translated.txt"), "w", encoding="utf-8") as f:
             for item in translated:
                 f.write(item_to_text(item) + "\n")
@@ -1529,12 +1779,17 @@ def synthesize_speech(args, client, translated, pre_deduped, target_speech_durat
     original_block_targets = [round(t["end"] - t["start"], 2)
                               for t in pre_deduped
                               if t["type"] == "speech" and "start" in t and "end" in t]
+    if args.structured_llm:
+        original_block_targets = timing_targets_by_id(pre_deduped, translated) or []
     translated_speech = [t for t in translated if t["type"] == "speech" and t["text"].strip()]
     # Соответствие считается всегда, даже когда поблочная подгонка выключена:
     # иначе ошибку ритма двух режимов не с чем сравнивать.
     per_block_targets = None
     if original_block_targets and len(original_block_targets) == len(translated_speech):
-        per_block_targets = original_block_targets
+        # Все режимы оцениваются относительно одной и той же цели.
+        targets_sum = sum(original_block_targets)
+        scale = target_speech_duration / targets_sum if targets_sum > 0 else 1.0
+        per_block_targets = [round(t * scale, 3) for t in original_block_targets]
         log.info("Поблочные цели: блоков %d, соответствие 1:1%s",
                  len(per_block_targets),
                  "" if args.per_block_timing else " (подгонка выключена, только замер)")
@@ -1591,13 +1846,23 @@ def synthesize_speech(args, client, translated, pre_deduped, target_speech_durat
                     numbered.append(f"{item['text']} (сейчас {have} слов, нужно {need})")
                 log.info("[5/5] Сокращаю перевод: %d слов -> ~%d, чтобы уложиться "
                          "в длительность оригинала", current_words, target_words)
-                raw_short = chat(client, args.ollama_model, system="",
+                if args.structured_llm:
+                    candidate = edit_structured_timeline(
+                        client, args.ollama_model, translated,
+                        "Сократи русский текст до указанного бюджета слов, сохрани факты, "
+                        "числа и позывные. Бюджеты по блокам:\n" + "\n".join(numbered), log)
+                    if candidate is None:
+                        candidate = []
+                else:
+                    candidate = None
+                raw_short = "" if args.structured_llm else chat(client, args.ollama_model, system="",
                                  user=SHORTEN_PROMPT.format(lines=chr(10).join(numbered)),
                                  temperature=0.2, log=log)
-                candidate = strip_pause_markers(parse_llm_timeline(clean_response(
-                    strip_label_preamble(extract_after_marker(raw_short, SHORTEN_MARKER)))), log)
-                candidate, _ = apply_pause_filter(candidate, restored_pause_durations, log,
-                                                  allowed_lost=restored_lost_durations)
+                if not args.structured_llm:
+                    candidate = strip_pause_markers(parse_llm_timeline(clean_response(
+                        strip_label_preamble(extract_after_marker(raw_short, SHORTEN_MARKER)))), log)
+                    candidate, _ = apply_pause_filter(candidate, restored_pause_durations, log,
+                                                      allowed_lost=restored_lost_durations)
                 log.info("Сырой ответ сокращения:\n%s", raw_short)
                 cand_text = timeline_to_text(candidate)
                 # Приёмка по блокам, а не по словам: терять слова — цель
@@ -1627,14 +1892,6 @@ def synthesize_speech(args, client, translated, pre_deduped, target_speech_durat
                 # Поправка считается для каждого блока по его собственной
                 # цели, а не по суммарной длительности ролика.
                 clamp = int(args.rate_clamp)
-                # Цели нормируются на общую длительность: сумма исходных
-                # интервалов блоков не равна целевой длительности речи, и без
-                # нормировки поблочная подгонка ломает суммарную длительность.
-                targets_sum = sum(per_block_targets)
-                scale = (target_speech_duration / targets_sum) if targets_sum > 0 else 1.0
-                per_block_targets = [round(t * scale, 3) for t in per_block_targets]
-                log.info("Поблочные цели нормированы на общую длительность "
-                         "(коэффициент %.3f)", scale)
                 per_block_rates = []
                 for natural, target in zip(block_durations, per_block_targets):
                     if natural <= 0 or target <= 0:
@@ -1677,6 +1934,9 @@ def synthesize_speech(args, client, translated, pre_deduped, target_speech_durat
     encode_pcm_to_mp3(pcm, TTS_SAMPLE_RATE, output)
 
     if args.keep_intermediate:
+        if args.structured_llm:
+            with open(os.path.join(work_dir, f"{stem}_spoken_timeline.json"), "w", encoding="utf-8") as f:
+                json.dump(translated, f, ensure_ascii=False, indent=2)
         with open(os.path.join(work_dir, f"{stem}_timing_plan.txt"), "w", encoding="utf-8") as f:
             f.write(f"# применённая скорость речи: {rate_percent:+d}%\n")
             f.write(f"# целевая длительность речи: {target_speech_duration:.1f}с, "
@@ -1705,6 +1965,7 @@ def finish_run(args, output, stem, work_dir, t0, info, segments_list,
     unclear_words_detected = run["unclear_words_detected"]
     unclear_filled = run["unclear_filled"]
     lost_fragments_detected = run["lost_fragments_detected"]
+    lost_inside_speech = run["lost_inside_speech"]
     lost_filled = run["lost_filled"]
     lost_remaining = run["lost_remaining"]
     s_pre = run["s_pre"]
@@ -1742,6 +2003,7 @@ def finish_run(args, output, stem, work_dir, t0, info, segments_list,
         "unclear_words_detected": unclear_words_detected,
         "unclear_words_filled_by_llm": unclear_filled,
         "lost_fragments_detected": lost_fragments_detected,
+        "lost_fragments_inside_speech": lost_inside_speech,
         "lost_fragments_restored_by_llm": lost_filled,
         "lost_fragments_unrecoverable": lost_remaining,
         "speech_blocks_after_code_dedup": s_pre,
@@ -1755,6 +2017,7 @@ def finish_run(args, output, stem, work_dir, t0, info, segments_list,
         "translation_attempts_used": translation_attempts_used,
         "translation_passed_language_check": translation_passed_check,
         "translation_model_used": translation_model_used,
+        "structured_llm": args.structured_llm,
         "target_speech_duration_s": round(target_speech_duration, 1),
         "final_speech_duration_s": (round(speech_duration, 1)
                                     if speech_duration is not None else None),

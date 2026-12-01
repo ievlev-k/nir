@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from nir.pipeline import (
     build_timeline,
+    find_inner_losses,
     clean_response,
     collapse_internal_repeats,
     cyrillic_ratio,
@@ -31,7 +32,8 @@ from nir.pipeline import (
 )
 
 from nir.metrics import evaluate as evaluate_metrics_all
-from nir.metrics import false_repeats, fragment_recall
+from nir.metrics import bootstrap_ci, false_repeats, fragment_recall
+from nir.metrics import paired_delta_ci
 
 _QUIET_LOG = logging.getLogger("test-quiet")
 _QUIET_LOG.addHandler(logging.NullHandler())
@@ -167,9 +169,11 @@ def test_filter_invented_pauses_consumes_each_allowed_pause_once():
 
 
 class _FakeWord:
-    def __init__(self, word, probability):
+    def __init__(self, word, probability, start=None, end=None):
         self.word = word
         self.probability = probability
+        self.start = start
+        self.end = end
 
 
 class _FakeSegment:
@@ -508,6 +512,118 @@ def test_gap_classifier_survives_flat_recording():
     sr = 16000
     cls = gap_classifier_from_samples(_np.full(sr * 3, 0.1, dtype=_np.float32), sr)
     assert cls(1.0, 2.0) is False
+
+
+def test_inner_loss_found_in_word_time_hole():
+    """Распознаватель сшил речь через заглушенный фрагмент: слова по краям
+    есть, между ними дырка в таймкодах. Это пропуск внутри блока, и прежний
+    классификатор промежутков его не видел."""
+    seg = _FakeSegment(0.0, 9.0, [
+        _FakeWord(" вышка", 0.95, 0.0, 1.0),
+        _FakeWord(" борт", 0.93, 1.0, 2.0),
+        _FakeWord(" снижение", 0.9, 6.0, 7.0),
+        _FakeWord(" разрешаю", 0.92, 7.0, 8.0),
+    ], avg_logprob=-0.3)
+    tl = build_timeline([seg], 2.5, -0.8, 0.4, _QUIET_LOG,
+                        gap_classifier=lambda a, b: True, inner_loss_min=1.0)
+    assert [t["type"] for t in tl] == ["speech", "lost", "speech"]
+    assert tl[1]["duration"] == 4.0
+    assert tl[1]["origin"] == "hole"
+    assert tl[0]["text"] == "вышка борт"
+    assert tl[2]["text"] == "снижение разрешаю"
+
+
+def test_inner_loss_ignores_hole_without_signal():
+    """В дырке тихо — диктор молчал внутри фразы. Восстанавливать нечего, и
+    выдавать это за утраченное содержание нельзя."""
+    seg = _FakeSegment(0.0, 9.0, [
+        _FakeWord(" раз", 0.95, 0.0, 1.0),
+        _FakeWord(" два", 0.95, 6.0, 7.0),
+    ], avg_logprob=-0.3)
+    tl = build_timeline([seg], 2.5, -0.8, 0.4, _QUIET_LOG,
+                        gap_classifier=lambda a, b: False, inner_loss_min=1.0)
+    assert [t["type"] for t in tl] == ["speech"]
+    assert tl[0]["text"] == "раз два"
+
+
+def test_inner_loss_found_in_run_of_unclear_words():
+    """Подряд идущие неуверенные слова — это неразборчивый участок, а не
+    отдельные пропущенные слова: классификатор промежутков здесь не нужен,
+    слова распознаны, значит передача шла."""
+    seg = _FakeSegment(0.0, 5.0, [
+        _FakeWord(" вышка", 0.95, 0.0, 1.0),
+        _FakeWord(" бубу", 0.1, 1.0, 2.0),
+        _FakeWord(" бабa", 0.1, 2.0, 3.0),
+        _FakeWord(" связи", 0.9, 3.0, 4.0),
+    ], avg_logprob=-0.3)
+    tl = build_timeline([seg], 2.5, -0.8, 0.4, _QUIET_LOG, inner_loss_min=1.0)
+    assert [t["type"] for t in tl] == ["speech", "lost", "speech"]
+    assert tl[1]["origin"] == "unclear"
+    assert tl[1]["duration"] == 2.0
+    assert "[...]" not in tl[0]["text"] and "[...]" not in tl[2]["text"]
+
+
+def test_inner_loss_does_not_swallow_the_whole_block():
+    """Если неуверенны ВСЕ слова блока, участок не выделяется: иначе от
+    блока не осталось бы текста, а распознанное с пометками полезнее
+    пустого места."""
+    seg = _FakeSegment(0.0, 3.0, [
+        _FakeWord(" бубу", 0.1, 0.0, 1.0),
+        _FakeWord(" бабa", 0.1, 1.0, 2.0),
+    ], avg_logprob=-1.2)
+    tl = build_timeline([seg], 2.5, -0.8, 0.4, _QUIET_LOG, inner_loss_min=1.0)
+    assert [t["type"] for t in tl] == ["speech"]
+    assert tl[0]["unclear_words"] == 2
+    assert "[...]" in tl[0]["text"]
+
+
+def test_inner_loss_is_off_when_threshold_is_zero():
+    """Нулевой порог выключает поиск: прежнее поведение сохраняется."""
+    seg = _FakeSegment(0.0, 9.0, [
+        _FakeWord(" раз", 0.95, 0.0, 1.0),
+        _FakeWord(" два", 0.95, 6.0, 7.0),
+    ], avg_logprob=-0.3)
+    tl = build_timeline([seg], 2.5, -0.8, 0.4, _QUIET_LOG,
+                        gap_classifier=lambda a, b: True, inner_loss_min=0.0)
+    assert [t["type"] for t in tl] == ["speech"]
+
+
+def test_find_inner_losses_needs_timecodes():
+    """Без пословных таймкодов искать нечем — пустой список, а не падение."""
+    words = [_FakeWord(" раз", 0.95), _FakeWord(" два", 0.1)]
+    assert find_inner_losses(words, 0.4, 1.0) == []
+
+
+def test_bootstrap_ci_brackets_the_mean():
+    """Интервал должен накрывать среднее и быть уже разброса самих точек."""
+    values = [0.19, 0.21, 0.20, 0.22, 0.18]
+    low, high = bootstrap_ci(values, seed=1)
+    mean = sum(values) / len(values)
+    assert low <= mean <= high
+    assert low >= min(values) and high <= max(values)
+
+
+def test_bootstrap_ci_needs_at_least_two_points():
+    """По одной точке интервала нет — и выдумывать его нельзя."""
+    assert bootstrap_ci([0.2]) is None
+    assert bootstrap_ci([]) is None
+
+
+def test_paired_delta_ci_keeps_zero_when_there_is_no_gain():
+    """Главный случай замеров: прибавка в пределах разброса. Ноль обязан
+    остаться внутри интервала, иначе выводы будут смелее данных."""
+    before = [0.20, 0.20, 0.20, 0.20, 0.20]
+    after = [0.21, 0.19, 0.22, 0.18, 0.20]
+    low, high = paired_delta_ci(before, after, seed=1)
+    assert low < 0 < high
+
+
+def test_paired_delta_ci_shows_a_real_gain():
+    """Настоящая прибавка интервалом подтверждается: ноль вне него."""
+    before = [0.20, 0.20, 0.20, 0.20]
+    after = [0.40, 0.42, 0.39, 0.41]
+    low, high = paired_delta_ci(before, after, seed=1)
+    assert low > 0
 
 
 def main():
