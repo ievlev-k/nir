@@ -50,3 +50,54 @@ recordings/*_restored.wav
 recordings/am_ai_receiver*.py
 recordings/fm_ai_receiver*.py
 recordings/*_ai_restore_0.py
+
+# Промежуточные версии доклада, рендеры и локальные архивы
+/runs/defense_*/
+/docs/archive_local/
+
+# После конвертации остаются исходные IQ WAV в data/kiwi_iq.
+# Короткий контрольный вход runs/online_am/kiwi_1089khz.cfile нужен стенду.
+/runs/*.cfile
+/runs/kiwi_talk_20261224/*.cfile
+/runs/kiwi_talk_20261224/*.wav
+/runs/kiwi_talk_20261224/*.pptx
+/runs/kiwi_talk_20261224/kiwi_noname.txt
+
+# Локальные повторы и промежуточные копии схем. Проверочные примеры
+# из manual_validation.md, журналы и исходные записи остаются доступны.
+/runs/manual_ml_*/
+/runs/manual_radio_*/
+/runs/guide_demo/
+/runs/replay/
+/runs/manual_check_*/*.cfile
+/runs/manual_check_*/*.grc
+/runs/manual_check_*/*.py
+/runs/manual_check_*/*_help.txt
+/runs/manual_check_*/raw.wav
+/runs/manual_check_20261224_1916/*
+!/runs/manual_check_20261224_1916/grcc.log
+!/runs/manual_check_20261224_1916/iq.json
+!/runs/manual_check_20261224_1916/wav.json
+!/runs/manual_check_20261224_1916/wav.log
+!/runs/manual_check_20261224_1916/atc/
+!/runs/manual_check_20261224_1916/ml/
+/runs/manual_check_20261224_1916/atc/*
+!/runs/manual_check_20261224_1916/atc/atc_ru_am_source_timeline.json
+!/runs/manual_check_20261224_1916/atc/atc_ru_am_restored.txt
+!/runs/manual_check_20261224_1916/atc/atc_ru_am_report.json
+/runs/manual_check_20261224_1916/ml/*
+!/runs/manual_check_20261224_1916/ml/kiwi_1089khz_am_translated.txt
+!/runs/manual_check_20261224_1916/ml/voice_routing_demo_report.json
+/runs/voice_routing_demo_*
+!/runs/voice_routing_demo_report.json
+!/runs/voice_routing_demo_spoken_timeline.json
+/runs/air_dialogue/university_excerpt_*timeline.json
+/runs/air_dialogue/university_excerpt_pipeline.log
+/runs/speaker_study_20261224/reports/*.log
+/runs/speaker_study_20261224/data/new_records/kiwi_20261224_*.wav
+/runs/sideband_centered.json
+/runs/sideband_confidence.json
+/runs/sideband_iq.json
+/runs/kiwi_translation_test.json
+/runs/kiwi_translation_structured.json
+/runs/kiwi_translation_qwen35.json

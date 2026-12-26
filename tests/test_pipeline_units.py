@@ -6,6 +6,7 @@
 import logging
 import os
 import sys
+import unittest
 
 import numpy as _np
 
@@ -38,12 +39,6 @@ from nir.metrics import paired_delta_ci
 _QUIET_LOG = logging.getLogger("test-quiet")
 _QUIET_LOG.addHandler(logging.NullHandler())
 _QUIET_LOG.propagate = False
-
-
-def check(name, condition):
-    status = "OK  " if condition else "FAIL"
-    print(f"[{status}] {name}")
-    return condition
 
 
 def test_parse_llm_timeline_single_line():
@@ -626,20 +621,11 @@ def test_paired_delta_ci_shows_a_real_gain():
     assert low > 0
 
 
-def main():
-    tests = [v for k, v in globals().items() if k.startswith("test_")]
-    results = []
-    for t in tests:
-        try:
-            t()
-            results.append(check(t.__name__, True))
-        except AssertionError:
-            results.append(check(t.__name__, False))
-    if all(results):
-        print(f"\n{len(results)} тестов пройдено.")
-    else:
-        raise SystemExit(f"\n{results.count(False)} из {len(results)} тестов упали.")
+def load_tests(loader, tests, pattern):
+    tests.addTests(unittest.FunctionTestCase(fn) for name, fn in globals().items()
+                   if name.startswith("test_") and callable(fn))
+    return tests
 
 
 if __name__ == "__main__":
-    main()
+    unittest.main(verbosity=2)

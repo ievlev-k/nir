@@ -137,9 +137,9 @@ def evaluate(reference: str, hypothesis: str) -> dict:
     """Все метрики разом — для отчётов."""
     subs, dels, ins, n = _align_counts(reference, hypothesis)
     return {
-        "wer": round(word_error_rate(reference, hypothesis), 3),
-        "word_recall": round(word_recall(reference, hypothesis), 3),
-        "insertion_rate": round(insertion_rate(reference, hypothesis), 3),
+        "wer": round((subs + dels + ins) / n, 3) if n else float(bool(ins)),
+        "word_recall": round(1 - (subs + dels) / n, 3) if n else 1.0,
+        "insertion_rate": round(ins / n, 3) if n else 0.0,
         "false_repeats": false_repeats(reference, hypothesis),
         "substitutions": subs,
         "deletions": dels,

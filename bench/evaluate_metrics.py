@@ -28,7 +28,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np
 from faster_whisper import WhisperModel
-from openai import OpenAI
 
 from nir.am_channel_sim import read_audio, simulate_am_channel, write_wav
 from nir.metrics import evaluate as evaluate_all
@@ -44,9 +43,7 @@ from nir.pipeline import (
     extract_after_marker,
     filter_invented_pauses,
     merge_duplicates,
-    normalize_for_compare,
     parse_llm_timeline,
-    timeline_to_text,
 )
 
 # Эталон длинный (около 45 с) намеренно: событие замирания с паузами
@@ -142,7 +139,7 @@ def main():
     logging.basicConfig(level=logging.WARNING)
     log = logging.getLogger("eval")
 
-    client = OpenAI(base_url=args.ollama_url + "/v1", api_key="ollama")
+    client = args.ollama_url
     model = WhisperModel(args.whisper_size, device=args.device, compute_type=args.compute_type)
 
     results = []

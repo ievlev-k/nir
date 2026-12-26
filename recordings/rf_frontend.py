@@ -1,13 +1,15 @@
-"""Приёмный тракт (АМ и ЧМ): единый источник параметров для схем и кода.
-
-
-"""
+"""Общий приёмный тракт АМ и ЧМ для GNU Radio и CLI."""
 
 from fractions import Fraction
 from math import pi
 
+import numpy as np
+
 AUDIO_RATE = 24_000  # частота на выходе тракта: её ждёт ИИ-блок, в ней же
                      # работает edge-tts
+AM_SIDEBANDS = ("am", "usb", "lsb", "auto")
+SIDEBAND_LOW_HZ = 180
+SIDEBAND_TRANSITION_HZ = 160
 
 MODES = {
     "am": {
@@ -103,12 +105,16 @@ def channel_taps(mode: str):
                            p["chan_transition"])
 
 
-def describe(mode: str) -> str:
+def describe(mode: str, am_sideband="am") -> str:
     """Строка с параметрами тракта - для журнала запуска."""
     p = preset(mode)
     interp, decim = resampler_ratio(mode)
-    detector = (f"частотный детектор K={demod_gain(mode):.3f}" if is_fm(mode)
-                else f"детектор огибающей, полоса {p['audio_pass']/1e3:.0f} кГц")
+    if is_fm(mode):
+        detector = f"частотный детектор K={demod_gain(mode):.3f}"
+    elif am_sideband == "am":
+        detector = f"детектор огибающей, полоса {p['audio_pass']/1e3:.0f} кГц"
+    else:
+        detector = f"{am_sideband.upper()} {SIDEBAND_LOW_HZ}–{p['audio_pass']} Гц"
     return (f"{mode} ({p['label']}): приём {p['samp_rate']/1e6:.3f} МГц/с -> "
             f"канал {p['chan_cutoff']/1e3:.0f} кГц -> {quad_rate(mode)/1e3:.0f} кГц, "
             f"{detector} -> звук {AUDIO_RATE/1e3:.0f} кГц ({interp}/{decim})")
@@ -131,7 +137,120 @@ def tune_source(src, mode: str, freq: float, rf_gain: float, log=print):
     return src
 
 
-def build_chain(tb, src, mode: str, squelch_db=None, log=print):
+def am_sideband_taps(channel_rate, audio_pass, sideband):
+    """Комплексный фильтр верхней или нижней боковой полосы."""
+    from gnuradio.filter import firdes
+
+    if sideband not in ("usb", "lsb"):
+        raise ValueError(f"Неизвестная боковая полоса: {sideband!r}")
+    low, high = ((SIDEBAND_LOW_HZ, audio_pass) if sideband == "usb"
+                 else (-audio_pass, -SIDEBAND_LOW_HZ))
+    return firdes.complex_band_pass(1.0, channel_rate, low, high, SIDEBAND_TRANSITION_HZ)
+
+
+class SidebandSelector:
+    """Сравнивает зеркальные частоты в синхронных аудиопотоках USB и LSB."""
+
+    def __init__(self, rate, audio_pass):
+        self.size = round(rate * 0.1)
+        self.window = np.hanning(self.size).astype(np.float32)
+        self.frames = np.empty((2, self.size), np.float32)
+        self.used = 0
+        self.band = slice(round(SIDEBAND_LOW_HZ * self.size / rate),
+                          round(audio_pass * self.size / rate) + 1)
+        self.selected = 0
+        self.previous_peak = None
+        self.fade = np.linspace(0, 1, round(rate * 0.005), dtype=np.float32)
+        self.fade_pos = len(self.fade)
+        self.switches = 0
+        self.samples = [0, 0]
+
+    def _update(self):
+        power = np.abs(np.fft.rfft(self.frames * self.window)[:, self.band]) ** 2
+        loud = self.selected
+        peak = int(power[loud].argmax())
+        local = slice(max(0, peak - 2), peak + 3)
+        level = power[loud, peak]
+        # При двух сопоставимых тонах в разных полосах избегаем переключений туда-обратно.
+        if (level <= 0.2 * power[loud].sum()
+                or level <= 10 * power[1 - loud, local].max()
+                or level <= 2 * power[1 - loud].max()):
+            self.previous_peak = None
+            return
+        if self.previous_peak is None or abs(self.previous_peak - peak) > 2:
+            self.previous_peak = peak
+            return
+        self.selected = 1 - loud
+        self.switches += 1
+        self.fade_pos = 0
+        self.previous_peak = None
+
+    def process(self, usb, lsb, out):
+        """Решение действует со следующего кадра, без ожидания конца потока."""
+        signals = (usb, lsb)
+        start = 0
+        while start < len(out):
+            count = min(self.size - self.used, len(out) - start)
+            part = slice(start, start + count)
+            for index, signal in enumerate(signals):
+                self.frames[index, self.used:self.used + count] = signal[part]
+            out[part] = signals[self.selected][part]
+            if self.fade_pos < len(self.fade):
+                weights = self.fade[self.fade_pos:self.fade_pos + count]
+                span = slice(start, start + len(weights))
+                out[span] *= weights
+                out[span] += (1 - weights) * signals[1 - self.selected][span]
+                self.fade_pos += len(weights)
+            self.samples[self.selected] += count
+            start += count
+            self.used += count
+            if self.used == self.size:
+                self._update()
+                self.used = 0
+        return len(out)
+
+    def stats(self):
+        return dict(usb_samples=self.samples[0], lsb_samples=self.samples[1],
+                    switches=self.switches, selected=("usb", "lsb")[self.selected])
+
+
+def am_detector(channel_rate, audio_pass, audio_stop, sideband="am", *, selector=None):
+    """Детектор огибающей или выделение одной полосы из IQ у нулевой несущей."""
+    from gnuradio import analog, blocks, filter as gr_filter, gr
+
+    if sideband not in AM_SIDEBANDS:
+        raise ValueError(f"Неизвестный режим АМ: {sideband!r}")
+    if sideband == "am":
+        return analog.am_demod_cf(channel_rate=channel_rate, audio_decim=1,
+                                  audio_pass=audio_pass, audio_stop=audio_stop)
+
+    detector = gr.hier_block2(f"AM {sideband.upper()}",
+                              gr.io_signature(1, 1, gr.sizeof_gr_complex),
+                              gr.io_signature(1, 1, gr.sizeof_float))
+    if sideband == "auto":
+        selector = selector or SidebandSelector(channel_rate, audio_pass)
+
+        class Switch(gr.sync_block):
+            def __init__(self):
+                super().__init__(name="USB/LSB", in_sig=[np.float32, np.float32],
+                                 out_sig=[np.float32])
+
+            def work(self, input_items, output_items):
+                return selector.process(*input_items, output_items[0])
+
+        # GNU Radio хранит C++-обёртку. Python-блок должен жить до остановки графа.
+        detector.switch = switch = Switch()
+        detector.connect(switch, detector)
+    for port, band in enumerate(("usb", "lsb") if sideband == "auto" else (sideband,)):
+        taps = am_sideband_taps(channel_rate, audio_pass, band)
+        target = (switch, port) if sideband == "auto" else detector
+        detector.connect(detector, gr_filter.fir_filter_ccc(1, taps),
+                         blocks.complex_to_real(1), target)
+    return detector
+
+
+def build_chain(tb, src, mode: str, squelch_db=None, log=print, *, am_sideband="am",
+                selector=None):
     """Собирает тракт от источника до звука 24 кГц и возвращает конец цепи.
 
     `src` — настроенный `tune_source()` приёмник либо файловый источник IQ.
@@ -140,6 +259,8 @@ def build_chain(tb, src, mode: str, squelch_db=None, log=print):
     from gnuradio import analog, blocks, filter as gr_filter
 
     p = preset(mode)
+    if is_fm(mode) and am_sideband != "am":
+        raise ValueError("USB/LSB доступны только в режиме АМ")
     interp, decim = resampler_ratio(mode)
 
     # Выделение канала и перенос станции из freq_offset на нуль. Знак минус:
@@ -166,18 +287,17 @@ def build_chain(tb, src, mode: str, squelch_db=None, log=print):
         level.set_max_gain(10.0)
         tb.connect(tail, demod, deemph, resampler, level)
     else:
-        # Детектор огибающей; АРУ здесь нельзя — речь лежит в огибающей.
-        demod = analog.am_demod_cf(channel_rate=quad_rate(mode),
-                                   audio_decim=1,
-                                   audio_pass=p["audio_pass"],
-                                   audio_stop=p["audio_stop"])
+        demod = am_detector(quad_rate(mode), p["audio_pass"], p["audio_stop"], am_sideband,
+                            selector=selector)
         # Огибающая АМ содержит постоянную составляющую несущей: без её
         # удаления статическое усиление загоняет звук в клиппинг.
         dc_block = gr_filter.dc_blocker_ff(1024, True)
         resampler = gr_filter.rational_resampler_fff(interpolation=interp,
                                                      decimation=decim)
         level = blocks.multiply_const_ff(p["static_gain"])
+        if am_sideband == "auto":
+            tb.sideband_switch = demod.switch
         tb.connect(tail, demod, dc_block, resampler, level)
 
-    log(f"Тракт: {describe(mode)}")
+    log(f"Тракт: {describe(mode, am_sideband)}")
     return level

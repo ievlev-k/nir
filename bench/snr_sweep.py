@@ -19,7 +19,6 @@ sys.path.insert(0, os.path.join(ROOT, "recordings"))
 
 import numpy as np
 from gnuradio import blocks, gr
-from openai import OpenAI
 
 import make_rf_iq
 import rf_frontend
@@ -158,7 +157,7 @@ def main():
     from faster_whisper import WhisperModel
     model = WhisperModel(args.whisper_size, device=args.device,
                          compute_type=args.compute_type)
-    client = OpenAI(base_url=args.ollama_url + "/v1", api_key="ollama")
+    client = args.ollama_url
 
     points = []
     for snr_db in args.snr:

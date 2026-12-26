@@ -168,7 +168,6 @@ def main():
 
     import logging
     from faster_whisper import WhisperModel
-    from openai import OpenAI
     logging.basicConfig(level=logging.ERROR)
     log = logging.getLogger("restore-recall")
 
@@ -182,7 +181,7 @@ def main():
 
     model = WhisperModel(args.whisper_size, device=args.device,
                          compute_type=args.compute_type)
-    client = OpenAI(base_url=args.ollama_url + "/v1", api_key="ollama")
+    client = args.ollama_url
 
     with tempfile.TemporaryDirectory(prefix="restore_recall_clean_") as tmp:
         clean_path = os.path.join(tmp, "clean.wav")

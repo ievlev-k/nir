@@ -7,9 +7,8 @@ options:
     comment: Приём AM -> ИИ-восстановление -> чистая речь
     copyright: ''
     description: 'Схема приёма АМ-радиосвязи с ИИ-блоком восстановления речи в реальном времени. Приёмный
-      тракт: приём со сдвигом от паразитного пика, канальный фильтр, шумоподавитель, детектор огибающей,
-      развязка по постоянному току, статическое усиление (АРУ в АМ запрещена — она срезает огибающую,
-      в которой лежит речь). Записываются обе дорожки: принятая и восстановленная.'
+      тракт: приём со сдвигом от паразитного пика, канальный фильтр, шумоподавитель, выбор огибающей или боковой полосы,
+      развязка по постоянному току, статическое усиление. Записываются обе дорожки: принятая и восстановленная.'
     gen_cmake: 'On'
     gen_linking: dynamic
     generate_options: no_gui
@@ -37,6 +36,17 @@ options:
     rotation: 0
     state: enabled
 blocks:
+- name: am_sideband
+  id: variable
+  parameters:
+    comment: Выбор детектора перед запуском. Значения am, usb, lsb, auto.
+    value: "'am'"
+  states:
+    coordinate:
+    - 792
+    - 88.0
+    rotation: 0
+    state: enabled
 - name: audio_rate
   id: variable
   parameters:
@@ -111,7 +121,7 @@ blocks:
   id: epy_block
   parameters:
     _source_code: "import os\nimport sys\n\n# Блок живёт рядом со схемой, в recordings/realtime_ai_receiver.py.\n\
-      for _p in (os.getcwd(), r\"D:\\nir\\recordings\"):\n    if _p not in sys.path:\n        sys.path.insert(0,\
+      for _p in (os.getcwd(), os.path.abspath(\"recordings\")):\n    if _p not in sys.path:\n        sys.path.insert(0,\
       \ _p)\n\nimport realtime_ai_receiver as _rt\n\n\nclass blk(_rt.AIRestoreBlock):\n    \"\"\"AI restore:\
       \ ASR + разметка потерь + восстановление + TTS\n\n    ИИ-блок схемы: на входе — демодулированное\
       \ AM-аудио, на выходе —\n    восстановленная (пересинтезированная) речь.\n\n    Внутри: буферизация\
@@ -145,7 +155,7 @@ blocks:
       грузится лениво, при первом окне, чтобы редактирование схемы\n    в gnuradio-companion не ждало
       загрузки модели.\n    '', [''ollama_model'', ''translate'', ''use_llm'', ''voice'', ''whisper_size''])'
     _source_code: "import os\nimport sys\n\n# Блок живёт рядом со схемой, в recordings/realtime_ai_receiver.py.\n\
-      for _p in (os.getcwd(), r\"D:\\nir\\recordings\"):\n    if _p not in sys.path:\n        sys.path.insert(0,\
+      for _p in (os.getcwd(), os.path.abspath(\"recordings\")):\n    if _p not in sys.path:\n        sys.path.insert(0,\
       \ _p)\n\nimport realtime_ai_receiver as _rt\n\n\nclass blk(_rt.AIRestoreBlock):\n    \"\"\"AI restore:\
       \ ASR + разметка потерь + восстановление + TTS\n\n    ИИ-блок схемы: на входе — демодулированное\
       \ AM-аудио, на выходе —\n    восстановленная (пересинтезированная) речь.\n\n    Внутри: буферизация\
@@ -160,9 +170,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1080
-    - 328.0
+    coordinate: [1120, 675]
     rotation: 0
     state: enabled
 - name: analog_am_demod_cf_0
@@ -181,9 +189,73 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 872
-    - 156
+    coordinate: [1120, 310]
+    rotation: 0
+    state: enabled
+- name: usb_filter
+  id: fir_filter_xxx
+  parameters:
+    type: ccc
+    decim: '1'
+    taps: "rf_frontend.am_sideband_taps(quad_rate, audio_pass, 'usb')"
+    samp_delay: '0'
+  states:
+    coordinate: [1120, 425]
+    rotation: 0
+    state: enabled
+- name: usb_real
+  id: blocks_complex_to_real
+  parameters:
+    vlen: '1'
+  states:
+    coordinate: [1380, 425]
+    rotation: 0
+    state: enabled
+- name: lsb_filter
+  id: fir_filter_xxx
+  parameters:
+    type: ccc
+    decim: '1'
+    taps: "rf_frontend.am_sideband_taps(quad_rate, audio_pass, 'lsb')"
+    samp_delay: '0'
+  states:
+    coordinate: [1120, 535]
+    rotation: 0
+    state: enabled
+- name: lsb_real
+  id: blocks_complex_to_real
+  parameters:
+    vlen: '1'
+  states:
+    coordinate: [1380, 535]
+    rotation: 0
+    state: enabled
+- name: am_detector_select
+  id: epy_block
+  parameters:
+    _source_code: |
+      import numpy as np
+      from gnuradio import gr
+      import rf_frontend as rf
+
+      class blk(gr.sync_block):
+          def __init__(self, mode='am', rate=50000, high=3000):
+              super().__init__(name="AM / USB / LSB / Auto",
+                               in_sig=[np.float32] * 3, out_sig=[np.float32])
+              self.port = rf.AM_SIDEBANDS.index(mode)
+              self.auto = rf.SidebandSelector(rate, high) if mode == 'auto' else None
+
+          def work(self, input_items, output_items):
+              out = output_items[0]
+              if self.auto is not None:
+                  return self.auto.process(input_items[1], input_items[2], out)
+              out[:] = input_items[self.port][:len(out)]
+              return len(out)
+    mode: am_sideband
+    rate: quad_rate
+    high: audio_pass
+  states:
+    coordinate: [1600, 416]
     rotation: 0
     state: enabled
 - name: audio_sink_0
@@ -200,9 +272,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1336
-    - 132
+    coordinate: [1490, 695]
     rotation: 0
     state: enabled
 - name: blocks_multiply_const_vxx_0
@@ -220,9 +290,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 744
-    - 416
+    coordinate: [880, 730]
     rotation: 0
     state: enabled
 - name: blocks_wavfile_sink_0
@@ -244,9 +312,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1496
-    - 544.0
+    coordinate: [1490, 870]
     rotation: 0
     state: enabled
 - name: dc_blocker_xx_0
@@ -645,9 +711,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 544
-    - 416
+    coordinate: [640, 730]
     rotation: 0
     state: enabled
 - name: import_rf
@@ -655,7 +719,7 @@ blocks:
   parameters:
     alias: ''
     comment: Параметры тракта — общие со схемой в коде
-    imports: import sys; sys.path.insert(0, r"D:\nir\recordings"); import rf_frontend
+    imports: import os, sys; sys.path.insert(0, os.path.abspath("recordings")); import rf_frontend
   states:
     bus_sink: false
     bus_source: false
@@ -837,9 +901,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 472
-    - 156
+    coordinate: [635, 410]
     rotation: 0
     state: enabled
 - name: analog_pwr_squelch_xx_0
@@ -860,9 +922,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 664
-    - 140
+    coordinate: [890, 402]
     rotation: 0
     state: enabled
 - name: dc_blocker_audio_0
@@ -881,9 +941,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 344
-    - 416
+    coordinate: [400, 730]
     rotation: 0
     state: enabled
 - name: blocks_wavfile_sink_raw
@@ -905,9 +963,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1000
-    - 528
+    coordinate: [1100, 930]
     rotation: 0
     state: enabled
 connections:
@@ -919,14 +975,15 @@ connections:
   - '0'
   - blocks_wavfile_sink_0
   - '0'
-- - analog_am_demod_cf_0
-  - '0'
-  - dc_blocker_audio_0
-  - '0'
-- - analog_pwr_squelch_xx_0
-  - '0'
-  - analog_am_demod_cf_0
-  - '0'
+- [analog_pwr_squelch_xx_0, '0', usb_filter, '0']
+- [usb_filter, '0', usb_real, '0']
+- [usb_real, '0', am_detector_select, '1']
+- [analog_pwr_squelch_xx_0, '0', lsb_filter, '0']
+- [lsb_filter, '0', lsb_real, '0']
+- [lsb_real, '0', am_detector_select, '2']
+- [analog_pwr_squelch_xx_0, '0', analog_am_demod_cf_0, '0']
+- [analog_am_demod_cf_0, '0', am_detector_select, '0']
+- [am_detector_select, '0', dc_blocker_audio_0, '0']
 - - blocks_multiply_const_vxx_0
   - '0'
   - ai_restore_0

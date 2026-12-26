@@ -7,6 +7,7 @@
 
 import os
 import sys
+import unittest
 
 import numpy as np
 
@@ -127,11 +128,6 @@ def test_classical_filters_suppress_stationary_noise():
         assert float(np.sqrt(np.mean(out ** 2))) < 0.5 * float(np.sqrt(np.mean(noise ** 2))), name
 
 
-def check(name, condition):
-    print(f"[{'OK  ' if condition else 'FAIL'}] {name}")
-    return condition
-
-
 def _band_share(audio: np.ndarray, low: float, high: float) -> float:
     """Доля энергии спектра в полосе [low, high)."""
     spectrum = np.abs(np.fft.rfft(audio))
@@ -212,21 +208,11 @@ def test_notch_leaves_speech_without_interference_alone():
     assert abs(rms(y) - rms(voice)) < 0.05 * rms(voice)
 
 
-def main():
-    tests = [v for k, v in globals().items() if k.startswith("test_")]
-    results = []
-    for t in tests:
-        try:
-            t()
-            results.append(check(t.__name__, True))
-        except AssertionError as e:
-            print(f"      {e}")
-            results.append(check(t.__name__, False))
-    if all(results):
-        print(f"\n{len(results)} тестов пройдено.")
-    else:
-        raise SystemExit(f"\n{results.count(False)} из {len(results)} тестов упали.")
+def load_tests(loader, tests, pattern):
+    tests.addTests(unittest.FunctionTestCase(fn) for name, fn in globals().items()
+                   if name.startswith("test_") and callable(fn))
+    return tests
 
 
 if __name__ == "__main__":
-    main()
+    unittest.main(verbosity=2)

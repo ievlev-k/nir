@@ -36,7 +36,7 @@ from .phrasebook import load_phrasebook, phrasebook_context, phrasebook_initial_
 from .timeline_protocol import (identify_blocks, parse_structured_timeline,
                                 structured_prompt, timing_targets_by_id)
 
-# av, edge_tts, faster_whisper и openai импортируются внутри функций: иначе
+# av, edge_tts и faster_whisper импортируются внутри функций: иначе
 # офлайн-тестам чистых функций нужно всё тяжёлое окружение целиком.
 
 # Повторы синтеза: сервис edge-tts отказывает случайно.
@@ -361,7 +361,8 @@ def find_inner_losses(words, word_conf_threshold: float, min_duration: float,
 
 def build_timeline(segments, pause_gap: float, conf_threshold: float,
                    word_conf_threshold: float, log: logging.Logger,
-                   gap_classifier=None, inner_loss_min: float = 0.0) -> list:
+                   gap_classifier=None, inner_loss_min: float = 0.0,
+                   speaker_split=None) -> list:
     """Строит таймлайн: блоки речи, паузы и пропуски (утраченные фрагменты).
 
     Здесь конвейер решает, что считать недораспознанным и сообщить LLM.
@@ -369,7 +370,9 @@ def build_timeline(segments, pause_gap: float, conf_threshold: float,
     промежутке сигнал: если был, а речи нет — это пропуск, а не пауза.
     `inner_loss_min` > 0 включает поиск утраченного ВНУТРИ блока
     (`find_inner_losses`): блок тогда разбивается, а между частями встаёт
-    пропуск."""
+    пропуск. `speaker_split` может дополнительно разделить речевые части
+    по границам слов."""
+    split_words = speaker_split if speaker_split is not None else lambda words: [(words, None)]
     timeline = []
     prev_end = 0.0
     for idx, seg in enumerate(segments):
@@ -403,11 +406,11 @@ def build_timeline(segments, pause_gap: float, conf_threshold: float,
                       if getattr(w, "end", None) is not None and w.end <= start]
             rest = [w for w in rest
                     if getattr(w, "start", None) is None or w.start >= end]
-            parts.append(("speech", before, None))
-            parts.append(("lost", None, (start, end, origin)))
-        parts.append(("speech", rest, None))
+            parts.extend(("speech", group, None, voice) for group, voice in split_words(before))
+            parts.append(("lost", None, (start, end, origin), None))
+        parts.extend(("speech", group, None, voice) for group, voice in split_words(rest))
 
-        for kind, part_words, span in parts:
+        for kind, part_words, span, voice in parts:
             if kind == "lost":
                 start, end, origin = span
                 timeline.append({"type": "lost", "duration": round(end - start, 1),
@@ -435,6 +438,8 @@ def build_timeline(segments, pause_gap: float, conf_threshold: float,
                 "unclear_words": dropped,
                 "low_confidence": low_conf_segment,
             })
+            if voice is not None:
+                timeline[-1]["tts_voice"] = voice
             marker = "OK" if not needs_fill else "FIX"
             preview = part_text[:60] + "..." if len(part_text) > 60 else part_text
             log.info("  [%s] Сегмент #%d: [%.1f-%.1f] \"%s\" (logprob=%s, "
@@ -494,15 +499,12 @@ def gap_classifier_from_samples(samples: np.ndarray, sample_rate: int,
 
 
 def make_gap_classifier(audio_path: str, log: logging.Logger,
-                        margin: float = 0.35):
-    """То же для файла на диске. При ошибке чтения возвращает None, и все
-    промежутки считаются паузами."""
+                        margin: float = 0.35, *, decoded=None):
+    """Строит детектор по готовой паре (PCM int16, частота) или читает файл."""
     try:
-        pcm, sample_rate = decode_audio_to_pcm(audio_path)
+        pcm, sample_rate = decoded if decoded is not None else decode_audio_to_pcm(audio_path)
     except Exception as e:
         log.warning("Не удалось прочитать аудио для анализа пропусков: %s", e)
-        return None
-    if not len(pcm):
         return None
     return gap_classifier_from_samples(pcm.astype(np.float32) / 32768.0,
                                        sample_rate, margin=margin, log=log)
@@ -647,6 +649,7 @@ def merge_duplicates(timeline: list, threshold: float = 0.8, min_len: int = 10) 
                 j += 1
                 continue
             if (nxt["type"] == "speech" and len(nxt["text"]) >= min_len
+                    and best.get("tts_voice") == nxt.get("tts_voice")
                     and len(best["text"]) >= min_len
                     and numeric_tokens(best["text"]) == numeric_tokens(nxt["text"])):
                 ratio = difflib.SequenceMatcher(
@@ -980,7 +983,7 @@ def edit_structured_timeline(client, model: str, timeline: list, instruction: st
         return None
 
 
-def verify_with_llm(client: "OpenAI", model: str, prompt_template: str,
+def verify_with_llm(client, model: str, prompt_template: str,
                      format_kwargs: dict, current: list, label: str,
                      log: logging.Logger, validator=None, structured: bool = False) -> list:
     """Само-проверка: просит LLM подтвердить (OK) или вернуть исправленный
@@ -1020,7 +1023,7 @@ def verify_with_llm(client: "OpenAI", model: str, prompt_template: str,
     return fixed
 
 
-def restore_gaps_with_llm(client: "OpenAI", model: str, timeline: list,
+def restore_gaps_with_llm(client, model: str, timeline: list,
                           lang_hint: str, log: logging.Logger,
                           context_blocks: int = 2, prev_context: str = "",
                           phrasebook: tuple[str, ...] = (), strict: bool = False):
@@ -1144,62 +1147,46 @@ async def synth_block_to_file(text: str, voice: str, rate_percent: int, out_path
     import edge_tts
 
     rate = f"{rate_percent:+d}%"
-    last_exc = None
     for attempt in range(TTS_ATTEMPTS):
         try:
             comm = edge_tts.Communicate(text, voice, rate=rate)
             await comm.save(out_path)
             return
         except Exception as e:
-            last_exc = e
             if log:
                 log.warning("edge-tts не вернул аудио (попытка %d/%d): %s",
                             attempt + 1, TTS_ATTEMPTS, e)
+            if attempt + 1 == TTS_ATTEMPTS:
+                raise
             # Нарастающая пауза со случайной добавкой: параллельные задания
             # иначе повторяют запрос одновременно.
             await asyncio.sleep(min(1.0 * 2 ** attempt, 8.0) + random.random())
-    raise last_exc
 
 
 def decode_mp3_to_pcm(path: str, target_sr: int = TTS_SAMPLE_RATE) -> np.ndarray:
     """Декодирует mp3 в моно PCM int16 на фиксированной частоте дискретизации."""
+    pcm, _ = decode_audio_to_pcm(path, target_sr)
+    return pcm
+
+
+def decode_audio_to_pcm(path: str, target_sr: int = None):
+    """Возвращает моно PCM int16 и его частоту. По умолчанию сохраняет исходную."""
     import av
 
-    container = av.open(path)
-    stream = container.streams.audio[0]
-    resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=target_sr)
     chunks = []
-    for frame in container.decode(stream):
-        for rframe in resampler.resample(frame):
+    with av.open(path) as container:
+        stream = container.streams.audio[0]
+        sample_rate = stream.rate if target_sr is None else target_sr
+        resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono",
+                                                      rate=sample_rate)
+        for frame in container.decode(stream):
+            for rframe in resampler.resample(frame):
+                chunks.append(rframe.to_ndarray().reshape(-1))
+        for rframe in resampler.resample(None):
             chunks.append(rframe.to_ndarray().reshape(-1))
-    for rframe in resampler.resample(None):
-        chunks.append(rframe.to_ndarray().reshape(-1))
-    container.close()
-    if not chunks:
-        return np.zeros(0, dtype=np.int16)
-    return np.concatenate(chunks).astype(np.int16)
-
-
-def decode_audio_to_pcm(path: str):
-    """Декодирует аудиофайл в моно PCM int16 в его собственной частоте
-    дискретизации: для анализа энергии важны исходные тайминги."""
-    import av
-
-    container = av.open(path)
-    stream = container.streams.audio[0]
-    sample_rate = stream.rate
-    resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono",
-                                                  rate=sample_rate)
-    chunks = []
-    for frame in container.decode(stream):
-        for rframe in resampler.resample(frame):
-            chunks.append(rframe.to_ndarray().reshape(-1))
-    for rframe in resampler.resample(None):
-        chunks.append(rframe.to_ndarray().reshape(-1))
-    container.close()
     if not chunks:
         return np.zeros(0, dtype=np.int16), sample_rate
-    return np.concatenate(chunks).astype(np.int16), sample_rate
+    return np.concatenate(chunks), sample_rate
 
 
 def make_silence(duration_s: float, target_sr: int = TTS_SAMPLE_RATE) -> np.ndarray:
@@ -1242,7 +1229,7 @@ async def render_timeline(timeline: list, voice: str, rate_percent,
     длительности блоков)."""
     # 1. План: что и в каком порядке склеивать. Синтез ещё не начат.
     plan = []           # ("silence", секунды) | ("speech", номер_блока)
-    speech_jobs = []    # (номер_блока, текст)
+    speech_jobs = []    # (номер_блока, текст, голос)
     prev_was_speech = False
     for item in timeline:
         if item["type"] in ("pause", "lost"):
@@ -1260,7 +1247,7 @@ async def render_timeline(timeline: list, voice: str, rate_percent,
             # склеиваются встык.
             plan.append(("silence", 0.12))
         block_no = len(speech_jobs)
-        speech_jobs.append((block_no, text))
+        speech_jobs.append((block_no, text, item.get("tts_voice", voice)))
         plan.append(("speech", block_no))
         prev_was_speech = True
 
@@ -1273,14 +1260,14 @@ async def render_timeline(timeline: list, voice: str, rate_percent,
             return int(rate_percent[block_no]) if block_no < len(rate_percent) else 0
         return int(rate_percent)
 
-    async def synth(block_no: int, text: str) -> np.ndarray:
+    async def synth(block_no: int, text: str, block_voice: str) -> np.ndarray:
         async with semaphore:
             rate = rate_for(block_no)
             tmp_path = os.path.join(tmp_dir, f"block_{rate:+d}_{block_no:03d}.mp3")
-            await synth_block_to_file(text, voice, rate, tmp_path, log=log)
+            await synth_block_to_file(text, block_voice, rate, tmp_path, log=log)
             return decode_mp3_to_pcm(tmp_path)
 
-    rendered = await asyncio.gather(*(synth(n, t) for n, t in speech_jobs))
+    rendered = await asyncio.gather(*(synth(*job) for job in speech_jobs))
 
     # 3. Сборка строго по плану.
     pieces = []
@@ -1325,6 +1312,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--fallback-model", default="qwen2.5:7b",
                     help="резервная модель для перевода, если основная не проходит проверку "
                     "на транслитерацию за 3 попытки (пустая строка отключает резерв)")
+    ap.add_argument("--second-voice", help="Экспериментальное разделение реплик по высоте голоса")
+    ap.add_argument("--split-speakers", action="store_true",
+                    help="искать смену говорящего на границах слов (требуется --second-voice)")
     ap.add_argument("--voice", default="ru-RU-DmitryNeural")
     ap.add_argument("--pause-gap", type=float, default=2.5,
                     help="минимальная пауза, считающаяся паузой (сек)")
@@ -1439,13 +1429,18 @@ def mark_losses(args, segments_list, info, stem, work_dir, log) -> dict:
     log.info("[2/5] Построение таймлайна (паузы >= %.1fс)...", args.pause_gap)
     # Классификатор смотрит в звук и отличает паузу диктора от провала
     # разборчивости: если сигнал был, там потерян фрагмент передачи.
+    decoded = decode_audio_to_pcm(args.audio) if getattr(args, "second_voice", None) else None
     gap_classifier = None if args.no_gap_detect else make_gap_classifier(
-        args.audio, log, margin=args.gap_margin)
+        args.audio, log, margin=args.gap_margin, decoded=decoded)
+    speaker_split = None
+    if getattr(args, "split_speakers", False):
+        from .speaker_pitch import make_word_splitter
+        speaker_split = make_word_splitter(segments_list, *decoded, args.voice, args.second_voice)
     timeline = build_timeline(segments_list, args.pause_gap,
                               conf_threshold=args.segment_conf,
                               word_conf_threshold=args.word_conf, log=log,
                               gap_classifier=gap_classifier,
-                              inner_loss_min=args.inner_loss)
+                              inner_loss_min=args.inner_loss, speaker_split=speaker_split)
     s, p = count_blocks(timeline)
     original_speech_count = s
     lost_fragments_detected = count_lost(timeline)
@@ -1482,6 +1477,9 @@ def mark_losses(args, segments_list, info, stem, work_dir, log) -> dict:
     if internal_repeats_collapsed:
         log.info("Схлопнуто повторов внутри блоков: %d", internal_repeats_collapsed)
 
+    if decoded is not None and speaker_split is None:
+        from .speaker_pitch import assign_voices
+        assign_voices(timeline, *decoded, args.voice, args.second_voice)
     pre_deduped = merge_duplicates(timeline)
     if args.structured_llm:
         pre_deduped = identify_blocks(pre_deduped)
@@ -1512,9 +1510,7 @@ def restore_content(args, model, info, marks: dict, stem, work_dir, log) -> dict
     lost_fragments_detected = marks["lost_fragments_detected"]
     unclear_words_detected = marks["unclear_words_detected"]
 
-    from openai import OpenAI
-
-    client = OpenAI(base_url=args.ollama_url + "/v1", api_key="ollama")
+    client = args.ollama_url
 
     log.info("[3/5] Восстановление текста через %s...", args.ollama_model)
     phrasebook = getattr(args, "phrasebook", ())
@@ -2018,6 +2014,7 @@ def finish_run(args, output, stem, work_dir, t0, info, segments_list,
         "translation_passed_language_check": translation_passed_check,
         "translation_model_used": translation_model_used,
         "structured_llm": args.structured_llm,
+        "split_speakers": getattr(args, "split_speakers", False),
         "target_speech_duration_s": round(target_speech_duration, 1),
         "final_speech_duration_s": (round(speech_duration, 1)
                                     if speech_duration is not None else None),
@@ -2059,7 +2056,10 @@ def finish_run(args, output, stem, work_dir, t0, info, segments_list,
 
 def main():
     """Конвейер целиком: пять этапов по порядку, каждый — отдельная функция."""
-    args = build_arg_parser().parse_args()
+    parser = build_arg_parser()
+    args = parser.parse_args()
+    if args.split_speakers and not args.second_voice:
+        parser.error("--split-speakers требует --second-voice")
 
     if not os.path.isfile(args.audio):
         sys.exit(f"Файл не найден: {args.audio}")
@@ -2085,6 +2085,8 @@ def main():
             daemon=True)
         warmup_thread.start()
 
+    if args.second_voice:
+        args.structured_llm = True
     model, segments_list, info = transcribe_audio(args, log)
     marks = mark_losses(args, segments_list, info, stem, work_dir, log)
     restoration = restore_content(args, model, info, marks, stem, work_dir, log)
