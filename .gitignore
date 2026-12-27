@@ -51,53 +51,57 @@ recordings/am_ai_receiver*.py
 recordings/fm_ai_receiver*.py
 recordings/*_ai_restore_0.py
 
-# Промежуточные версии доклада, рендеры и локальные архивы
-/runs/defense_*/
+# Личные материалы и подготовка к защите
+/.claude/
+/.codex/
+/AGENTS.md
+/CLAUDE.md
+/Ideas.md
+/docs/*.md
+/docs/speaker_player.html
 /docs/archive_local/
+/docs/Технологический проект.pptx
 
-# После конвертации остаются исходные IQ WAV в data/kiwi_iq.
-# Короткий контрольный вход runs/online_am/kiwi_1089khz.cfile нужен стенду.
-/runs/*.cfile
-/runs/kiwi_talk_20261224/*.cfile
-/runs/kiwi_talk_20261224/*.wav
-/runs/kiwi_talk_20261224/*.pptx
-/runs/kiwi_talk_20261224/kiwi_noname.txt
-
-# Локальные повторы и промежуточные копии схем. Проверочные примеры
-# из manual_validation.md, журналы и исходные записи остаются доступны.
-/runs/manual_ml_*/
-/runs/manual_radio_*/
-/runs/guide_demo/
-/runs/replay/
-/runs/manual_check_*/*.cfile
-/runs/manual_check_*/*.grc
-/runs/manual_check_*/*.py
-/runs/manual_check_*/*_help.txt
-/runs/manual_check_*/raw.wav
-/runs/manual_check_20261224_1916/*
-!/runs/manual_check_20261224_1916/grcc.log
-!/runs/manual_check_20261224_1916/iq.json
-!/runs/manual_check_20261224_1916/wav.json
-!/runs/manual_check_20261224_1916/wav.log
-!/runs/manual_check_20261224_1916/atc/
-!/runs/manual_check_20261224_1916/ml/
-/runs/manual_check_20261224_1916/atc/*
-!/runs/manual_check_20261224_1916/atc/atc_ru_am_source_timeline.json
-!/runs/manual_check_20261224_1916/atc/atc_ru_am_restored.txt
-!/runs/manual_check_20261224_1916/atc/atc_ru_am_report.json
-/runs/manual_check_20261224_1916/ml/*
-!/runs/manual_check_20261224_1916/ml/kiwi_1089khz_am_translated.txt
-!/runs/manual_check_20261224_1916/ml/voice_routing_demo_report.json
-/runs/voice_routing_demo_*
+# В runs сохраняются только контрольные входы, опубликованные примеры
+# и данные для повторной оценки смен говорящих. Остальные прогоны локальные.
+/runs/**
+!/runs/online_am/
+!/runs/online_am/kiwi_1089khz.cfile
+!/runs/online_am/kiwi_1089khz_iq.wav
+!/runs/online_am/kiwi_1089khz_am.wav
+!/runs/online_am/kiwi_norfolk_live_1089khz.wav
+!/runs/air_dialogue/
+!/runs/air_dialogue/university_excerpt.wav
+!/runs/voice_routing_demo.mp3
 !/runs/voice_routing_demo_report.json
-!/runs/voice_routing_demo_spoken_timeline.json
-/runs/air_dialogue/university_excerpt_*timeline.json
-/runs/air_dialogue/university_excerpt_pipeline.log
-/runs/speaker_study_20261224/reports/*.log
-/runs/speaker_study_20261224/data/new_records/kiwi_20261224_*.wav
-/runs/sideband_centered.json
-/runs/sideband_confidence.json
-/runs/sideband_iq.json
-/runs/kiwi_translation_test.json
-/runs/kiwi_translation_structured.json
-/runs/kiwi_translation_qwen35.json
+!/runs/voice_dialog_verified.mp3
+!/runs/websdr_am/
+!/runs/websdr_am/websdr_1035khz_am.wav
+!/runs/pipeline_comparison_windows/
+!/runs/pipeline_comparison_windows/before/
+!/runs/pipeline_comparison_windows/after/
+!/runs/pipeline_comparison_windows/before/kiwi_20261224_693_moon_ru.mp3
+!/runs/pipeline_comparison_windows/after/kiwi_20261224_693_moon_ru.mp3
+!/runs/speaker_study_20261224/
+!/runs/speaker_study_20261224/annotations.json
+!/runs/speaker_study_20261224/bench/
+!/runs/speaker_study_20261224/bench/score.py
+!/runs/speaker_study_20261224/reports/
+!/runs/speaker_study_20261224/reports/runs.json
+!/runs/speaker_study_20261224/reports/paced.json
+!/runs/speaker_study_20261224/reports/scores.json
+
+# Итоговые отчёты, контрольные опыты и входы стендов доступны для Git.
+# Здесь перечислены только промежуточные версии и личный хронометраж.
+/reports/defense_timing*.json
+/reports/kiwi_grc_blocks_replay.json
+/reports/kiwi_live_restore_tts.json
+/reports/kiwi_live_speaker_timbre.json
+/reports/kiwi_live_speaker_timbre_repeat.json
+/reports/speaker_eval_gap.json
+/reports/speaker_segments.json
+/reports/stream_restore_tts_eval.json
+/reports/university_stream_speaker_boundary_continuity.json
+/reports/university_stream_speaker_timbre.json
+/reports/university_stream_speaker_timbre_bootstrap.json
+/reports/university_stream_speaker_timbre_guarded.json

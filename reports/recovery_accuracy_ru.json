@@ -1,0 +1,1389 @@
+{
+  "meta": {
+    "generated_at": "2026-12-23T01:51:44+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.10.19",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "method": "paired_reference_gap_accuracy",
+    "whisper": "small",
+    "faster_whisper": "1.2.1",
+    "compute_type": "float16",
+    "device": "cuda",
+    "ollama": "0.40.25",
+    "ollama_model": "qwen2.5:7b"
+  },
+  "settings": {
+    "partial_snr_db": -3.0,
+    "noise_band_hz": [
+      300,
+      3400
+    ],
+    "masked_speech_present": false,
+    "gap_fill_only": true,
+    "dictionary": false,
+    "reference": "manifest text, interval attached using verified clean ASR words"
+  },
+  "sources": {
+    "atc_ru": {
+      "path": "data/testdata/atc_ru_clean.wav",
+      "sha256": "2a2c7c3317205d536441f93e4cb9a92f631ccc7193d79d8082a2936e586b3052",
+      "reference": "Внимание, борт семь четыре пять, диспетчер круга на связи. Занимайте эшелон три тысячи метров, курс двести семьдесят. Ветер у земли двести градусов, семь метров в секунду, порывы до двенадцати. Видимость четыре километра, нижняя граница облачности триста метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "sample_rate": 24000
+    },
+    "marine_ru": {
+      "path": "data/testdata/marine_ru_clean.wav",
+      "sha256": "2a94c71ec8d0fe802aae41fec7879446e67b91b000a52bfdbc42f90e7af12913",
+      "reference": "Всем судам в северном районе, передаёт береговая радиостанция. Штормовое предупреждение остаётся в силе до восемнадцати часов. Высота волны до трёх метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "sample_rate": 24000
+    },
+    "long_ru": {
+      "path": "data/testdata/long_ru_clean.wav",
+      "sha256": "d3fb771d7aa5e03cbc0b3c6cc5489bed06c3fe7cc5f1d14f750dc9696e2ead37",
+      "reference": "Передаём сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная метеорологическая обстановка. Ветер северо-западный, от семи до двенадцати метров в секунду, местами порывы до восемнадцати. Высота волны в открытом море достигает трёх с половиной метров. Видимость от двух до пяти километров, в полосе осадков менее километра. Температура воздуха от четырёх до восьми градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своём положении при подходе к траверзу маяка. Плановая передача метеосводки состоится через три часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передача окончена, всем счастливого плавания.",
+      "sample_rate": 24000
+    }
+  },
+  "summary": {
+    "partial": {
+      "cases": 9,
+      "reference_words": 47,
+      "whisper_correct": 43,
+      "before_correct": 43,
+      "after_correct": 43,
+      "returned_words": 0,
+      "lost_correct_words": 0,
+      "added_wrong_words_in_target": 0,
+      "added_wrong_words": 6,
+      "target_extra_before": 4,
+      "target_extra_after": 4,
+      "unrecovered_words": 4,
+      "detected_intervals": 0,
+      "remaining_markers": 0,
+      "accepted_target_fills": 0
+    },
+    "masked": {
+      "cases": 9,
+      "reference_words": 47,
+      "whisper_correct": 0,
+      "before_correct": 0,
+      "after_correct": 0,
+      "returned_words": 0,
+      "lost_correct_words": 0,
+      "added_wrong_words_in_target": 5,
+      "added_wrong_words": 9,
+      "target_extra_before": 3,
+      "target_extra_after": 9,
+      "unrecovered_words": 47,
+      "detected_intervals": 7,
+      "remaining_markers": 4,
+      "accepted_target_fills": 3
+    }
+  },
+  "cases": [
+    {
+      "track": "atc_ru",
+      "mode": "partial",
+      "seed": 1,
+      "interval_s": [
+        2.42,
+        4.42
+      ],
+      "reference_indices": [
+        5,
+        9
+      ],
+      "reference_phrase": "диспетчер круга на связи",
+      "raw_asr": {
+        "correct": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "диспетчер круга на связи"
+      },
+      "before": {
+        "correct": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "диспетчер круга на связи"
+      },
+      "after": {
+        "correct": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "диспетчер круга на связи"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 0,
+      "target_markers_after": 0,
+      "fills": []
+    },
+    {
+      "track": "atc_ru",
+      "mode": "masked",
+      "seed": 1,
+      "interval_s": [
+        2.42,
+        4.42
+      ],
+      "reference_indices": [
+        5,
+        9
+      ],
+      "reference_phrase": "диспетчер круга на связи",
+      "raw_asr": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "phrase": ""
+      },
+      "before": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "phrase": ""
+      },
+      "after": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [
+          "эшелоном"
+        ],
+        "generated_extra": [
+          "эшелоном"
+        ],
+        "all_generated_extra": [
+          "занимайтесь",
+          "своим",
+          "эшелоном"
+        ],
+        "missing": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "phrase": "эшелоном"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 1,
+      "target_markers_after": 0,
+      "fills": [
+        {
+          "start": 2.2,
+          "end": 4.9,
+          "text": "Занимайтесь своим эшелоном.",
+          "overlaps_target": true
+        }
+      ]
+    },
+    {
+      "track": "atc_ru",
+      "mode": "partial",
+      "seed": 2,
+      "interval_s": [
+        17.22,
+        18.96
+      ],
+      "reference_indices": [
+        32,
+        35
+      ],
+      "reference_phrase": "нижняя граница облачности",
+      "raw_asr": {
+        "correct": [
+          32,
+          33
+        ],
+        "generated_correct": [],
+        "extra": [
+          "облечности"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          34
+        ],
+        "phrase": "нижняя граница облечности"
+      },
+      "before": {
+        "correct": [
+          32,
+          33
+        ],
+        "generated_correct": [],
+        "extra": [
+          "облечности"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          34
+        ],
+        "phrase": "нижняя граница облечности"
+      },
+      "after": {
+        "correct": [
+          32,
+          33
+        ],
+        "generated_correct": [],
+        "extra": [
+          "облечности"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          34
+        ],
+        "phrase": "нижняя граница облечности"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 0,
+      "target_markers_after": 0,
+      "fills": []
+    },
+    {
+      "track": "atc_ru",
+      "mode": "masked",
+      "seed": 2,
+      "interval_s": [
+        17.22,
+        18.96
+      ],
+      "reference_indices": [
+        32,
+        35
+      ],
+      "reference_phrase": "нижняя граница облачности",
+      "raw_asr": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [
+          "и",
+          "300"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          32,
+          33,
+          34
+        ],
+        "phrase": "и 300"
+      },
+      "before": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [
+          "и",
+          "300"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          32,
+          33,
+          34
+        ],
+        "phrase": "и 300"
+      },
+      "after": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [
+          "и",
+          "300"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          32,
+          33,
+          34
+        ],
+        "phrase": "и 300"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 0,
+      "target_markers_after": 0,
+      "fills": []
+    },
+    {
+      "track": "atc_ru",
+      "mode": "partial",
+      "seed": 3,
+      "interval_s": [
+        21.810000000000002,
+        24.78
+      ],
+      "reference_indices": [
+        39,
+        45
+      ],
+      "reference_phrase": "посадку разрешаю доложите проход дальнего привода",
+      "raw_asr": {
+        "correct": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "посадку разрешаю доложите проход дальнего привода"
+      },
+      "before": {
+        "correct": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "посадку разрешаю доложите проход дальнего привода"
+      },
+      "after": {
+        "correct": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "посадку разрешаю доложите проход дальнего привода"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 0,
+      "target_markers_after": 0,
+      "fills": []
+    },
+    {
+      "track": "atc_ru",
+      "mode": "masked",
+      "seed": 3,
+      "interval_s": [
+        21.810000000000002,
+        24.78
+      ],
+      "reference_indices": [
+        39,
+        45
+      ],
+      "reference_phrase": "посадку разрешаю доложите проход дальнего привода",
+      "raw_asr": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "phrase": ""
+      },
+      "before": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "phrase": ""
+      },
+      "after": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "phrase": ""
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 0,
+      "target_markers_after": 0,
+      "fills": []
+    },
+    {
+      "track": "marine_ru",
+      "mode": "partial",
+      "seed": 4,
+      "interval_s": [
+        0.94,
+        4.609999999999999
+      ],
+      "reference_indices": [
+        2,
+        8
+      ],
+      "reference_phrase": "в северном районе передает береговая радиостанция",
+      "raw_asr": {
+        "correct": [
+          2,
+          3,
+          4,
+          6,
+          7
+        ],
+        "generated_correct": [],
+        "extra": [
+          "передают"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          5
+        ],
+        "phrase": "в северном районе передают береговая радиостанция"
+      },
+      "before": {
+        "correct": [
+          2,
+          3,
+          4,
+          6,
+          7
+        ],
+        "generated_correct": [],
+        "extra": [
+          "передают"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          5
+        ],
+        "phrase": "в северном районе передают береговая радиостанция"
+      },
+      "after": {
+        "correct": [
+          2,
+          3,
+          4,
+          6,
+          7
+        ],
+        "generated_correct": [],
+        "extra": [
+          "передают"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          5
+        ],
+        "phrase": "в северном районе передают береговая радиостанция"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 0,
+      "target_markers_after": 0,
+      "fills": []
+    },
+    {
+      "track": "marine_ru",
+      "mode": "masked",
+      "seed": 4,
+      "interval_s": [
+        0.94,
+        4.609999999999999
+      ],
+      "reference_indices": [
+        2,
+        8
+      ],
+      "reference_phrase": "в северном районе передает береговая радиостанция",
+      "raw_asr": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "phrase": ""
+      },
+      "before": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "phrase": ""
+      },
+      "after": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "phrase": ""
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 1,
+      "target_markers_after": 1,
+      "fills": []
+    },
+    {
+      "track": "marine_ru",
+      "mode": "partial",
+      "seed": 5,
+      "interval_s": [
+        4.609999999999999,
+        7.9
+      ],
+      "reference_indices": [
+        8,
+        13
+      ],
+      "reference_phrase": "штормовое предупреждение остается в силе",
+      "raw_asr": {
+        "correct": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "generated_correct": [],
+        "extra": [
+          "силу"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          12
+        ],
+        "phrase": "штормовое предупреждение остается в силу"
+      },
+      "before": {
+        "correct": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "generated_correct": [],
+        "extra": [
+          "силу"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          12
+        ],
+        "phrase": "штормовое предупреждение остается в силу"
+      },
+      "after": {
+        "correct": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "generated_correct": [],
+        "extra": [
+          "силу"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          12
+        ],
+        "phrase": "штормовое предупреждение остается в силу"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 0,
+      "target_markers_after": 0,
+      "fills": []
+    },
+    {
+      "track": "marine_ru",
+      "mode": "masked",
+      "seed": 5,
+      "interval_s": [
+        4.609999999999999,
+        7.9
+      ],
+      "reference_indices": [
+        8,
+        13
+      ],
+      "reference_phrase": "штормовое предупреждение остается в силе",
+      "raw_asr": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "phrase": ""
+      },
+      "before": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "phrase": ""
+      },
+      "after": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [
+          "до",
+          "включительно"
+        ],
+        "generated_extra": [
+          "включительно"
+        ],
+        "all_generated_extra": [
+          "включительно"
+        ],
+        "missing": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "phrase": "до включительно"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 1,
+      "target_markers_after": 0,
+      "fills": [
+        {
+          "start": 5.0,
+          "end": 8.0,
+          "text": "включительно до",
+          "overlaps_target": true
+        }
+      ]
+    },
+    {
+      "track": "marine_ru",
+      "mode": "partial",
+      "seed": 6,
+      "interval_s": [
+        19.28,
+        22.04
+      ],
+      "reference_indices": [
+        35,
+        40
+      ],
+      "reference_phrase": "следующая передача через один час",
+      "raw_asr": {
+        "correct": [
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "следующая передача через один час"
+      },
+      "before": {
+        "correct": [
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "следующая передача через один час"
+      },
+      "after": {
+        "correct": [
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "следующая передача через один час"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 0,
+      "target_markers_after": 0,
+      "fills": []
+    },
+    {
+      "track": "marine_ru",
+      "mode": "masked",
+      "seed": 6,
+      "interval_s": [
+        19.28,
+        22.04
+      ],
+      "reference_indices": [
+        35,
+        40
+      ],
+      "reference_phrase": "следующая передача через один час",
+      "raw_asr": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [
+          "с"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "phrase": "с"
+      },
+      "before": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [
+          "с"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "phrase": "с"
+      },
+      "after": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [
+          "с"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "phrase": "с"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 1,
+      "target_markers_after": 1,
+      "fills": []
+    },
+    {
+      "track": "long_ru",
+      "mode": "partial",
+      "seed": 7,
+      "interval_s": [
+        5.44,
+        8.59
+      ],
+      "reference_indices": [
+        10,
+        14
+      ],
+      "reference_phrase": "сохраняется сложная метеорологическая обстановка",
+      "raw_asr": {
+        "correct": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "сохраняется сложная метеорологическая обстановка"
+      },
+      "before": {
+        "correct": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "сохраняется сложная метеорологическая обстановка"
+      },
+      "after": {
+        "correct": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [
+          "судам",
+          "рекомендовано"
+        ],
+        "missing": [],
+        "phrase": "сохраняется сложная метеорологическая обстановка"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 0,
+      "target_markers_after": 0,
+      "fills": [
+        {
+          "start": 28.8,
+          "end": 30.2,
+          "text": "судам рекомендовано",
+          "overlaps_target": false
+        }
+      ]
+    },
+    {
+      "track": "long_ru",
+      "mode": "masked",
+      "seed": 7,
+      "interval_s": [
+        5.44,
+        8.59
+      ],
+      "reference_indices": [
+        10,
+        14
+      ],
+      "reference_phrase": "сохраняется сложная метеорологическая обстановка",
+      "raw_asr": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "phrase": ""
+      },
+      "before": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "phrase": ""
+      },
+      "after": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [
+          "судам",
+          "рекомендовано"
+        ],
+        "missing": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "phrase": ""
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 1,
+      "target_markers_after": 1,
+      "fills": [
+        {
+          "start": 28.8,
+          "end": 30.2,
+          "text": "судам рекомендовано",
+          "overlaps_target": false
+        }
+      ]
+    },
+    {
+      "track": "long_ru",
+      "mode": "partial",
+      "seed": 8,
+      "interval_s": [
+        30.64,
+        33.88
+      ],
+      "reference_indices": [
+        59,
+        65
+      ],
+      "reference_phrase": "рекомендовано держаться прибрежных маршрутов и поддерживать",
+      "raw_asr": {
+        "correct": [
+          59,
+          60,
+          61,
+          63,
+          64
+        ],
+        "generated_correct": [],
+        "extra": [
+          "мультфлотов"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          62
+        ],
+        "phrase": "рекомендовано держаться прибрежных мультфлотов и поддерживать"
+      },
+      "before": {
+        "correct": [
+          59,
+          60,
+          61,
+          63,
+          64
+        ],
+        "generated_correct": [],
+        "extra": [
+          "мультфлотов"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          62
+        ],
+        "phrase": "рекомендовано держаться прибрежных мультфлотов и поддерживать"
+      },
+      "after": {
+        "correct": [
+          59,
+          60,
+          61,
+          63,
+          64
+        ],
+        "generated_correct": [],
+        "extra": [
+          "мультфлотов"
+        ],
+        "generated_extra": [],
+        "all_generated_extra": [
+          "судам",
+          "рекомендовано"
+        ],
+        "missing": [
+          62
+        ],
+        "phrase": "рекомендовано держаться прибрежных мультфлотов и поддерживать"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 0,
+      "target_markers_after": 0,
+      "fills": [
+        {
+          "start": 28.8,
+          "end": 30.2,
+          "text": "судам рекомендовано",
+          "overlaps_target": false
+        }
+      ]
+    },
+    {
+      "track": "long_ru",
+      "mode": "masked",
+      "seed": 8,
+      "interval_s": [
+        30.64,
+        33.88
+      ],
+      "reference_indices": [
+        59,
+        65
+      ],
+      "reference_phrase": "рекомендовано держаться прибрежных маршрутов и поддерживать",
+      "raw_asr": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          59,
+          60,
+          61,
+          62,
+          63,
+          64
+        ],
+        "phrase": ""
+      },
+      "before": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          59,
+          60,
+          61,
+          62,
+          63,
+          64
+        ],
+        "phrase": ""
+      },
+      "after": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [
+          "непрерывное",
+          "радионаблюдение",
+          "осуществляется"
+        ],
+        "generated_extra": [
+          "непрерывное",
+          "радионаблюдение",
+          "осуществляется"
+        ],
+        "all_generated_extra": [
+          "непрерывное",
+          "радионаблюдение",
+          "осуществляется"
+        ],
+        "missing": [
+          59,
+          60,
+          61,
+          62,
+          63,
+          64
+        ],
+        "phrase": "непрерывное радионаблюдение осуществляется"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 1,
+      "target_markers_after": 0,
+      "fills": [
+        {
+          "start": 30.6,
+          "end": 33.5,
+          "text": "непрерывное радионаблюдение осуществляется.",
+          "overlaps_target": true
+        }
+      ]
+    },
+    {
+      "track": "long_ru",
+      "mode": "partial",
+      "seed": 9,
+      "interval_s": [
+        52.84,
+        56.58
+      ],
+      "reference_indices": [
+        95,
+        103
+      ],
+      "reference_phrase": "продолжать наблюдение и докладывать об изменении обстановки немедленно",
+      "raw_asr": {
+        "correct": [
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "продолжать наблюдение и докладывать об изменении обстановки немедленно"
+      },
+      "before": {
+        "correct": [
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [],
+        "phrase": "продолжать наблюдение и докладывать об изменении обстановки немедленно"
+      },
+      "after": {
+        "correct": [
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102
+        ],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [
+          "судам",
+          "рекомендовано"
+        ],
+        "missing": [],
+        "phrase": "продолжать наблюдение и докладывать об изменении обстановки немедленно"
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 0,
+      "target_markers_after": 0,
+      "fills": [
+        {
+          "start": 28.8,
+          "end": 30.2,
+          "text": "судам рекомендовано",
+          "overlaps_target": false
+        }
+      ]
+    },
+    {
+      "track": "long_ru",
+      "mode": "masked",
+      "seed": 9,
+      "interval_s": [
+        52.84,
+        56.58
+      ],
+      "reference_indices": [
+        95,
+        103
+      ],
+      "reference_phrase": "продолжать наблюдение и докладывать об изменении обстановки немедленно",
+      "raw_asr": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102
+        ],
+        "phrase": ""
+      },
+      "before": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102
+        ],
+        "phrase": ""
+      },
+      "after": {
+        "correct": [],
+        "generated_correct": [],
+        "extra": [],
+        "generated_extra": [],
+        "all_generated_extra": [],
+        "missing": [
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102
+        ],
+        "phrase": ""
+      },
+      "returned_words": [],
+      "lost_correct_words": 0,
+      "target_markers_before": 1,
+      "target_markers_after": 1,
+      "fills": []
+    }
+  ]
+}

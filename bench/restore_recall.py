@@ -24,12 +24,9 @@ from nir.am_channel_sim import garble, read_audio, write_wav
 from nir.metrics import (bootstrap_ci, fragment_recall, insertion_rate,
                         paired_delta_ci, word_recall)
 from nir.runmeta import ollama_version, run_meta
-from nir.pipeline import (
-    build_timeline,
-    gap_classifier_from_samples,
-    restore_gaps_with_llm,
-    timeline_to_text,
-)
+from nir.losses import build_timeline, gap_classifier_from_samples
+from nir.restoration import restore_gaps_with_llm
+from nir.timeline import timeline_to_text
 
 # Пути по умолчанию считаются от корня проекта, а не от текущего каталога.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

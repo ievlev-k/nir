@@ -1,0 +1,14 @@
+# Сопоставление смен говорящих проверяет SHA-256 исходных байтов.
+runs/speaker_study_20261224/**/*.py -text
+runs/speaker_study_20261224/**/*.json -text
+runs/speaker_study_20261224/reports/*.json whitespace=cr-at-eol
+
+# Файлы с контрольными суммами в отчётах о смене говорящих и озвучке.
+data/annotations/kiwi_20261224_speakers.json text eol=lf
+bench/radio_speaker_*.py text eol=lf
+bench/radio_voice_demo.py text eol=lf
+nir/speaker_turns.py text eol=lf
+nir/speaker_pitch.py text eol=lf
+recordings/kiwi_grc_stages.py text eol=lf
+recordings/realtime_ai_receiver.py text eol=crlf
+reports/radio_speaker_manual.json text eol=crlf

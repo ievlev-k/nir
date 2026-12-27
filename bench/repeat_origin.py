@@ -26,7 +26,8 @@ from faster_whisper import WhisperModel
 from nir.am_channel_sim import read_audio, write_wav
 from nir.metrics import evaluate as evaluate_all
 from nir.runmeta import run_meta
-from nir.pipeline import build_timeline, merge_duplicates
+from nir.losses import build_timeline
+from nir.timeline import merge_duplicates
 
 # Провал 2.2 с: VAD закрывает сегмент примерно после 2 с тишины, более
 # короткий провал сегмент не разбивает.

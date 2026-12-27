@@ -1,0 +1,63 @@
+options:
+  parameters:
+    author: nir
+    category: '[GRC Hier Blocks]'
+    description: 'Живой АМ-эфир KiwiSDR, восстановление и перевод речи, две роли озвучки Windows'
+    generate_options: no_gui
+    id: am_ai_receiver_kiwi
+    output_language: python
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    title: 'KiwiSDR 1089 кГц · АМ с восстановлением и переводом речи'
+  states:
+    coordinate: [24, 16]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: kiwi_am_speech
+  id: epy_block
+  parameters:
+    _source_code: |
+      from pathlib import Path
+      import sys
+
+      if "__file__" in globals():
+          folder = Path(__file__).resolve().parent
+          if (folder.parent / "nir").is_dir():
+              sys.path.insert(0, str(folder.parent))
+      from recordings.kiwi_grc import KiwiSpeechSource
+    am_sideband: "'am'"
+    chunk_sec: '4.0'
+    comment: Двойной щелчок открывает параметры приёмника и голосов
+    frequency_khz: '1089.0'
+    host: "'norfolk.george-smart.co.uk'"
+    kiwiclient: "'runs/manual_radio_kiwiclient/kiwirecorder.py'"
+    ollama_model: "'qwen3.5:9b'"
+    port: '8073'
+    second_voice: '""'
+    seconds: '48.0'
+    translate: 'True'
+    voice: "'Microsoft Irina Desktop'"
+  states:
+    coordinate: [72, 152]
+    rotation: 0
+    state: enabled
+- name: audio_sink_0
+  id: audio_sink
+  parameters:
+    device_name: ''
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: '24000'
+  states:
+    coordinate: [616, 184]
+    rotation: 0
+    state: enabled
+
+connections:
+- [kiwi_am_speech, '0', audio_sink_0, '0']
+
+metadata:
+  file_format: 1

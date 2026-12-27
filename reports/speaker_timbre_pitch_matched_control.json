@@ -1,0 +1,286 @@
+{
+  "meta": {
+    "generated_at": "2026-12-21T19:10:55+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "speaker_timbre_pitch_matched_acoustic_control",
+    "sherpa_onnx": "2.0.4",
+    "speaker_embedding": "campplus_en.onnx",
+    "speaker_embedding_sha256": "98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5"
+  },
+  "source": {
+    "path": "data/new_records/Универ на англе.wav",
+    "sha256": "8b38103daf53c716a110172895a15df59f42bedeabfacb02f280dbb61c52e9ac",
+    "a_start_s": 0,
+    "a_pitch_hz": 121.21212121212122
+  },
+  "window_s": 4,
+  "controlled_change_s": 12,
+  "reference": [
+    "A",
+    "A",
+    "A",
+    "B"
+  ],
+  "settings": {
+    "timestamps": "fixed contiguous word intervals, no ASR or TTS",
+    "pitch_adjustment": "resampling to approximate the same median F0 as A, trimmed to window length",
+    "audio_recorded": false
+  },
+  "trials": [
+    {
+      "source_b_start_s": 40,
+      "source_b_pitch_hz": 213.33333333333334,
+      "matched_b_pitch_hz": 196.32640770852151,
+      "resampling_ratio": [
+        44,
+        25
+      ],
+      "pitch_assignments": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ],
+      "timbre_assignments": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ],
+      "timbre_decision": {
+        "pitch_roles": [
+          "A",
+          "B"
+        ],
+        "evidence": "pitch",
+        "assigned_voice": null
+      }
+    },
+    {
+      "source_b_start_s": 44,
+      "source_b_pitch_hz": 181.8181818181818,
+      "matched_b_pitch_hz": 119.85186847716307,
+      "resampling_ratio": [
+        3,
+        2
+      ],
+      "pitch_assignments": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "timbre_assignments": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "timbre_decision": {
+        "pitch_roles": [
+          "A"
+        ],
+        "evidence": "new_profile",
+        "assigned_voice": "B",
+        "pair_similarity": 0.3801990747451782,
+        "similarities": {
+          "A": [
+            -0.005827715620398521,
+            -0.09355539083480835
+          ]
+        }
+      }
+    },
+    {
+      "source_b_start_s": 48,
+      "source_b_pitch_hz": 188.23529411764707,
+      "matched_b_pitch_hz": 117.21768999570631,
+      "resampling_ratio": [
+        132,
+        85
+      ],
+      "pitch_assignments": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "timbre_assignments": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "timbre_decision": {
+        "pitch_roles": [
+          "A"
+        ],
+        "evidence": "new_profile",
+        "assigned_voice": "B",
+        "pair_similarity": 0.48890501260757446,
+        "similarities": {
+          "A": [
+            0.040950484573841095,
+            -0.009415773674845695
+          ]
+        }
+      }
+    },
+    {
+      "source_b_start_s": 52,
+      "source_b_pitch_hz": 195.1219512195122,
+      "matched_b_pitch_hz": 128.0,
+      "resampling_ratio": [
+        66,
+        41
+      ],
+      "pitch_assignments": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "timbre_assignments": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "timbre_decision": {
+        "pitch_roles": [
+          "A"
+        ],
+        "evidence": "new_profile",
+        "assigned_voice": "B",
+        "pair_similarity": 0.6034839153289795,
+        "similarities": {
+          "A": [
+            0.06861716508865356,
+            0.10991758108139038
+          ]
+        }
+      }
+    },
+    {
+      "source_b_start_s": 56,
+      "source_b_pitch_hz": 183.90804597701148,
+      "matched_b_pitch_hz": 133.33333333333334,
+      "resampling_ratio": [
+        44,
+        29
+      ],
+      "pitch_assignments": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "timbre_assignments": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "timbre_decision": {
+        "pitch_roles": [
+          "A"
+        ],
+        "evidence": "pitch",
+        "assigned_voice": "A",
+        "pair_similarity": 0.26255905628204346,
+        "similarities": {
+          "A": [
+            0.0627494603395462,
+            0.09922026097774506
+          ]
+        }
+      }
+    }
+  ]
+}

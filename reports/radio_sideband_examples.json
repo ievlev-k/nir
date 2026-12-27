@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "generated_at": "2026-12-27T04:21:09+03:00",
+    "git_commit": "4b4821e",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "radio_sideband_listening_excerpt",
+    "gnuradio": "3.10.12.0",
+    "scipy": "1.15.2",
+    "numpy": "2.2.3",
+    "models": "none"
+  },
+  "source": {
+    "iq": "data/kiwi_iq/kiwi_20261224_1089_jokes_iq.wav",
+    "iq_sha256": "c1abe963c4d26b82578deabbf88280ffe3b9b11af3df24569a05f59137c7a979",
+    "iq_rate_hz": 11999,
+    "am": "data/new_records/kiwi_20261224_1089_jokes.wav",
+    "am_sha256": "ab85c15b654d01c31c5544fb9523aa275eea801c755156a0cdaeaa06c3ae3be0",
+    "tuned_khz": 1089,
+    "start_utc": "2026-12-24T07:57:26.9605568Z",
+    "receiver": "norfolk.george-smart.co.uk",
+    "cfile_sha256": "bb197103f17e820703df58e63438051bb55b2e85b1b3c3b9bd7889f115dbdeb6"
+  },
+  "procedure": {
+    "selection": "Listening examples deliberately selected at carrier fades. Also listened to USB and compared through a common 260–2800 Hz filter. No isolated one-sided tone established. No estimate of SNR, WER or average benefit.",
+    "before": "Exact PCM slice of the archived GNU Radio envelope output.",
+    "after": "recordings.kiwi_iq_to_cfile.convert then recordings.rf_frontend.build_chain on full file with mode am, am_sideband lsb, squelch_db -100. No injected noise, post-filter, denoiser or speech synthesis.",
+    "delay_compensation_samples": 165,
+    "output_rate_hz": 24000,
+    "speech_level": "One constant gain per LSB clip. RMS matching to original in 260–2800 Hz via 6th-order Butterworth sosfiltfilt for measurement only.",
+    "carrier": "Power in center 3 FFT bins of nonoverlapping 1200-sample Hann frames on original IQ relative to full-file median. Time is frame center, measured at IQ input, before audio chain delays. This is not noise attenuation."
+  },
+  "clips": [
+    {
+      "interval_s": [
+        32.78,
+        39.02
+      ],
+      "n_samples": 149760,
+      "duration_s": 6.24,
+      "carrier_frame_mid_s": 34.853,
+      "carrier_relative_to_median_db": -23.14,
+      "lsb_gain": 0.2755683824026174,
+      "remaining_speech_band_rms_difference_db": -1.2133074623931957e-06,
+      "before": "examples/03_01_before_am.wav",
+      "before_sha256": "238d77f273ef99361d5735279b31c574447060bd81d6e7fe557759ca84fcfb37",
+      "after": "examples/03_01_after_lsb.wav",
+      "after_sha256": "703781caed3c3c1a953e027cf506946c7c1238cc75fde688f73c5d3e43e12849"
+    },
+    {
+      "interval_s": [
+        13.36,
+        20.69
+      ],
+      "n_samples": 175920,
+      "duration_s": 7.33,
+      "carrier_frame_mid_s": 16.351,
+      "carrier_relative_to_median_db": -29.42,
+      "lsb_gain": 0.2748350333080365,
+      "remaining_speech_band_rms_difference_db": -3.4218638285228187e-06,
+      "before": "examples/03_02_before_am.wav",
+      "before_sha256": "210c49d827c6918e365f624f9c59b51665c93b5e3d60d1408e711ea67e4a88b8",
+      "after": "examples/03_02_after_lsb.wav",
+      "after_sha256": "5c30f0324fcab42bd1ca30e65282898c24ddae7c0b793edab50356a67bd7bcd2"
+    }
+  ]
+}

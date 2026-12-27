@@ -1,0 +1,628 @@
+{
+  "meta": {
+    "generated_at": "2026-11-12T15:02:46+03:00",
+    "git_commit": "2425a9e",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.10.19",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "dependencies": {
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "faster-whisper": "1.2.1",
+      "ctranslate2": "4.7.2"
+    },
+    "asr_requested": true,
+    "asr_model": "small",
+    "device": "cuda",
+    "compute_type": "float16",
+    "source_sha256": {
+      "bench/notch_tone_eval.py": "d15ba06cc622ad72c11aff3ac356cb1ad41f49ad2d145323643669daf3fb3711",
+      "bench/compare_analogues.py": "56cae0ab2005d9c249ff5d14e385b82165527b62da93a75cf81bbb82e2031bd1",
+      "nir/metrics.py": "39f3f5f06029af2c1ef2fc8c2a4b8d79a1eec08cf2d0f4fa4b9ed188a15bbae4"
+    }
+  },
+  "experiment": "stationary_tone_after_demodulation_with_clean_control",
+  "settings": {
+    "sample_rate": 16000,
+    "frequencies_hz": [
+      750.0,
+      1500.0
+    ],
+    "sir_db": [
+      0.0,
+      -10.0
+    ],
+    "seed": 1,
+    "peak_ceiling": 0.8,
+    "sir_definition": "whole_recording_power_over_tone_power",
+    "notch_parameters": "existing notch_tones defaults, unchanged",
+    "asr_options": {
+      "beam_size": 5,
+      "temperature": 0.0,
+      "vad_filter": true,
+      "condition_on_previous_text": false,
+      "local_files_only": true
+    }
+  },
+  "limitations": [
+    "Synthetic clean TTS recordings; no real RF/IQ channel in this experiment.",
+    "Stationary single tone only; frequencies and SIR do not represent all interference.",
+    "Cases from the same track are dependent; no population significance claim.",
+    "ASR WER is machine recognition, not human listening intelligibility.",
+    "Existing word normalization does not equate digit strings and written number words."
+  ],
+  "asr_status": "complete",
+  "tracks": [
+    {
+      "name": "atc_ru",
+      "wav": "atc_ru_clean.wav",
+      "sha256": "2a2c7c3317205d536441f93e4cb9a92f631ccc7193d79d8082a2936e586b3052",
+      "reference": "Внимание, борт семь четыре пять, диспетчер круга на связи. Занимайте эшелон три тысячи метров, курс двести семьдесят. Ветер у земли двести градусов, семь метров в секунду, порывы до двенадцати. Видимость четыре километра, нижняя граница облачности триста метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "language": "ru",
+      "duration_s": 25.824
+    },
+    {
+      "name": "marine_ru",
+      "wav": "marine_ru_clean.wav",
+      "sha256": "2a94c71ec8d0fe802aae41fec7879446e67b91b000a52bfdbc42f90e7af12913",
+      "reference": "Всем судам в северном районе, передаёт береговая радиостанция. Штормовое предупреждение остаётся в силе до восемнадцати часов. Высота волны до трёх метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "language": "ru",
+      "duration_s": 24.096
+    }
+  ],
+  "points": [
+    {
+      "track": "atc_ru",
+      "frequency_hz": null,
+      "sir_db": null,
+      "gain": 1.0,
+      "filter_seconds": 0.037912,
+      "raw": {
+        "acoustics": {
+          "relative_rmse": 0.0,
+          "reconstruction_snr_db": null,
+          "residual_tone_amplitude": null
+        },
+        "asr": {
+          "wer": 0.289,
+          "word_recall": 0.711,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 9,
+          "deletions": 4,
+          "insertions": 0,
+          "reference_words": 45
+        },
+        "transcript": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+        "asr_seconds": 1.267
+      },
+      "notch": {
+        "acoustics": {
+          "relative_rmse": 9e-08,
+          "reconstruction_snr_db": 141.1047,
+          "residual_tone_amplitude": null
+        },
+        "asr": {
+          "wer": 0.289,
+          "word_recall": 0.711,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 9,
+          "deletions": 4,
+          "insertions": 0,
+          "reference_words": 45
+        },
+        "transcript": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+        "asr_seconds": 0.611
+      },
+      "reconstruction_snr_gain_db": null,
+      "residual_tone_suppression_db": null
+    },
+    {
+      "track": "atc_ru",
+      "frequency_hz": 750.0,
+      "sir_db": 0.0,
+      "gain": 1.0,
+      "filter_seconds": 0.034893,
+      "raw": {
+        "acoustics": {
+          "relative_rmse": 1.0,
+          "reconstruction_snr_db": 0.0,
+          "residual_tone_amplitude": 0.13281287789660315
+        },
+        "asr": {
+          "wer": 0.267,
+          "word_recall": 0.733,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 8,
+          "deletions": 4,
+          "insertions": 0,
+          "reference_words": 45
+        },
+        "transcript": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+        "asr_seconds": 0.657
+      },
+      "notch": {
+        "acoustics": {
+          "relative_rmse": 0.99999999,
+          "reconstruction_snr_db": 0.0,
+          "residual_tone_amplitude": 0.13281287665191033
+        },
+        "asr": {
+          "wer": 0.267,
+          "word_recall": 0.733,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 8,
+          "deletions": 4,
+          "insertions": 0,
+          "reference_words": 45
+        },
+        "transcript": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+        "asr_seconds": 0.687
+      },
+      "reconstruction_snr_gain_db": 0.0,
+      "residual_tone_suppression_db": 0.0
+    },
+    {
+      "track": "atc_ru",
+      "frequency_hz": 750.0,
+      "sir_db": -10.0,
+      "gain": 0.7891917294856606,
+      "filter_seconds": 0.035037,
+      "raw": {
+        "acoustics": {
+          "relative_rmse": 3.16227766,
+          "reconstruction_snr_db": -10.0,
+          "residual_tone_amplitude": 0.3314535796915522
+        },
+        "asr": {
+          "wer": 0.267,
+          "word_recall": 0.733,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 8,
+          "deletions": 4,
+          "insertions": 0,
+          "reference_words": 45
+        },
+        "transcript": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+        "asr_seconds": 0.655
+      },
+      "notch": {
+        "acoustics": {
+          "relative_rmse": 0.09016881,
+          "reconstruction_snr_db": 20.8989,
+          "residual_tone_amplitude": 3.4412090598303336e-05
+        },
+        "asr": {
+          "wer": 0.289,
+          "word_recall": 0.711,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 9,
+          "deletions": 4,
+          "insertions": 0,
+          "reference_words": 45
+        },
+        "transcript": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+        "asr_seconds": 0.668
+      },
+      "reconstruction_snr_gain_db": 30.8989,
+      "residual_tone_suppression_db": 79.6742
+    },
+    {
+      "track": "atc_ru",
+      "frequency_hz": 1500.0,
+      "sir_db": 0.0,
+      "gain": 1.0,
+      "filter_seconds": 0.034675,
+      "raw": {
+        "acoustics": {
+          "relative_rmse": 1.0,
+          "reconstruction_snr_db": 0.0,
+          "residual_tone_amplitude": 0.1328128779746984
+        },
+        "asr": {
+          "wer": 0.267,
+          "word_recall": 0.733,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 8,
+          "deletions": 4,
+          "insertions": 0,
+          "reference_words": 45
+        },
+        "transcript": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+        "asr_seconds": 0.651
+      },
+      "notch": {
+        "acoustics": {
+          "relative_rmse": 0.99999999,
+          "reconstruction_snr_db": 0.0,
+          "residual_tone_amplitude": 0.1328128762417612
+        },
+        "asr": {
+          "wer": 0.267,
+          "word_recall": 0.733,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 8,
+          "deletions": 4,
+          "insertions": 0,
+          "reference_words": 45
+        },
+        "transcript": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+        "asr_seconds": 0.714
+      },
+      "reconstruction_snr_gain_db": 0.0,
+      "residual_tone_suppression_db": 0.0
+    },
+    {
+      "track": "atc_ru",
+      "frequency_hz": 1500.0,
+      "sir_db": -10.0,
+      "gain": 0.7989305611673835,
+      "filter_seconds": 0.035229,
+      "raw": {
+        "acoustics": {
+          "relative_rmse": 3.16227766,
+          "reconstruction_snr_db": -10.0,
+          "residual_tone_amplitude": 0.33554380301059644
+        },
+        "asr": {
+          "wer": 0.267,
+          "word_recall": 0.733,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 8,
+          "deletions": 4,
+          "insertions": 0,
+          "reference_words": 45
+        },
+        "transcript": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+        "asr_seconds": 0.65
+      },
+      "notch": {
+        "acoustics": {
+          "relative_rmse": 0.06604921,
+          "reconstruction_snr_db": 23.6026,
+          "residual_tone_amplitude": 0.00021598486940033686
+        },
+        "asr": {
+          "wer": 0.267,
+          "word_recall": 0.733,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 8,
+          "deletions": 4,
+          "insertions": 0,
+          "reference_words": 45
+        },
+        "transcript": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+        "asr_seconds": 0.674
+      },
+      "reconstruction_snr_gain_db": 33.6026,
+      "residual_tone_suppression_db": 63.8265
+    },
+    {
+      "track": "marine_ru",
+      "frequency_hz": null,
+      "sir_db": null,
+      "gain": 1.0,
+      "filter_seconds": 0.032756,
+      "raw": {
+        "acoustics": {
+          "relative_rmse": 0.0,
+          "reconstruction_snr_db": null,
+          "residual_tone_amplitude": null
+        },
+        "asr": {
+          "wer": 0.114,
+          "word_recall": 0.886,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 5,
+          "deletions": 0,
+          "insertions": 0,
+          "reference_words": 44
+        },
+        "transcript": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения, выход из спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+        "asr_seconds": 0.61
+      },
+      "notch": {
+        "acoustics": {
+          "relative_rmse": 9e-08,
+          "reconstruction_snr_db": 141.1028,
+          "residual_tone_amplitude": null
+        },
+        "asr": {
+          "wer": 0.114,
+          "word_recall": 0.886,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 5,
+          "deletions": 0,
+          "insertions": 0,
+          "reference_words": 44
+        },
+        "transcript": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения, выход из спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+        "asr_seconds": 0.689
+      },
+      "reconstruction_snr_gain_db": null,
+      "residual_tone_suppression_db": null
+    },
+    {
+      "track": "marine_ru",
+      "frequency_hz": 750.0,
+      "sir_db": 0.0,
+      "gain": 1.0,
+      "filter_seconds": 0.033067,
+      "raw": {
+        "acoustics": {
+          "relative_rmse": 1.0,
+          "reconstruction_snr_db": 0.0,
+          "residual_tone_amplitude": 0.13069969217060629
+        },
+        "asr": {
+          "wer": 0.114,
+          "word_recall": 0.886,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 5,
+          "deletions": 0,
+          "insertions": 0,
+          "reference_words": 44
+        },
+        "transcript": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+        "asr_seconds": 0.652
+      },
+      "notch": {
+        "acoustics": {
+          "relative_rmse": 0.99999998,
+          "reconstruction_snr_db": 0.0,
+          "residual_tone_amplitude": 0.13069968975136992
+        },
+        "asr": {
+          "wer": 0.114,
+          "word_recall": 0.886,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 5,
+          "deletions": 0,
+          "insertions": 0,
+          "reference_words": 44
+        },
+        "transcript": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+        "asr_seconds": 0.606
+      },
+      "reconstruction_snr_gain_db": 0.0,
+      "residual_tone_suppression_db": 0.0
+    },
+    {
+      "track": "marine_ru",
+      "frequency_hz": 750.0,
+      "sir_db": -10.0,
+      "gain": 0.7622029950160887,
+      "filter_seconds": 0.032759,
+      "raw": {
+        "acoustics": {
+          "relative_rmse": 3.16227766,
+          "reconstruction_snr_db": -10.0,
+          "residual_tone_amplitude": 0.3150251424110283
+        },
+        "asr": {
+          "wer": 0.136,
+          "word_recall": 0.864,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 6,
+          "deletions": 0,
+          "insertions": 0,
+          "reference_words": 44
+        },
+        "transcript": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+        "asr_seconds": 0.606
+      },
+      "notch": {
+        "acoustics": {
+          "relative_rmse": 0.11340563,
+          "reconstruction_snr_db": 18.9073,
+          "residual_tone_amplitude": 7.207797175228329e-05
+        },
+        "asr": {
+          "wer": 0.114,
+          "word_recall": 0.886,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 5,
+          "deletions": 0,
+          "insertions": 0,
+          "reference_words": 44
+        },
+        "transcript": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения, выход из спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+        "asr_seconds": 0.613
+      },
+      "reconstruction_snr_gain_db": 28.9073,
+      "residual_tone_suppression_db": 72.8109
+    },
+    {
+      "track": "marine_ru",
+      "frequency_hz": 1500.0,
+      "sir_db": 0.0,
+      "gain": 1.0,
+      "filter_seconds": 0.032631,
+      "raw": {
+        "acoustics": {
+          "relative_rmse": 1.0,
+          "reconstruction_snr_db": 0.0,
+          "residual_tone_amplitude": 0.13069969222773078
+        },
+        "asr": {
+          "wer": 0.114,
+          "word_recall": 0.886,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 5,
+          "deletions": 0,
+          "insertions": 0,
+          "reference_words": 44
+        },
+        "transcript": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого доизмещения выход из порта не рекомендован. Следующая передача через один час на этой же частоте.",
+        "asr_seconds": 0.648
+      },
+      "notch": {
+        "acoustics": {
+          "relative_rmse": 0.99999998,
+          "reconstruction_snr_db": 0.0,
+          "residual_tone_amplitude": 0.13069968948564775
+        },
+        "asr": {
+          "wer": 0.114,
+          "word_recall": 0.886,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 5,
+          "deletions": 0,
+          "insertions": 0,
+          "reference_words": 44
+        },
+        "transcript": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого доизмещения выход из порта не рекомендован. Следующая передача через один час на этой же частоте.",
+        "asr_seconds": 0.641
+      },
+      "reconstruction_snr_gain_db": 0.0,
+      "residual_tone_suppression_db": 0.0
+    },
+    {
+      "track": "marine_ru",
+      "frequency_hz": 1500.0,
+      "sir_db": -10.0,
+      "gain": 0.7475240997270356,
+      "filter_seconds": 0.033123,
+      "raw": {
+        "acoustics": {
+          "relative_rmse": 3.16227766,
+          "reconstruction_snr_db": -10.0,
+          "residual_tone_amplitude": 0.30895822666817735
+        },
+        "asr": {
+          "wer": 0.136,
+          "word_recall": 0.864,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 6,
+          "deletions": 0,
+          "insertions": 0,
+          "reference_words": 44
+        },
+        "transcript": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого доизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+        "asr_seconds": 0.645
+      },
+      "notch": {
+        "acoustics": {
+          "relative_rmse": 0.07619048,
+          "reconstruction_snr_db": 22.362,
+          "residual_tone_amplitude": 8.194977779652953e-05
+        },
+        "asr": {
+          "wer": 0.114,
+          "word_recall": 0.886,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 5,
+          "deletions": 0,
+          "insertions": 0,
+          "reference_words": 44
+        },
+        "transcript": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+        "asr_seconds": 0.62
+      },
+      "reconstruction_snr_gain_db": 32.362,
+      "residual_tone_suppression_db": 71.527
+    }
+  ],
+  "summary": [
+    {
+      "condition": "control",
+      "frequency_hz": null,
+      "sir_db": null,
+      "cases": 2,
+      "raw_relative_rmse_mean": 0.0,
+      "notch_relative_rmse_mean": 0.0,
+      "reconstruction_snr_gain_db_mean": null,
+      "residual_tone_suppression_db_mean": null,
+      "asr_pairs": 2,
+      "raw_wer_mean": 0.2015,
+      "notch_wer_mean": 0.2015,
+      "paired_wer_delta_mean": 0.0,
+      "asr_improved": 0,
+      "asr_worsened": 0
+    },
+    {
+      "condition": "tone",
+      "frequency_hz": 750.0,
+      "sir_db": -10.0,
+      "cases": 2,
+      "raw_relative_rmse_mean": 3.162278,
+      "notch_relative_rmse_mean": 0.101787,
+      "reconstruction_snr_gain_db_mean": 29.9031,
+      "residual_tone_suppression_db_mean": 76.24255,
+      "asr_pairs": 2,
+      "raw_wer_mean": 0.2015,
+      "notch_wer_mean": 0.2015,
+      "paired_wer_delta_mean": -0.0,
+      "asr_improved": 1,
+      "asr_worsened": 1
+    },
+    {
+      "condition": "tone",
+      "frequency_hz": 750.0,
+      "sir_db": 0.0,
+      "cases": 2,
+      "raw_relative_rmse_mean": 1.0,
+      "notch_relative_rmse_mean": 1.0,
+      "reconstruction_snr_gain_db_mean": 0.0,
+      "residual_tone_suppression_db_mean": 0.0,
+      "asr_pairs": 2,
+      "raw_wer_mean": 0.1905,
+      "notch_wer_mean": 0.1905,
+      "paired_wer_delta_mean": 0.0,
+      "asr_improved": 0,
+      "asr_worsened": 0
+    },
+    {
+      "condition": "tone",
+      "frequency_hz": 1500.0,
+      "sir_db": -10.0,
+      "cases": 2,
+      "raw_relative_rmse_mean": 3.162278,
+      "notch_relative_rmse_mean": 0.07112,
+      "reconstruction_snr_gain_db_mean": 32.9823,
+      "residual_tone_suppression_db_mean": 67.67675,
+      "asr_pairs": 2,
+      "raw_wer_mean": 0.2015,
+      "notch_wer_mean": 0.1905,
+      "paired_wer_delta_mean": -0.011,
+      "asr_improved": 1,
+      "asr_worsened": 0
+    },
+    {
+      "condition": "tone",
+      "frequency_hz": 1500.0,
+      "sir_db": 0.0,
+      "cases": 2,
+      "raw_relative_rmse_mean": 1.0,
+      "notch_relative_rmse_mean": 1.0,
+      "reconstruction_snr_gain_db_mean": 0.0,
+      "residual_tone_suppression_db_mean": 0.0,
+      "asr_pairs": 2,
+      "raw_wer_mean": 0.1905,
+      "notch_wer_mean": 0.1905,
+      "paired_wer_delta_mean": 0.0,
+      "asr_improved": 0,
+      "asr_worsened": 0
+    }
+  ]
+}

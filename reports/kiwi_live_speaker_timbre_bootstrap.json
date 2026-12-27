@@ -1,0 +1,710 @@
+{
+  "meta": {
+    "generated_at": "2026-12-21T19:11:41+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "kiwisdr_live_am_restore_tts",
+    "gnuradio": "3.10.12.0",
+    "ollama": "0.40.21",
+    "whisper": "small",
+    "faster_whisper": "1.2.1",
+    "ctranslate2": "4.8.1",
+    "ollama_model": "qwen2.5:7b",
+    "tts": "Windows System.Speech",
+    "sherpa_onnx": "2.0.4",
+    "speaker_embedding": "campplus_en.onnx",
+    "speaker_embedding_sha256": "98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5"
+  },
+  "receiver": "norfolk.george-smart.co.uk",
+  "port": 8073,
+  "frequency_khz": 1089,
+  "mode": "AM envelope",
+  "source": "KiwiClient stdout / PCM16 IQ",
+  "requested_s": 48.0,
+  "input_sample_rate_hz": 11999,
+  "iq_samples": 568320,
+  "iq_seconds": 47.363946995582964,
+  "output_wav": null,
+  "audio_sample_rate_hz": 24000,
+  "audio_samples": 1136700,
+  "audio_seconds": 47.3625,
+  "audio_output_gain": 0.5,
+  "audio_peak": 0.9212360382080078,
+  "first_iq_after_start_s": 1.046000000089407,
+  "first_audio_after_start_s": 1.046000000089407,
+  "iq_eof_after_start_s": 48.389999999897555,
+  "audio_before_iq_end": true,
+  "asr": {
+    "window_s": 4.0,
+    "requested_compute_type": "float16",
+    "device": "cuda",
+    "effective_compute_type": "float16",
+    "language_detection": "per window",
+    "tail_s": 0.0,
+    "windows": [
+      {
+        "sequence": 1,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 0.26500000013038516,
+        "finished_after_start_s": 5.218000000109896,
+        "before_iq_eof": true,
+        "partial": false,
+        "speech_segments": 0,
+        "error": null,
+        "queued_after_start_s": 4.952999999979511,
+        "recovery_s": null,
+        "marked_gaps": null,
+        "filled_gaps": null,
+        "text_changed": null,
+        "speech_segments_before_recovery": null,
+        "recovery_fallback": null,
+        "pcm_samples": 0,
+        "pcm_ready_after_start_s": null,
+        "pcm_ready_after_enqueue_s": null,
+        "speech_voice_spans": [],
+        "speaker_profiles_hz": null,
+        "vad_onset": null
+      },
+      {
+        "sequence": 2,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 1.343000000109896,
+        "finished_after_start_s": 10.296000000089407,
+        "before_iq_eof": true,
+        "partial": false,
+        "speech_segments": 1,
+        "error": null,
+        "queued_after_start_s": 8.952999999979511,
+        "recovery_s": 0.5319999998901039,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": false,
+        "speech_segments_before_recovery": 1,
+        "recovery_fallback": null,
+        "pcm_samples": 109908,
+        "pcm_ready_after_start_s": 10.296000000089407,
+        "pcm_ready_after_enqueue_s": 1.343000000109896,
+        "speech_voice_spans": [
+          {
+            "start_s": 0.0,
+            "end_s": 4.0,
+            "voice": "Microsoft Zira Desktop",
+            "restored_gap": false
+          }
+        ],
+        "speaker_profiles_hz": {
+          "Microsoft Zira Desktop": 285.7142857142857
+        },
+        "vad_onset": null,
+        "speaker_timbre": {
+          "pitch_roles": [
+            "Microsoft Zira Desktop"
+          ],
+          "evidence": "initial_profile",
+          "assigned_voice": "Microsoft Zira Desktop",
+          "pair_similarity": 0.36201173067092896,
+          "similarities": {}
+        }
+      },
+      {
+        "sequence": 3,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 1.281999999890104,
+        "finished_after_start_s": 14.25,
+        "before_iq_eof": true,
+        "partial": false,
+        "speech_segments": 1,
+        "error": null,
+        "queued_after_start_s": 12.968000000109896,
+        "recovery_s": 0.5620000001508743,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true,
+        "speech_segments_before_recovery": 1,
+        "recovery_fallback": null,
+        "pcm_samples": 75348,
+        "pcm_ready_after_start_s": 14.25,
+        "pcm_ready_after_enqueue_s": 1.281999999890104,
+        "speech_voice_spans": [
+          {
+            "start_s": 0.1,
+            "end_s": 3.8,
+            "voice": "Microsoft Zira Desktop",
+            "restored_gap": false
+          }
+        ],
+        "speaker_profiles_hz": {
+          "Microsoft Zira Desktop": 285.7142857142857
+        },
+        "vad_onset": null,
+        "speaker_timbre": {
+          "pitch_roles": [
+            "Microsoft Zira Desktop"
+          ],
+          "evidence": "known_profile",
+          "assigned_voice": "Microsoft Zira Desktop",
+          "pair_similarity": 0.6043283939361572,
+          "similarities": {
+            "Microsoft Zira Desktop": [
+              0.5389432907104492,
+              0.48944833874702454
+            ]
+          }
+        }
+      },
+      {
+        "sequence": 4,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 1.2340000001713634,
+        "finished_after_start_s": 18.218000000109896,
+        "before_iq_eof": true,
+        "partial": false,
+        "speech_segments": 1,
+        "error": null,
+        "queued_after_start_s": 16.983999999938533,
+        "recovery_s": 0.5779999999795109,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true,
+        "speech_segments_before_recovery": 1,
+        "recovery_fallback": null,
+        "pcm_samples": 107988,
+        "pcm_ready_after_start_s": 18.218000000109896,
+        "pcm_ready_after_enqueue_s": 1.2340000001713634,
+        "speech_voice_spans": [
+          {
+            "start_s": 0.0,
+            "end_s": 3.9,
+            "voice": "Microsoft Zira Desktop",
+            "restored_gap": false
+          }
+        ],
+        "speaker_profiles_hz": {
+          "Microsoft Zira Desktop": 285.7142857142857
+        },
+        "vad_onset": null,
+        "speaker_timbre": {
+          "pitch_roles": [
+            "Microsoft Zira Desktop"
+          ],
+          "evidence": "pitch",
+          "assigned_voice": "Microsoft Zira Desktop",
+          "pair_similarity": 0.19249621033668518,
+          "similarities": {
+            "Microsoft Zira Desktop": [
+              0.30170726776123047,
+              0.5212602615356445
+            ]
+          }
+        }
+      },
+      {
+        "sequence": 5,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 1.4059999999590218,
+        "finished_after_start_s": 22.358999999938533,
+        "before_iq_eof": true,
+        "partial": false,
+        "speech_segments": 1,
+        "error": null,
+        "queued_after_start_s": 20.95299999997951,
+        "recovery_s": 0.6559999999590218,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true,
+        "speech_segments_before_recovery": 1,
+        "recovery_fallback": null,
+        "pcm_samples": 142428,
+        "pcm_ready_after_start_s": 22.358999999938533,
+        "pcm_ready_after_enqueue_s": 1.4059999999590218,
+        "speech_voice_spans": [
+          {
+            "start_s": 0.0,
+            "end_s": 3.9,
+            "voice": "Microsoft Irina Desktop",
+            "restored_gap": false
+          }
+        ],
+        "speaker_profiles_hz": {
+          "Microsoft Zira Desktop": 285.7142857142857,
+          "Microsoft Irina Desktop": 103.23010323010323
+        },
+        "vad_onset": null,
+        "speaker_timbre": {
+          "pitch_roles": [
+            "Microsoft Irina Desktop"
+          ],
+          "evidence": "pitch_change",
+          "assigned_voice": "Microsoft Irina Desktop"
+        }
+      },
+      {
+        "sequence": 6,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 1.5159999998286366,
+        "finished_after_start_s": 26.483999999938533,
+        "before_iq_eof": true,
+        "partial": false,
+        "speech_segments": 1,
+        "error": null,
+        "queued_after_start_s": 24.968000000109896,
+        "recovery_s": 0.7029999999795109,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true,
+        "speech_segments_before_recovery": 1,
+        "recovery_fallback": null,
+        "pcm_samples": 176508,
+        "pcm_ready_after_start_s": 26.483999999938533,
+        "pcm_ready_after_enqueue_s": 1.5159999998286366,
+        "speech_voice_spans": [
+          {
+            "start_s": 0.0,
+            "end_s": 3.8,
+            "voice": "Microsoft Irina Desktop",
+            "restored_gap": false
+          }
+        ],
+        "speaker_profiles_hz": {
+          "Microsoft Zira Desktop": 285.7142857142857,
+          "Microsoft Irina Desktop": 103.23010323010323
+        },
+        "vad_onset": null,
+        "speaker_timbre": {
+          "pitch_roles": [
+            "Microsoft Irina Desktop"
+          ],
+          "evidence": "pitch_profiles",
+          "assigned_voice": "Microsoft Irina Desktop"
+        }
+      },
+      {
+        "sequence": 7,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 1.702999999979511,
+        "finished_after_start_s": 30.639999999897555,
+        "before_iq_eof": true,
+        "partial": false,
+        "speech_segments": 2,
+        "error": null,
+        "queued_after_start_s": 28.936999999918044,
+        "recovery_s": 0.9379999998491257,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true,
+        "speech_segments_before_recovery": 2,
+        "recovery_fallback": null,
+        "pcm_samples": 138816,
+        "pcm_ready_after_start_s": 30.639999999897555,
+        "pcm_ready_after_enqueue_s": 1.702999999979511,
+        "speech_voice_spans": [
+          {
+            "start_s": 0.0,
+            "end_s": 2.7,
+            "voice": "Microsoft Irina Desktop",
+            "restored_gap": false
+          },
+          {
+            "start_s": 2.8,
+            "end_s": 3.9,
+            "voice": "Microsoft Zira Desktop",
+            "restored_gap": false
+          }
+        ],
+        "speaker_profiles_hz": {
+          "Microsoft Zira Desktop": 285.7142857142857,
+          "Microsoft Irina Desktop": 103.23010323010323
+        },
+        "vad_onset": null,
+        "speaker_timbre": {
+          "pitch_roles": [
+            "Microsoft Irina Desktop",
+            "Microsoft Zira Desktop"
+          ],
+          "evidence": "pitch",
+          "assigned_voice": null
+        }
+      },
+      {
+        "sequence": 8,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 1.1409999998286366,
+        "finished_after_start_s": 34.061999999918044,
+        "before_iq_eof": true,
+        "partial": false,
+        "speech_segments": 2,
+        "error": null,
+        "queued_after_start_s": 32.92100000008941,
+        "recovery_s": 0.4529999999795109,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": false,
+        "speech_segments_before_recovery": 2,
+        "recovery_fallback": null,
+        "pcm_samples": 62748,
+        "pcm_ready_after_start_s": 34.061999999918044,
+        "pcm_ready_after_enqueue_s": 1.1409999998286366,
+        "speech_voice_spans": [
+          {
+            "start_s": 0.1,
+            "end_s": 2.3,
+            "voice": "Microsoft Zira Desktop",
+            "restored_gap": false
+          },
+          {
+            "start_s": 2.3,
+            "end_s": 3.1,
+            "voice": "Microsoft Zira Desktop",
+            "restored_gap": false
+          }
+        ],
+        "speaker_profiles_hz": {
+          "Microsoft Zira Desktop": 285.7142857142857,
+          "Microsoft Irina Desktop": 103.23010323010323
+        },
+        "vad_onset": null,
+        "speaker_timbre": {
+          "pitch_roles": [
+            "Microsoft Zira Desktop"
+          ],
+          "evidence": "pitch_profiles",
+          "assigned_voice": "Microsoft Zira Desktop"
+        }
+      },
+      {
+        "sequence": 9,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 1.702999999979511,
+        "finished_after_start_s": 38.639999999897555,
+        "before_iq_eof": true,
+        "partial": false,
+        "speech_segments": 2,
+        "error": null,
+        "queued_after_start_s": 36.936999999918044,
+        "recovery_s": 0.9690000000409782,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true,
+        "speech_segments_before_recovery": 2,
+        "recovery_fallback": null,
+        "pcm_samples": 143748,
+        "pcm_ready_after_start_s": 38.639999999897555,
+        "pcm_ready_after_enqueue_s": 1.702999999979511,
+        "speech_voice_spans": [
+          {
+            "start_s": 0.5,
+            "end_s": 1.2,
+            "voice": "Microsoft Zira Desktop",
+            "restored_gap": false
+          },
+          {
+            "start_s": 1.6,
+            "end_s": 4.0,
+            "voice": "Microsoft Zira Desktop",
+            "restored_gap": false
+          }
+        ],
+        "speaker_profiles_hz": {
+          "Microsoft Zira Desktop": 285.7142857142857,
+          "Microsoft Irina Desktop": 103.23010323010323
+        },
+        "vad_onset": null,
+        "speaker_timbre": {
+          "pitch_roles": [
+            "Microsoft Zira Desktop"
+          ],
+          "evidence": "pitch_profiles",
+          "assigned_voice": "Microsoft Zira Desktop"
+        }
+      },
+      {
+        "sequence": 10,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 1.343000000109896,
+        "finished_after_start_s": 42.29600000008941,
+        "before_iq_eof": true,
+        "partial": false,
+        "speech_segments": 1,
+        "error": null,
+        "queued_after_start_s": 40.95299999997951,
+        "recovery_s": 0.6880000000819564,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true,
+        "speech_segments_before_recovery": 1,
+        "recovery_fallback": null,
+        "pcm_samples": 149988,
+        "pcm_ready_after_start_s": 42.29600000008941,
+        "pcm_ready_after_enqueue_s": 1.343000000109896,
+        "speech_voice_spans": [
+          {
+            "start_s": 0.0,
+            "end_s": 3.8,
+            "voice": "Microsoft Irina Desktop",
+            "restored_gap": false
+          }
+        ],
+        "speaker_profiles_hz": {
+          "Microsoft Zira Desktop": 285.7142857142857,
+          "Microsoft Irina Desktop": 103.23010323010323
+        },
+        "vad_onset": null,
+        "speaker_timbre": {
+          "pitch_roles": [
+            "Microsoft Irina Desktop"
+          ],
+          "evidence": "pitch_change",
+          "assigned_voice": "Microsoft Irina Desktop"
+        }
+      },
+      {
+        "sequence": 11,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 1.3440000000409782,
+        "finished_after_start_s": 46.375,
+        "before_iq_eof": true,
+        "partial": false,
+        "speech_segments": 1,
+        "error": null,
+        "queued_after_start_s": 45.03099999995902,
+        "recovery_s": 0.6400000001303852,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true,
+        "speech_segments_before_recovery": 1,
+        "recovery_fallback": null,
+        "pcm_samples": 162828,
+        "pcm_ready_after_start_s": 46.375,
+        "pcm_ready_after_enqueue_s": 1.3440000000409782,
+        "speech_voice_spans": [
+          {
+            "start_s": 0.1,
+            "end_s": 4.0,
+            "voice": "Microsoft Irina Desktop",
+            "restored_gap": false
+          }
+        ],
+        "speaker_profiles_hz": {
+          "Microsoft Zira Desktop": 285.7142857142857,
+          "Microsoft Irina Desktop": 103.23010323010323
+        },
+        "vad_onset": null,
+        "speaker_timbre": {
+          "pitch_roles": [
+            "Microsoft Irina Desktop"
+          ],
+          "evidence": "pitch_profiles",
+          "assigned_voice": "Microsoft Irina Desktop"
+        }
+      },
+      {
+        "sequence": 12,
+        "audio_s": 3.3625,
+        "queue_s": 0.0,
+        "processing_s": 1.1410000000614673,
+        "finished_after_start_s": 49.53099999995902,
+        "before_iq_eof": false,
+        "partial": true,
+        "speech_segments": 1,
+        "error": null,
+        "queued_after_start_s": 48.389999999897555,
+        "recovery_s": 0.5150000001303852,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true,
+        "speech_segments_before_recovery": 1,
+        "recovery_fallback": null,
+        "pcm_samples": 126228,
+        "pcm_ready_after_start_s": 49.53099999995902,
+        "pcm_ready_after_enqueue_s": 1.1410000000614673,
+        "speech_voice_spans": [
+          {
+            "start_s": 0.0,
+            "end_s": 2.9,
+            "voice": "Microsoft Irina Desktop",
+            "restored_gap": false
+          }
+        ],
+        "speaker_profiles_hz": {
+          "Microsoft Zira Desktop": 285.7142857142857,
+          "Microsoft Irina Desktop": 103.23010323010323
+        },
+        "vad_onset": null,
+        "speaker_timbre": {
+          "pitch_roles": [
+            "Microsoft Irina Desktop"
+          ],
+          "evidence": "pitch_profiles",
+          "assigned_voice": "Microsoft Irina Desktop"
+        }
+      }
+    ],
+    "queue": {
+      "received_windows": 12,
+      "max_pending_windows": 3,
+      "overload_policy": "drop_oldest",
+      "pending_windows": 0,
+      "inflight_windows": 0,
+      "pending_output_blocks": 0,
+      "oldest_wait_s": 0.0,
+      "max_queue_wait_s": 0.0,
+      "dropped_windows": 0,
+      "dropped_output_blocks": 0
+    },
+    "restoration": true,
+    "tts_voice": "Microsoft Zira Desktop",
+    "second_voice": "Microsoft Irina Desktop",
+    "playback_enabled": false,
+    "dropped_window_sequences": [],
+    "unfinished_window_sequences": [],
+    "pcm_blocks_ready": 11,
+    "pcm_blocks_ready_before_iq_end": 10,
+    "pcm_blocks_fully_output": 11,
+    "pcm_block_partially_output_at_end": false,
+    "pcm_samples_generated": 1396536,
+    "pcm_samples_on_output": 1396536,
+    "pcm_seconds_generated": 58.189,
+    "pcm_seconds_on_output": 58.189,
+    "synthesized_output_peak": 0.71954345703125,
+    "first_pcm_ready_after_start_s": 10.296000000089407,
+    "first_pcm_ready_after_demod_audio_s": 9.25,
+    "first_sound_after_demod_audio_s": 9.343999999808148,
+    "first_sound_before_iq_end": true,
+    "pcm_ready_after_enqueue_s": {
+      "min": 1.1409999998286366,
+      "median": 1.343000000109896,
+      "max": 1.702999999979511
+    },
+    "final_partial_input_samples": 80700,
+    "pcm_samples_after_iq_eof": 487440,
+    "drain_after_iq_eof_s": 20.313000000081956
+  },
+  "acoustic_review": {
+    "audio_recorded": false,
+    "model": "titanet_en.onnx",
+    "model_sha256": "ad4a1802485d8b34c722d2a9d04249662f2ece5d28a7a039063ca22f515a789e",
+    "segmentation_sha256": "220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079",
+    "reference_spans": [
+      {
+        "start_s": 1.026593804359436,
+        "end_s": 12.97409439086914,
+        "speaker": 0
+      },
+      {
+        "start_s": 12.97409439086914,
+        "end_s": 19.200969696044922,
+        "speaker": 1
+      },
+      {
+        "start_s": 19.200969696044922,
+        "end_s": 30.20347023010254,
+        "speaker": 2
+      },
+      {
+        "start_s": 29.865970611572266,
+        "end_s": 31.30034637451172,
+        "speaker": 3
+      },
+      {
+        "start_s": 32.1778450012207,
+        "end_s": 47.38222122192383,
+        "speaker": 4
+      }
+    ],
+    "sample_count": 1136700
+  },
+  "boundary_review": {
+    "edges": [
+      {
+        "time_s": 8.0,
+        "reference_before": 0,
+        "reference_after": 0,
+        "reference_same": true,
+        "pitch_same": true,
+        "timbre_same": true
+      },
+      {
+        "time_s": 12.0,
+        "reference_before": 0,
+        "reference_after": 0,
+        "reference_same": true,
+        "pitch_same": true,
+        "timbre_same": true
+      },
+      {
+        "time_s": 16.0,
+        "reference_before": 1,
+        "reference_after": 1,
+        "reference_same": true,
+        "pitch_same": false,
+        "timbre_same": false
+      },
+      {
+        "time_s": 20.0,
+        "reference_before": null,
+        "reference_after": 2,
+        "reference_same": null,
+        "pitch_same": true,
+        "timbre_same": true
+      },
+      {
+        "time_s": 24.0,
+        "reference_before": 2,
+        "reference_after": 2,
+        "reference_same": true,
+        "pitch_same": true,
+        "timbre_same": true
+      },
+      {
+        "time_s": 28.0,
+        "reference_before": 2,
+        "reference_after": 2,
+        "reference_same": true,
+        "pitch_same": true,
+        "timbre_same": true
+      },
+      {
+        "time_s": 36.0,
+        "reference_before": 4,
+        "reference_after": 4,
+        "reference_same": true,
+        "pitch_same": false,
+        "timbre_same": false
+      },
+      {
+        "time_s": 40.0,
+        "reference_before": 4,
+        "reference_after": 4,
+        "reference_same": true,
+        "pitch_same": true,
+        "timbre_same": true
+      },
+      {
+        "time_s": 44.0,
+        "reference_before": 4,
+        "reference_after": 4,
+        "reference_same": true,
+        "pitch_same": true,
+        "timbre_same": true
+      }
+    ],
+    "checked_edges": 9,
+    "scored_edges": 8,
+    "pitch_agreement": 6,
+    "timbre_agreement": 6
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T16:00:31+03:00",
+    "git_commit": "4b4821e",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "baseline_commit": "4b4821e943a0cc4715d831a9706965d58e93d9f9",
+    "audio": "data/new_records/kiwi_20261224_693_moon.wav",
+    "audio_sha256": "f7515d2c61c9675c9b510cbed516f4e1a8462f3b2e10443569cb3222b8b20214",
+    "ollama": "0.40.26",
+    "ollama_model_digests": {
+      "qwen3.5:9b": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+      "qwen2.5:7b": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e"
+    },
+    "faster_whisper": "1.2.1",
+    "edge_tts": "7.4.2"
+  },
+  "attempts": [
+    {
+      "voice": "ru-RU-DmitryNeural",
+      "tts_jobs": 2,
+      "clip_seconds": null,
+      "completed_pass_1": false,
+      "mp3_written": false,
+      "after_started": false,
+      "error": "ConnectionClosedBeforeAudio",
+      "console_sha256": "64c44c8f163e96a47b5fa70e1a42fc6a97c95d046079e93df5a2c047a88ae5f2"
+    },
+    {
+      "voice": "ru-RU-SvetlanaNeural",
+      "tts_jobs": 1,
+      "clip_seconds": 15.2,
+      "completed_pass_1": true,
+      "mp3_written": false,
+      "after_started": false,
+      "error": "ConnectionClosedBeforeAudio",
+      "console_sha256": "a1a2d0ec4abc5f2132f5572123b991f138b69ae16901593a97dda3fad188d567"
+    }
+  ],
+  "changed_blocks_between_old_version_runs": {
+    "source_timeline.json": 0,
+    "restored_timeline.json": 1,
+    "translated_timeline.json": 13
+  }
+}

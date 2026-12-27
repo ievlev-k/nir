@@ -18,12 +18,17 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from nir.pipeline import (GAP_FILL_MARKER, GAP_FILL_PROMPT, RESTORE_MARKER,
-                      RESTORE_PROMPT, TRANSLATE_MARKER, TRANSLATE_PROMPT,
-                      clean_response, cyrillic_ratio, extract_after_marker,
-                      foreign_cyrillic_stats, looks_like_russian,
-                      normalize_for_compare, ollama_chat, parse_llm_timeline,
-                      strip_label_preamble)
+from nir.llm import clean_response, extract_after_marker, ollama_chat, strip_label_preamble
+from nir.prompts import (
+    GAP_FILL_MARKER,
+    GAP_FILL_PROMPT,
+    RESTORE_MARKER,
+    RESTORE_PROMPT,
+    TRANSLATE_MARKER,
+    TRANSLATE_PROMPT,
+)
+from nir.timeline import normalize_for_compare, parse_llm_timeline
+from nir.translation import cyrillic_ratio, foreign_cyrillic_stats, looks_like_russian
 from nir.runmeta import ollama_version, run_meta
 
 

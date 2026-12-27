@@ -1,0 +1,1149 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T19:10:19+03:00",
+    "git_commit": "4b4821e",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "kiwi_radio_stream_windows_and_score_lists",
+    "gnuradio": "3.10.12.0",
+    "ollama": "0.40.26",
+    "ollama_model": "qwen3.5:9b",
+    "whisper": "small",
+    "compute_type": "float16",
+    "tts": "Silero v5_6_ru",
+    "silero": {
+      "speakers": [
+        "aidar",
+        "baya",
+        "kseniya",
+        "eugene",
+        "xenia"
+      ],
+      "torch": "2.12.0+cpu",
+      "python": "3.10.19",
+      "model": "v5_6_ru",
+      "sha256": "04cc9b1d08ce38bcaa9d02c488d80d3e6806d17f7eaa7c95982f36a3cbf50b2e"
+    }
+  },
+  "source": {
+    "frequency_khz": 1089.0,
+    "iq_samples": 816640,
+    "iq_rate": 11999,
+    "duration_s": 68.05900491707642,
+    "file": "data/kiwi_iq/kiwi_20261224_1089_sports_iq.wav",
+    "sha256": "5a640774b563772342386dec3244400ba74caea359f0a41dfc8bcc793e9d2788"
+  },
+  "protocol": {
+    "input": "Same saved IQ replayed via KiwiClient-compatible stdout paced at source rate. GNU Radio Companion generated graph. Audio Sink replaced with WAV, speakers not measured.",
+    "repeats_per_case": 1,
+    "old": "Auto language, one translation candidate. Old 4 s and 8 s selected by passing chunk_sec to WhisperWindows.",
+    "final": "English fixed, long ASR prefix recheck, no guessed isolated initial gap, translation with up to 32 previous source words and one conditional retry. Name list processing tested separately.",
+    "first_pcm_estimate_s": "First PCM offered to GNU Radio, measured from first input window enqueue minus its duration. Excludes startup, tuning and audio device.",
+    "estimated_playback_wait_s": "Simulated time waiting for the next PCM block after playback starts at first ready time, 24000 samples/s. No speaker or driver measurements.",
+    "quiet_gaps_over_500ms_s": "Interior stretches below -40 dBFS longer than 0.5 s in concatenated output WAV, independent of packet wait.",
+    "limitations": "Different broadcast from user log. No reference transcript. No semantic, WER or speaker accuracy claims. Qwen may change text or invent facts. Timing varies by run."
+  },
+  "log_examples": {
+    "input": "Four English strings transcribed from user log. Source for translation only. No original audio, no Whisper or restoration. One speech block per window. Missing window 7 resets context.",
+    "original_accepted": 0,
+    "original": {
+      "meta": {
+        "generated_at": "2026-12-26T19:01:34+03:00",
+        "git_commit": "4b4821e",
+        "git_branch": "check_new_ideas",
+        "git_dirty": true,
+        "python": "3.12.9",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "ollama": "0.40.26",
+        "model": "qwen3.5:9b"
+      },
+      "windows": [
+        {
+          "sequence": 5,
+          "source": "Gateshead 2, Carlisle 1, Harrogate 1, Halifax 0, Harlepool 3",
+          "candidates": [
+            "Гейтсхед 2, Карлайл 1, Харрогет 1, Халифакс 0, Харлпул 3"
+          ],
+          "output": "Gateshead 2, Carlisle 1, Harrogate 1, Halifax 0, Harlepool 3",
+          "accepted": false,
+          "details": null,
+          "original_check": [
+            {
+              "common_words": false,
+              "cyrillic": 1.0
+            }
+          ]
+        },
+        {
+          "sequence": 6,
+          "source": "Boston 1, Kidderminster 0, Forest Green 2, Scunthorne 0, Cheltenham 0.",
+          "candidates": [
+            "Бостон — один, Киддерминстер — ноль, Форест Грин — два, Сканторн — ноль, Челтенхэм — ноль."
+          ],
+          "output": "Boston 1, Kidderminster 0, Forest Green 2, Scunthorne 0, Cheltenham 0.",
+          "accepted": false,
+          "details": null,
+          "original_check": [
+            {
+              "common_words": false,
+              "cyrillic": 1.0
+            }
+          ]
+        },
+        {
+          "sequence": 8,
+          "source": "Nail, Sutton United Nail, Scottish Premiership, Celtic Nail, Motherwell Nail.",
+          "candidates": [
+            "Нэйл, «Саттон Юнайтед», Нэйл, шотландская Премьер-лига, «Селтик», Нэйл, «Мотервелл», Нэйл."
+          ],
+          "output": "Nail, Sutton United Nail, Scottish Premiership, Celtic Nail, Motherwell Nail.",
+          "accepted": false,
+          "details": null,
+          "original_check": [
+            {
+              "common_words": false,
+              "cyrillic": 1.0
+            }
+          ]
+        },
+        {
+          "sequence": 9,
+          "source": "Dundee vs St. Mirren 1, Falkirk 0, Dundee United 1.",
+          "candidates": [
+            "Данди против «Ст-Миррен» — один, «Фалкirk» — ноль, «Данди Юнайтед» — один."
+          ],
+          "output": "Dundee vs St. Mirren 1, Falkirk 0, Dundee United 1.",
+          "accepted": false,
+          "details": null,
+          "original_check": [
+            {
+              "common_words": false,
+              "cyrillic": 0.94
+            }
+          ]
+        }
+      ]
+    },
+    "updated_accepted": 4,
+    "updated": {
+      "meta": {
+        "generated_at": "2026-12-26T19:10:15+03:00",
+        "git_commit": "4b4821e",
+        "git_branch": "check_new_ideas",
+        "git_dirty": true,
+        "python": "3.12.9",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "ollama": "0.40.26",
+        "model": "qwen3.5:9b"
+      },
+      "windows": [
+        {
+          "sequence": 5,
+          "source": "Gateshead 2, Carlisle 1, Harrogate 1, Halifax 0, Harlepool 3",
+          "candidates": [
+            "Гейтсхед, Карлайл, Харрогет, Халифакс, Харлпул"
+          ],
+          "output": "Гейтсхед 2, Карлайл 1, Харрогет 1, Халифакс 0, Харлпул 3",
+          "accepted": true,
+          "details": {
+            "name_lists": [
+              0
+            ],
+            "with_context": false,
+            "rejections": [],
+            "elapsed_s": 1.1089999999967404
+          },
+          "original_check": [
+            {
+              "common_words": false,
+              "cyrillic": 1.0
+            }
+          ],
+          "pcm_samples": 102900,
+          "skipped": []
+        },
+        {
+          "sequence": 6,
+          "source": "Boston 1, Kidderminster 0, Forest Green 2, Scunthorne 0, Cheltenham 0.",
+          "candidates": [
+            "Бостон, Киддерминстер, Форест Грин, Сканторн, Челтнем"
+          ],
+          "output": "Бостон 1, Киддерминстер 0, Форест Грин 2, Сканторн 0, Челтнем 0",
+          "accepted": true,
+          "details": {
+            "name_lists": [
+              0
+            ],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 0.9060000000026776
+          },
+          "original_check": [
+            {
+              "common_words": false,
+              "cyrillic": 1.0
+            }
+          ],
+          "pcm_samples": 111600,
+          "skipped": []
+        },
+        {
+          "sequence": 8,
+          "source": "Nail, Sutton United Nail, Scottish Premiership, Celtic Nail, Motherwell Nail.",
+          "candidates": [
+            "Нэйл, Саттон Юнайтед Нэйл, Шотландская Премьер-лига, Селтик Нэйл, Мотервелл Нэйл"
+          ],
+          "output": "Нэйл, Саттон Юнайтед Нэйл, Шотландская Премьер-лига, Селтик Нэйл, Мотервелл Нэйл",
+          "accepted": true,
+          "details": {
+            "name_lists": [
+              0
+            ],
+            "with_context": false,
+            "rejections": [],
+            "elapsed_s": 1.1569999999992433
+          },
+          "original_check": [
+            {
+              "common_words": false,
+              "cyrillic": 1.0
+            }
+          ],
+          "pcm_samples": 127500,
+          "skipped": []
+        },
+        {
+          "sequence": 9,
+          "source": "Dundee vs St. Mirren 1, Falkirk 0, Dundee United 1.",
+          "candidates": [
+            "Данди против Ст-Миррен, Фалкirk, Данди Юнайтед"
+          ],
+          "output": "Данди против Ст-Миррен 1, Фалкирк 0, Данди Юнайтед 1",
+          "accepted": true,
+          "details": {
+            "name_lists": [
+              0
+            ],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 0.8589999999967404
+          },
+          "original_check": [
+            {
+              "common_words": false,
+              "cyrillic": 0.9210526315789473
+            }
+          ],
+          "pcm_samples": 92400,
+          "skipped": []
+        }
+      ]
+    },
+    "updated_synthesized": 4,
+    "same_digits_by_position": true
+  },
+  "cases": [
+    {
+      "case": "old4",
+      "generated_at": "2026-12-26T19:02:46+03:00",
+      "chunk_s": 4,
+      "asr_language": "auto",
+      "received": 18,
+      "dropped": 0,
+      "speech_windows": 17,
+      "accepted": 17,
+      "synthesized": 17,
+      "speech_without_pcm": [],
+      "tts_skipped": 0,
+      "first_pcm_estimate_s": 7.593,
+      "estimated_playback_wait_s": 0,
+      "speech_duration_s": 89.6125,
+      "quiet_gaps_over_500ms_s": [
+        0.69
+      ],
+      "pcm_samples": 2150700,
+      "prefix_retries": [],
+      "windows": [
+        {
+          "language": "en",
+          "sequence": 1,
+          "audio_samples": 96000,
+          "whisper": "[...] to be safe [...] sport [...] morning",
+          "restored": "to be safe sport morning",
+          "translation_accepted": true,
+          "output": "Чтобы быть в безопасности, спорт, утро.",
+          "pcm_samples": 64800,
+          "ready_from_first_window_origin_s": 7.593,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 2,
+          "audio_samples": 96000,
+          "whisper": "[...] you're listening to Talk [...] Breakfast, it's Christmas Eve, it's a minute after eight.",
+          "restored": "Welcome you're listening to Talk Breakfast, it's Christmas Eve, it's a minute after eight.",
+          "translation_accepted": true,
+          "output": "Добро пожаловать, вы слушаете «Разговор на завтрак», сегодня Рождественская ночь, сейчас одна минута после восьми.",
+          "pcm_samples": 144600,
+          "ready_from_first_window_origin_s": 9.968,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 3,
+          "audio_samples": 96000,
+          "whisper": "[...] Clayton with the sports news [...] the chatting hair during the breaks is\nridiculous",
+          "restored": "Clayton with the sports news the chatting hair during the breaks is\nridiculous",
+          "translation_accepted": true,
+          "output": "Клейтон с новостями спорта, болтовня во время перерывов\nабсолютно безумна",
+          "pcm_samples": 123000,
+          "ready_from_first_window_origin_s": 14.515,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 4,
+          "audio_samples": 96000,
+          "whisper": "Thank you, Siobhan. Good morning.\nWith just a week until the January transfer window, how...",
+          "restored": "Thank you, Siobhan. Good morning.\nWith just a week until the January transfer window, how",
+          "translation_accepted": true,
+          "output": "Спасибо, Сиван. Доброе утро.\nУчитывая, что до январского трансферного окна осталось всего неделя, как",
+          "pcm_samples": 178500,
+          "ready_from_first_window_origin_s": 18.562,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 5,
+          "audio_samples": 96000,
+          "whisper": "[...] much do Manchester United have to spend to get out of trouble?",
+          "restored": "How much do Manchester United have to spend to get out of trouble?",
+          "translation_accepted": true,
+          "output": "Сколько «Манчестер Юнайтед» должен потратить, чтобы выбраться из беды?",
+          "pcm_samples": 98700,
+          "ready_from_first_window_origin_s": 21.672,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 6,
+          "audio_samples": 96000,
+          "whisper": "they'll have a budget of 50 million pounds, but [...] Ben Jacobs says it...",
+          "restored": "they'll have a budget of 50 million pounds, but as Ben Jacobs says it...",
+          "translation_accepted": true,
+          "output": "у них будет бюджет в 50 миллионов фунтов, но, как говорит Бен Джейкобс,",
+          "pcm_samples": 118200,
+          "ready_from_first_window_origin_s": 25.828,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 7,
+          "audio_samples": 96000,
+          "whisper": "[...] actually be more.\nManchester United, available right now, have got in [...]",
+          "restored": "they actually be more.\nManchester United, available right now, have got in the market",
+          "translation_accepted": true,
+          "output": "они на самом деле могут быть больше.\nМанчестер Юнайтед, доступные прямо сейчас, вышли на рынок",
+          "pcm_samples": 159000,
+          "ready_from_first_window_origin_s": 30.547,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 8,
+          "audio_samples": 96000,
+          "whisper": "That's [...] million and in theory that could be spent on transfers.",
+          "restored": "That's one hundred million and in theory that could be spent on transfers.",
+          "translation_accepted": true,
+          "output": "Это сто миллионов, и теоретически их можно потратить на трансферы.",
+          "pcm_samples": 112200,
+          "ready_from_first_window_origin_s": 33.515,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 9,
+          "audio_samples": 96000,
+          "whisper": "So for the right target, particularly defensive reinforcements, they might",
+          "restored": "So for the right target, particularly defensive reinforcements, they might",
+          "translation_accepted": true,
+          "output": "Так что для правильной цели, особенно оборонительные подкрепления, они могут",
+          "pcm_samples": 115800,
+          "ready_from_first_window_origin_s": 37.718,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "cy",
+          "sequence": 10,
+          "audio_samples": 96000,
+          "whisper": "[...] 'r bwysig [...] 'r bwysig [...] 'r bwysig [...] 'r [...] miliwn [...] 'r [...] [...] 'r [...] miliwn [...] 'r bwysig.",
+          "restored": "'r bwysig 'r bwysig 'r bwysig 'r miliwn 'r miliwn miliwn 'r bwysig",
+          "translation_accepted": true,
+          "output": "Это важно, это важно, это важно, это миллионы, это миллионы миллионы, это важно",
+          "pcm_samples": 137400,
+          "ready_from_first_window_origin_s": 42.172,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 11,
+          "audio_samples": 96000,
+          "whisper": "[...] as Senna Lomond says Sunday's game with Forrest may just be one of the [...] -",
+          "restored": "as Senna Lomond says Sunday's game with Forrest may just be one of the highlights -",
+          "translation_accepted": true,
+          "output": "Как говорит Сэнна Ломонд, сегодняшняя игра с Форрестом может стать одним из главных событий —",
+          "pcm_samples": 143400,
+          "ready_from_first_window_origin_s": 45.937,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 12,
+          "audio_samples": 96000,
+          "whisper": "[...] of the players careers. Olly Robinson suggested that England's bowling",
+          "restored": "end of the players careers. Olly Robinson suggested that England's bowling",
+          "translation_accepted": true,
+          "output": "конец карьеры игроков. Олли Робинсон предложил, что бросить бовлинг Англии",
+          "pcm_samples": 131100,
+          "ready_from_first_window_origin_s": 49.781,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 13,
+          "audio_samples": 96000,
+          "whisper": "is actually better without Ben Stokes, he suggests that they have a better balance.",
+          "restored": "is actually better without Ben Stokes, he suggests that they have a better balance.",
+          "translation_accepted": true,
+          "output": "на самом деле лучше без Бена Стокса, он предполагает, что у них более сбалансированная команда.",
+          "pcm_samples": 152400,
+          "ready_from_first_window_origin_s": 53.953,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 14,
+          "audio_samples": 96000,
+          "whisper": "since his retirement, Robinson's also just been ranked as the number one test baller in\nthe world.",
+          "restored": "since his retirement, Robinson's also just been ranked as the number one test batter in\nthe world.",
+          "translation_accepted": true,
+          "output": "с тех пор как он ушел на пенсию, Робинсон также был признан лучшим бэттером в тестовых матчах\nв мире.",
+          "pcm_samples": 163200,
+          "ready_from_first_window_origin_s": 58.64,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 15,
+          "audio_samples": 96000,
+          "whisper": "[...] be Christmas number one as cheesy as that sounds is...",
+          "restored": "to be Christmas number one as cheesy as that sounds is...",
+          "translation_accepted": true,
+          "output": "быть номером один на Рождество, насколько это звучит пошло, это...",
+          "pcm_samples": 102600,
+          "ready_from_first_window_origin_s": 61.5,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 16,
+          "audio_samples": 96000,
+          "whisper": "It's like [...] the icing on the cake. I know the work's not finished",
+          "restored": "It's like just the icing on the cake. I know the work's not finished",
+          "translation_accepted": true,
+          "output": "Это просто верхушка айсберга. Я знаю, что работа ещё не завершена.",
+          "pcm_samples": 130500,
+          "ready_from_first_window_origin_s": 65.797,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 17,
+          "audio_samples": 96000,
+          "whisper": "I know there's a lot more to come and a lot more to do, but...",
+          "restored": "I know there's a lot more to come and a lot more to do, but...",
+          "translation_accepted": true,
+          "output": "Я знаю, что предстоит ещё много и многое, но...",
+          "pcm_samples": 75300,
+          "ready_from_first_window_origin_s": 69.64,
+          "estimated_starvation_s": 0
+        },
+        {
+          "sequence": 18,
+          "audio_samples": 1415,
+          "whisper": "",
+          "restored": "",
+          "output": "",
+          "pcm_samples": 0
+        }
+      ]
+    },
+    {
+      "case": "old8",
+      "generated_at": "2026-12-26T19:04:00+03:00",
+      "chunk_s": 8,
+      "asr_language": "auto",
+      "received": 9,
+      "dropped": 0,
+      "speech_windows": 9,
+      "accepted": 8,
+      "synthesized": 8,
+      "speech_without_pcm": [
+        2
+      ],
+      "tts_skipped": 4,
+      "first_pcm_estimate_s": 12.64,
+      "estimated_playback_wait_s": 10.756,
+      "speech_duration_s": 77.875,
+      "quiet_gaps_over_500ms_s": [],
+      "pcm_samples": 1869000,
+      "prefix_retries": [],
+      "windows": [
+        {
+          "language": "en",
+          "sequence": 1,
+          "audio_samples": 192000,
+          "whisper": "[[ПРОПУСК 5.2с]]\nIt's Christmas Eve, it's a minute after eight.",
+          "restored": "Over, reporting position and heading steady.\nIt's Christmas Eve, it's a minute after eight.",
+          "translation_accepted": true,
+          "output": "Готово, сообщаю позицию и курс устойчивый.\nСегодня Рождество, сейчас минут за восемь.",
+          "pcm_samples": 137100,
+          "ready_from_first_window_origin_s": 12.64,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 2,
+          "audio_samples": 192000,
+          "whisper": "[...] Tom Clayton with the sports news [...] the chatting [...] during the\nbreaks is ridiculous thank you [...] good morning with\njust a week until the\nJanuary transfer window how",
+          "restored": "Tom Clayton with the sports news, the chatting during the\nbreaks is ridiculous thank you, good morning with\njust a week until the\nJanuary transfer window how",
+          "translation_accepted": false,
+          "output": "Tom Clayton with the sports news, the chatting during the\nbreaks is ridiculous thank you, good morning with\njust a week until the\nJanuary transfer window how",
+          "tts_skipped_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "pcm_samples": 0
+        },
+        {
+          "language": "en",
+          "sequence": 3,
+          "audio_samples": 192000,
+          "whisper": "[...] much do Manchester United\nhave to spend to get out of trouble?\nSome suggested they'll have a budget of £50 million, but [...] [...] [...] Jacobs has\n[...]",
+          "restored": "How much do Manchester United\nhave to spend to get out of trouble?\nSome suggested they'll have a budget of £50 million, but Mike Jacobs has\nalready said he wants to spend less",
+          "translation_accepted": true,
+          "output": "Сколько Манчестер Юнайтед\nдолжны потратить, чтобы выбраться из беды?\nНекоторые предложили, что у них будет бюджет в 50 миллионов фунтов, но Майк Джейкобс\nуже сказал, что хочет потратить меньше",
+          "pcm_samples": 294300,
+          "ready_from_first_window_origin_s": 29.109,
+          "estimated_starvation_s": 10.756
+        },
+        {
+          "language": "en",
+          "sequence": 4,
+          "audio_samples": 192000,
+          "whisper": "[...] actually be more.\nManchester United available right now have\ngot in excess of [...] million and in theory\nthat could be spent on transfers.",
+          "restored": "they actually be more.\nManchester United available right now have\ngot in excess of 50 million and in theory\nthat could be spent on transfers.",
+          "translation_accepted": true,
+          "output": "они на самом деле могут быть больше\nМанчестер Юнайтед, доступные прямо сейчас имеют\nсумму более 50 миллионов и теоретически\nэти средства могут быть потрачены на трансферы",
+          "pcm_samples": 268200,
+          "ready_from_first_window_origin_s": 36.594,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 5,
+          "audio_samples": 192000,
+          "whisper": "So for the right target, particularly defensive\nreinforcements, they might push the boat out\na bit further than this 50 million number that some [...] [...]",
+          "restored": "So for the right target, particularly defensive\nreinforcements, they might push the boat out\na bit further than this 50 million number that some people have suggested",
+          "translation_accepted": true,
+          "output": "Так что для правильной цели, особенно в обороне\nподкрепления они могут перестараться\nчуть больше, чем эта цифра в 50 миллионов, которую предложили некоторые люди",
+          "pcm_samples": 243000,
+          "ready_from_first_window_origin_s": 44.094,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 6,
+          "audio_samples": 192000,
+          "whisper": "[...] as Senna Lomond says Sunday's game with Forrest may just be one of the biggest\ngames of the players' careers, Olly Robinson suggested that England's bowling [...]",
+          "restored": "as Senna Lomond says Sunday's game with Forrest may just be one of the biggest\ngames of the players' careers, Olly Robinson suggested that England's bowling",
+          "translation_accepted": true,
+          "output": "Как говорит Сэнна Ломонд, воскресный матч с Форрестом может стать одним из самых важных\nматчей в карьере игроков, Олли Робинсон предложил, что бовлинг Англии",
+          "pcm_samples": 247500,
+          "ready_from_first_window_origin_s": 51.594,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 7,
+          "audio_samples": 192000,
+          "whisper": "[...] is actually better without Ben Stokes. He suggests that they have a better balance\nsince his retirement. Robinson's also just been ranked as the number one test bowler in\nthe world.",
+          "restored": "England is actually better without Ben Stokes. He suggests that they have a better balance\nsince his retirement. Robinson's also just been ranked as the number one test bowler in\nthe world.",
+          "translation_accepted": true,
+          "output": "Англия на самом деле лучше без Бена Стокса. Он предполагает, что у них появился лучший баланс\nпосле его ухода из спорта. Робинсон также только что был признан лучшим бовлером в мире\nпо версии тестовой серии.",
+          "pcm_samples": 343200,
+          "ready_from_first_window_origin_s": 60.672,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 8,
+          "audio_samples": 192000,
+          "whisper": "[...] be Christmas number one, as cheesy as that sounds, it's like [...] [...] the icing on the cake.\nI know the work's not finished.",
+          "restored": "to be Christmas number one, as cheesy as that sounds, it's like nothing short of the icing on the cake.\nI know the work's not finished.",
+          "translation_accepted": true,
+          "output": "стать номером один в рождественском чарте, насколько это звучит пошло, но это как ничто иное, как верхушка торта.\nЯ знаю, что работа ещё не завершена.",
+          "pcm_samples": 241500,
+          "ready_from_first_window_origin_s": 67.422,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 9,
+          "audio_samples": 97415,
+          "whisper": "I know there's a lot more to come and a lot more to do but...",
+          "restored": "I know there's a lot more to come and a lot more to do but...",
+          "translation_accepted": true,
+          "output": "Я знаю, что предстоит ещё много и многое нужно сделать, но...",
+          "pcm_samples": 94200,
+          "ready_from_first_window_origin_s": 69.953,
+          "estimated_starvation_s": 0
+        }
+      ]
+    },
+    {
+      "case": "final4",
+      "generated_at": "2026-12-26T19:10:03+03:00",
+      "chunk_s": 4,
+      "asr_language": "en",
+      "received": 18,
+      "dropped": 0,
+      "speech_windows": 17,
+      "accepted": 17,
+      "synthesized": 17,
+      "speech_without_pcm": [],
+      "tts_skipped": 0,
+      "first_pcm_estimate_s": 7.343,
+      "estimated_playback_wait_s": 0.691,
+      "speech_duration_s": 90.6,
+      "quiet_gaps_over_500ms_s": [
+        0.76
+      ],
+      "pcm_samples": 2174400,
+      "prefix_retries": [],
+      "windows": [
+        {
+          "language": "en",
+          "sequence": 1,
+          "audio_samples": 96000,
+          "whisper": "[...] to be safe [...] sport [...] morning",
+          "restored": "to be safe sport morning",
+          "translation": {
+            "name_lists": [],
+            "with_context": false,
+            "rejections": [],
+            "elapsed_s": 0.6399999999994179
+          },
+          "translation_accepted": true,
+          "output": "Чтобы быть в безопасности, спорт, утро.",
+          "pcm_samples": 64800,
+          "ready_from_first_window_origin_s": 7.343,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 2,
+          "audio_samples": 96000,
+          "whisper": "[...] you're listening to Talk [...] Breakfast, it's Christmas Eve, it's a minute after eight.",
+          "restored": "Welcome you're listening to Talk Breakfast, it's Christmas Eve, it's a minute after eight.",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [
+              "language_check"
+            ],
+            "elapsed_s": 1.7969999999986612
+          },
+          "translation_accepted": true,
+          "output": "Добро пожаловать, вы слушаете Talk Breakfast, это Рождественская ночь, сейчас одна минута после восьми.",
+          "pcm_samples": 123300,
+          "ready_from_first_window_origin_s": 10.734,
+          "estimated_starvation_s": 0.691
+        },
+        {
+          "language": "en",
+          "sequence": 3,
+          "audio_samples": 96000,
+          "whisper": "[...] Clayton with the sports news [...] the chatting hair during the breaks is\nridiculous",
+          "restored": "Clayton with the sports news the chatting hair during the breaks is\nridiculous",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.0619999999980791
+          },
+          "translation_accepted": true,
+          "output": "Клейтон с новостями спорта, разговоры в перерывах\nабсолютно безумны",
+          "pcm_samples": 115200,
+          "ready_from_first_window_origin_s": 14.187,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 4,
+          "audio_samples": 96000,
+          "whisper": "Thank you, Siobhan. Good morning.\nWith just a week until the January transfer window, how...",
+          "restored": "Thank you, Siobhan. Good morning.\nWith just a week until the January transfer window, how",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.125
+          },
+          "translation_accepted": true,
+          "output": "Спасибо, Сибан. Доброе утро.\nУже через неделю откроется январский трансферный рынок, как",
+          "pcm_samples": 159000,
+          "ready_from_first_window_origin_s": 18.484,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 5,
+          "audio_samples": 96000,
+          "whisper": "[...] much do Manchester United have to spend to get out of trouble?",
+          "restored": "How much do Manchester United have to spend to get out of trouble?",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 0.875
+          },
+          "translation_accepted": true,
+          "output": "Сколько «Манчестер Юнайтед» должны потратить, чтобы выбраться из беды?",
+          "pcm_samples": 97800,
+          "ready_from_first_window_origin_s": 21.64,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 6,
+          "audio_samples": 96000,
+          "whisper": "they'll have a budget of 50 million pounds, but [...] Ben Jacobs says it...",
+          "restored": "they'll have a budget of 50 million pounds, but as Ben Jacobs says it...",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 0.8440000000045984
+          },
+          "translation_accepted": true,
+          "output": "У них будет бюджет в 50 миллионов фунтов, но как говорит Бен Якобс...",
+          "pcm_samples": 113100,
+          "ready_from_first_window_origin_s": 25.859,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 7,
+          "audio_samples": 96000,
+          "whisper": "[...] actually be more.\nManchester United, available right now, have got in [...]",
+          "restored": "actually be more.\nManchester United, available right now, have got in",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.4060000000026776
+          },
+          "translation_accepted": true,
+          "output": "на самом деле быть больше.\nМанчестер Юнайтед, доступные прямо сейчас, получили",
+          "pcm_samples": 135600,
+          "ready_from_first_window_origin_s": 30.812,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 8,
+          "audio_samples": 96000,
+          "whisper": "That's [...] million and in theory that could be spent on transfers.",
+          "restored": "That's one million and in theory that could be spent on transfers.",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.375
+          },
+          "translation_accepted": true,
+          "output": "Это миллион фунтов, и теоретически эти средства можно потратить на трансферы.",
+          "pcm_samples": 129600,
+          "ready_from_first_window_origin_s": 34.375,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 9,
+          "audio_samples": 96000,
+          "whisper": "So for the right target, particularly defensive reinforcements, they might",
+          "restored": "So for the right target, particularly defensive reinforcements, they might",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.25
+          },
+          "translation_accepted": true,
+          "output": "Так что для подходящей цели, особенно в плане защитных подкреплений, они могли бы",
+          "pcm_samples": 124200,
+          "ready_from_first_window_origin_s": 38.765,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 10,
+          "audio_samples": 96000,
+          "whisper": "[...] push the boat out a bit further than this 50 million number that some [...] [...]",
+          "restored": "push the boat out a bit further than this 50 million number that some people think is enough",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.1880000000019209
+          },
+          "translation_accepted": true,
+          "output": "продвинуться чуть дальше, чем на эту сумму в 50 миллионов, которую некоторые считают достаточной",
+          "pcm_samples": 149400,
+          "ready_from_first_window_origin_s": 42.547,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 11,
+          "audio_samples": 96000,
+          "whisper": "[...] as Senna Lomond says Sunday's game with Forrest may just be one of the [...] -",
+          "restored": "as Senna Lomond says Sunday's game with Forrest may just be one of the highlights -",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 0.9840000000040163
+          },
+          "translation_accepted": true,
+          "output": "Как говорит Сенна Лонмон, сегодняшняя игра с Форрестом может стать одним из главных событий —",
+          "pcm_samples": 144600,
+          "ready_from_first_window_origin_s": 46.375,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 12,
+          "audio_samples": 96000,
+          "whisper": "[...] of the players careers. Olly Robinson suggested that England's bowling",
+          "restored": "end of the players careers. Olly Robinson suggested that England's bowling",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.0319999999992433
+          },
+          "translation_accepted": true,
+          "output": "конец карьеры игроков. Олли Робинсон предложил, что бросок Англии может быть одним из главных моментов -",
+          "pcm_samples": 170100,
+          "ready_from_first_window_origin_s": 50.015,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 13,
+          "audio_samples": 96000,
+          "whisper": "is actually better without Ben Stokes, he suggests that they have a better balance.",
+          "restored": "is actually better without Ben Stokes, he suggests that they have a better balance.",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 0.9220000000059372
+          },
+          "translation_accepted": true,
+          "output": "на самом деле лучше без Бена Стокса, он предполагает, что у них более сбалансированная игра.",
+          "pcm_samples": 147300,
+          "ready_from_first_window_origin_s": 53.937,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 14,
+          "audio_samples": 96000,
+          "whisper": "since his retirement, Robinson's also just been ranked as the number one test baller in\nthe world.",
+          "restored": "since his retirement, Robinson's also just been ranked as the number one test batter in\nthe world.",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.375
+          },
+          "translation_accepted": true,
+          "output": "с тех пор как он ушел на пенсию, Робинсон также был признан лучшим бэттером в тестовом крикете\nв мире.",
+          "pcm_samples": 162900,
+          "ready_from_first_window_origin_s": 58.765,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 15,
+          "audio_samples": 96000,
+          "whisper": "[...] be Christmas number one as cheesy as that sounds is...",
+          "restored": "be Christmas number one as cheesy as that sounds is",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 0.8589999999967404
+          },
+          "translation_accepted": true,
+          "output": "быть Рождественским номером один, насколько это звучит безвкусно",
+          "pcm_samples": 100500,
+          "ready_from_first_window_origin_s": 61.734,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 16,
+          "audio_samples": 96000,
+          "whisper": "It's like [...] the icing on the cake. I know the work's not finished",
+          "restored": "It's like just the icing on the cake. I know the work's not finished",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 0.8590000000040163
+          },
+          "translation_accepted": true,
+          "output": "Это как просто верхний слой торта. Я знаю, что работа ещё не завершена.",
+          "pcm_samples": 132900,
+          "ready_from_first_window_origin_s": 66.062,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 17,
+          "audio_samples": 96000,
+          "whisper": "I know there's a lot more to come and a lot more to do, but...",
+          "restored": "I know there's a lot more to come and a lot more to do, but...",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 0.7339999999967404
+          },
+          "translation_accepted": true,
+          "output": "Я знаю, что предстоит ещё много нового и ещё много работы, но...",
+          "pcm_samples": 104100,
+          "ready_from_first_window_origin_s": 69.718,
+          "estimated_starvation_s": 0
+        },
+        {
+          "sequence": 18,
+          "audio_samples": 1415,
+          "whisper": "",
+          "restored": "",
+          "output": "",
+          "pcm_samples": 0
+        }
+      ]
+    },
+    {
+      "case": "final8",
+      "generated_at": "2026-12-26T19:08:51+03:00",
+      "chunk_s": 8,
+      "asr_language": "en",
+      "received": 9,
+      "dropped": 0,
+      "speech_windows": 9,
+      "accepted": 9,
+      "synthesized": 9,
+      "speech_without_pcm": [],
+      "tts_skipped": 0,
+      "first_pcm_estimate_s": 14.187,
+      "estimated_playback_wait_s": 0,
+      "speech_duration_s": 76.575,
+      "quiet_gaps_over_500ms_s": [],
+      "pcm_samples": 1837800,
+      "prefix_retries": [
+        {
+          "sequence": 1,
+          "duration_s": 5.24,
+          "segments": 2
+        }
+      ],
+      "windows": [
+        {
+          "language": "en",
+          "sequence": 1,
+          "audio_samples": 192000,
+          "whisper": "[...] to be [...] [...] talk, sport.\nGood morning, you're listening to Talk [...] [...]\nIt's Christmas Eve, it's a minute after eight.",
+          "restored": "time to be heard and talk, sport.\nGood morning, you're listening to Talk of the Town\nIt's Christmas Eve, it's a minute after eight.",
+          "translation": {
+            "name_lists": [],
+            "with_context": false,
+            "rejections": [],
+            "elapsed_s": 1.7039999999979045
+          },
+          "translation_accepted": true,
+          "output": "пора быть услышанным и поговорить о спорте\nДоброе утро, вы слушаете «Разговоры в городе»\nСегодня Рождественская ночь, сейчас минут после восьми",
+          "pcm_samples": 210000,
+          "ready_from_first_window_origin_s": 14.187,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 2,
+          "audio_samples": 192000,
+          "whisper": "[...] Tom Clayton with the sports news [...] the chatting [...] during the\nbreaks is ridiculous thank you [...] good morning with just a week until the\nJanuary transfer window how",
+          "restored": "Tom Clayton with the sports news, the chatting during the\nbreaks is ridiculous thank you, good morning with just a week until the\nJanuary transfer window how",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.7969999999986612
+          },
+          "translation_accepted": true,
+          "output": "Том Клейтон со спортивными новостями, разговоры во время перерывов\nабсолютно безумны спасибо всем доброе утро у нас всего неделя до\nокна трансферов в январе как",
+          "pcm_samples": 213000,
+          "ready_from_first_window_origin_s": 20.203,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 3,
+          "audio_samples": 192000,
+          "whisper": "[...] much do Manchester United have to spend to get out of trouble?\nSome suggested they'll have a budget of £50 million, but [...] [...] [...] Jacobs [...] it",
+          "restored": "How much do Manchester United have to spend to get out of trouble?\nSome suggested they'll have a budget of £50 million, but Jacobs said no",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.5160000000032596
+          },
+          "translation_accepted": true,
+          "output": "Сколько же «Манчестер Юнайтед» должен потратить, чтобы выбраться из беды?\nНекоторые предлагали бюджет в 50 миллионов фунтов, но Якобс сказал нет",
+          "pcm_samples": 199500,
+          "ready_from_first_window_origin_s": 27.609,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 4,
+          "audio_samples": 192000,
+          "whisper": "[...] actually be more.\nManchester United available right now have got in excess of [...] million and in theory\nthat could be spent on transfers.",
+          "restored": "they actually be more.\nManchester United available right now have got in excess of 50 million and in theory\nthat could be spent on transfers.",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [
+              "invalid_structure"
+            ],
+            "elapsed_s": 3.5940000000045984
+          },
+          "translation_accepted": true,
+          "output": "они на самом деле могут быть больше.\nМанчестер Юнайтед, доступные прямо сейчас, имеют более 50 миллионов и теоретически\nэто можно потратить на трансферы.",
+          "pcm_samples": 228000,
+          "ready_from_first_window_origin_s": 37.937,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 5,
+          "audio_samples": 192000,
+          "whisper": "So for the right target, particularly defensive reinforcements, they might push the boat out\na bit further than this 50 million number that some [...] [...]",
+          "restored": "So for the right target, particularly defensive reinforcements, they might push the boat out\na bit further than this 50 million number that some analysts have suggested",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.312999999994645
+          },
+          "translation_accepted": true,
+          "output": "Так что для подходящей цели, особенно в плане усиления обороны, они могут пойти дальше\nэтой цифры в 50 миллионов фунтов, которую озвучили некоторые аналитики",
+          "pcm_samples": 221700,
+          "ready_from_first_window_origin_s": 43.312,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 6,
+          "audio_samples": 192000,
+          "whisper": "[...] as Senna Lomond says Sunday's game with Forrest may just be one of the biggest\ngames of the players' careers, Olly Robinson suggested that England's bowling [...]",
+          "restored": "as Senna Lomond says Sunday's game with Forrest may just be one of the biggest\ngames of the players' careers, Olly Robinson suggested that England's bowling",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.4219999999986612
+          },
+          "translation_accepted": true,
+          "output": "Как говорит Сенна Лонмон, матч с Форрестом в воскресенье может стать одним из самых важных\nматчей в карьере игроков, Олли Робинсон предложил, что бовлинг Англии",
+          "pcm_samples": 216300,
+          "ready_from_first_window_origin_s": 51.453,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 7,
+          "audio_samples": 192000,
+          "whisper": "[...] is actually better without Ben Stokes. He suggests that they have a better balance\nsince his retirement. Robinson's also just been ranked as the number one test bowler in\nthe world.",
+          "restored": "Robinson is actually better without Ben Stokes. He suggests that they have a better balance\nsince his retirement. Robinson's also just been ranked as the number one test bowler in\nthe world.",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.8439999999973224
+          },
+          "translation_accepted": true,
+          "output": "Робинсон на самом деле лучше без Бена Стокса. Он предполагает, что у них более сбалансированная\nкоманда после его ухода из спорта. Робинсон также был недавно признан лучшим бовлером в\nмире.",
+          "pcm_samples": 273300,
+          "ready_from_first_window_origin_s": 60.484,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 8,
+          "audio_samples": 192000,
+          "whisper": "[...] be Christmas number one, as cheesy as that sounds, it's like [...] [...] the icing on the cake.\nI know the work's not finished.",
+          "restored": "be Christmas number one, as cheesy as that sounds, it's like putting the icing on the cake.\nI know the work's not finished.",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 1.3430000000007567
+          },
+          "translation_accepted": true,
+          "output": "быть номером один в рождественском рейтинге, насколько это ни звучало бы странно, это как добавить глазурь на торт.\nЯ знаю, что работа ещё не завершена.",
+          "pcm_samples": 202500,
+          "ready_from_first_window_origin_s": 67.328,
+          "estimated_starvation_s": 0
+        },
+        {
+          "language": "en",
+          "sequence": 9,
+          "audio_samples": 97415,
+          "whisper": "I know there's a lot more to come and a lot more to do but...",
+          "restored": "I know there's a lot more to come and a lot more to do but...",
+          "translation": {
+            "name_lists": [],
+            "with_context": true,
+            "rejections": [],
+            "elapsed_s": 0.6560000000026776
+          },
+          "translation_accepted": true,
+          "output": "Я знаю, что предстоит ещё много и многое сделать, но...",
+          "pcm_samples": 73500,
+          "ready_from_first_window_origin_s": 69.859,
+          "estimated_starvation_s": 0
+        }
+      ]
+    }
+  ]
+}

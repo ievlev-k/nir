@@ -1,0 +1,580 @@
+options:
+  parameters:
+    author: nir
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: "\u0416\u0438\u0432\u043E\u0439 KiwiSDR, \u0410\u041C, Whisper, Qwen\
+      \ \u0438 Silero TTS"
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: no_gui
+    hier_block_src_path: '.:'
+    id: am_ai_receiver_kiwi_blocks
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: "KiwiSDR 1089 \u043A\u0413\u0446 \xB7 \u043F\u043E\u043B\u043D\u044B\u0439\
+      \ \u0442\u0440\u0430\u043A\u0442 \u043F\u043E \u0431\u043B\u043E\u043A\u0430\
+      \u043C"
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [24, 16]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: asr_language
+  id: variable
+  parameters:
+    comment: "Whisper: en / '' (\u0430\u0432\u0442\u043E)"
+    value: '''en'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1320, 21]
+    rotation: 0
+    state: enabled
+- name: chunk_sec
+  id: variable
+  parameters:
+    comment: ''
+    value: '8.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [821, 21]
+    rotation: 0
+    state: enabled
+- name: frequency_khz
+  id: variable
+  parameters:
+    comment: ''
+    value: '1089.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [468, 21]
+    rotation: 0
+    state: enabled
+- name: host
+  id: variable
+  parameters:
+    comment: ''
+    value: '''norfolk.george-smart.co.uk'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [254, 21]
+    rotation: 0
+    state: enabled
+- name: ollama_model
+  id: variable
+  parameters:
+    comment: ''
+    value: '''qwen3.5:9b'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [980, 21]
+    rotation: 0
+    state: enabled
+- name: second_voice
+  id: variable
+  parameters:
+    comment: ''
+    value: '''aidar'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [490, 112]
+    rotation: 0
+    state: enabled
+- name: seconds
+  id: variable
+  parameters:
+    comment: ''
+    value: '48.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [650, 21]
+    rotation: 0
+    state: enabled
+- name: use_turns
+  id: variable
+  parameters:
+    comment: 'pyannote при наличии модели'
+    value: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [710, 112]
+    rotation: 0
+    state: enabled
+- name: session
+  id: variable
+  parameters:
+    comment: ''
+    value: SpeechSession(voice, second_voice, asr_language, 'auto' if use_turns else '')
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [964, 112]
+    rotation: 0
+    state: enabled
+- name: translate
+  id: variable
+  parameters:
+    comment: ''
+    value: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1151, 21]
+    rotation: 0
+    state: enabled
+- name: voice
+  id: variable
+  parameters:
+    comment: ''
+    value: '''xenia'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [254, 112]
+    rotation: 0
+    state: enabled
+- name: wav_stamp
+  id: variable
+  parameters:
+    comment: ''
+    value: datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1151, 112]
+    rotation: 0
+    state: enabled
+- name: am_envelope
+  id: analog_am_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    audio_decim: '1'
+    audio_pass: rf.preset('am')['audio_pass']
+    audio_stop: rf.preset('am')['audio_stop']
+    chan_rate: rf.quad_rate('am')
+    comment: "\u0414\u0435\u0442\u0435\u043A\u0442\u043E\u0440 \u043E\u0433\u0438\u0431\
+      \u0430\u044E\u0449\u0435\u0439 \u0410\u041C"
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [785, 250]
+    rotation: 0
+    state: enabled
+- name: audio_sink
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: "\u041F\u0440\u043E\u0441\u043B\u0443\u0448\u0438\u0432\u0430\u043D\u0438\
+      \u0435 \u0433\u043E\u0442\u043E\u0432\u043E\u0439 \u0440\u0435\u0447\u0438"
+    device_name: ''
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: '24000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1336, 459]
+    rotation: 0
+    state: enabled
+- name: channel_filter
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: -rf.preset('am')['freq_offset']
+    comment: "\u0412\u044B\u0434\u0435\u043B\u0435\u043D\u0438\u0435 \u043A\u0430\u043D\
+      \u0430\u043B\u0430 \u0438 \u043F\u0435\u0440\u0435\u043D\u043E\u0441 \u043D\u0435\
+      \u0441\u0443\u0449\u0435\u0439 \u043D\u0430 \u043D\u0443\u043B\u044C"
+    decim: rf.preset('am')['chan_decim']
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: rf.samp_rate('am')
+    taps: rf.channel_taps('am')
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [325, 250]
+    rotation: 0
+    state: enabled
+- name: clip_audio
+  id: analog_rail_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: "\u041E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u0435 \u043F\
+      \u0438\u043A\u043E\u0432"
+    hi: 32767 / 32768
+    lo: '-1.0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1648, 258]
+    rotation: 0
+    state: enabled
+- name: dc_block
+  id: dc_blocker_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: "\u0423\u0434\u0430\u043B\u0435\u043D\u0438\u0435 \u043F\u043E\u0441\u0442\
+      \u043E\u044F\u043D\u043D\u043E\u0439 \u0441\u043E\u0441\u0442\u0430\u0432\u043B\
+      \u044F\u044E\u0449\u0435\u0439"
+    length: '1024'
+    long_form: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1025, 250]
+    rotation: 0
+    state: enabled
+- name: gain_audio
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: "\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u0437\u0432\u0443\u043A\u0430\
+      \ \u043F\u043E\u0441\u043B\u0435 \u0434\u0435\u043C\u043E\u0434\u0443\u043B\u044F\
+      \u0446\u0438\u0438"
+    const: rf.preset('am')['static_gain'] * 0.5
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1442, 250]
+    rotation: 0
+    state: enabled
+- name: import_kiwi
+  id: import
+  parameters:
+    alias: ''
+    comment: ''
+    imports: "from pathlib import Path\nfrom datetime import datetime\nimport sys\n\
+      \n_entry = Path(globals().get(\"__file__\", \".\")).resolve()\nfor _candidate\
+      \ in (_entry, *_entry.parents):\n    if (_candidate / \"recordings\" / \"kiwi_grc_stages.py\"\
+      ).is_file():\n        _project = str(_candidate)\n        if _project not in\
+      \ sys.path:\n            sys.path.insert(0, _project)\n        break\n\nfrom\
+      \ recordings import rf_frontend as rf\nfrom recordings.kiwi_grc_stages import\
+      \ ROOT, SpeechSession"
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [704, 112]
+    rotation: 0
+    state: enabled
+- name: kiwi_iq
+  id: epy_block
+  parameters:
+    _source_code: "from pathlib import Path\nimport sys\n\nif \"__file__\" in globals():\n\
+      \    parent = Path(__file__).resolve().parent.parent\n    if (parent / \"nir\"\
+      ).is_dir():\n        sys.path.insert(0, str(parent))\nfrom recordings.kiwi_grc_stages\
+      \ import KiwiIQ\n"
+    affinity: ''
+    alias: ''
+    comment: "\u0421\u0435\u0442\u0435\u0432\u043E\u0439 IQ. \u0427\u0430\u0441\u0442\
+      \u043E\u0442\u0430 \u043D\u043E\u0440\u043C\u0430\u043B\u0438\u0437\u0443\u0435\
+      \u0442\u0441\u044F \u043F\u043E \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\
+      \u0443 KiwiClient"
+    frequency_khz: frequency_khz
+    host: host
+    kiwiclient: '''runs/manual_radio_kiwiclient/kiwirecorder.py'''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    port: '8073'
+    seconds: seconds
+    session: session
+  states:
+    _io_cache: "('KiwiSDR \xB7 IQ 250 \u043A\u0432\u044B\u0431/\u0441', 'KiwiIQ',\
+      \ [('kiwiclient', \"'runs/manual_radio_kiwiclient/kiwirecorder.py'\"), ('host',\
+      \ \"'norfolk.george-smart.co.uk'\"), ('port', '8073'), ('frequency_khz', '1089.0'),\
+      \ ('seconds', '48.0'), ('session', 'None')], [], [('0', 'complex', 1)], '\u0421\
+      \u0435\u0442\u0435\u0432\u043E\u0439 KiwiSDR. \u041F\u0440\u0438\u0432\u043E\
+      \u0434\u0438\u0442 \u043F\u043E\u0442\u043E\u043A \u043A \u0447\u0430\u0441\u0442\
+      \u043E\u0442\u0435 \u0438 \u0441\u043C\u0435\u0449\u0435\u043D\u0438\u044E IQ\
+      \ \u043F\u0440\u0435\u0441\u0435\u0442\u0430 \u0410\u041C.', ['session'])"
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [28, 240]
+    rotation: 0
+    state: enabled
+- name: resample_audio
+  id: rational_resampler_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: "\u0420\u0435\u0447\u0435\u0432\u043E\u0439 \u0441\u0438\u0433\u043D\u0430\
+      \u043B 24 \u043A\u0413\u0446"
+    decim: rf.resampler_ratio('am')[1]
+    fbw: '0'
+    interp: rf.resampler_ratio('am')[0]
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    taps: '[]'
+    type: fff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1238, 250]
+    rotation: 0
+    state: enabled
+- name: restore_words
+  id: epy_block
+  parameters:
+    _source_code: "from pathlib import Path\nimport sys\n\nif \"__file__\" in globals():\n\
+      \    parent = Path(__file__).resolve().parent.parent\n    if (parent / \"nir\"\
+      ).is_dir():\n        sys.path.insert(0, str(parent))\nfrom recordings.kiwi_grc_stages\
+      \ import RestoreWords\n"
+    affinity: ''
+    alias: ''
+    comment: "\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\
+      \u0438\u0435 \u043F\u043E \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442\u0443\
+      . \u041B\u043E\u043A\u0430\u043B\u044C\u043D\u0430\u044F Ollama"
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ollama_model: ollama_model
+    session: session
+  states:
+    _io_cache: "('Qwen \xB7 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\
+      \u043B\u0435\u043D\u0438\u0435', 'RestoreWords', [('ollama_model', \"'qwen3.5:9b'\"\
+      ), ('session', 'None')], [('in', 'message', 1)], [('out', 'message', 1)], '\u0412\
+      \u043E\u0441\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\
+      \u0442 \u043F\u0440\u043E\u043F\u0443\u0441\u043A\u0438 \u0441 \u043A\u043E\u043D\
+      \u0442\u0435\u043A\u0441\u0442\u043E\u043C \u043F\u0440\u0435\u0434\u044B\u0434\
+      \u0443\u0449\u0435\u0433\u043E \u043E\u043A\u043D\u0430.', [])"
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [347, 459]
+    rotation: 0
+    state: enabled
+- name: speech
+  id: epy_block
+  parameters:
+    _source_code: "from pathlib import Path\nimport sys\n\nif \"__file__\" in globals():\n\
+      \    parent = Path(__file__).resolve().parent.parent\n    if (parent / \"nir\"\
+      ).is_dir():\n        sys.path.insert(0, str(parent))\nfrom recordings.kiwi_grc_stages\
+      \ import SileroSpeech\n"
+    affinity: ''
+    alias: ''
+    comment: "\u0414\u0432\u0430 \u0440\u0443\u0441\u0441\u043A\u0438\u0445 \u0433\
+      \u043E\u043B\u043E\u0441\u0430 Silero. \u041B\u043E\u043A\u0430\u043B\u044C\u043D\
+      \u043E \u043D\u0430 CPU"
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ollama_model: ollama_model
+    session: session
+  states:
+    _io_cache: "('Silero TTS \xB7 \u0434\u0432\u0430 \u0433\u043E\u043B\u043E\u0441\
+      \u0430', 'SileroSpeech', [('session', 'None'), ('ollama_model', \"'qwen3.5:9b'\"\
+      )], [('in', 'message', 1)], [('0', 'float', 1)], '\u0421\u0438\u043D\u0442\u0435\
+      \u0437\u0438\u0440\u0443\u0435\u0442 \u0440\u0435\u0447\u044C \u0434\u0432\u0443\
+      \u0445 \u0440\u043E\u043B\u0435\u0439 \u0438 \u0432\u044B\u0434\u0430\u0451\u0442\
+      \ PCM \u043F\u043E\u0441\u043B\u0435 \u043E\u043A\u043E\u043D\u0447\u0430\u043D\
+      \u0438\u044F \u043F\u0440\u0438\u0451\u043C\u0430.', ['session'])"
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1001, 459]
+    rotation: 0
+    state: enabled
+- name: squelch
+  id: analog_pwr_squelch_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: 1e-3
+    comment: "\u0428\u0443\u043C\u043E\u043F\u043E\u0434\u0430\u0432\u0438\u0442\u0435\
+      \u043B\u044C \u0431\u0435\u0437 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\
+      \u044F \u0442\u0435\u043C\u043F\u0430 \u043E\u0442\u0441\u0447\u0451\u0442\u043E\
+      \u0432"
+    gate: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ramp: '0'
+    threshold: '-100'
+    type: complex
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [558, 250]
+    rotation: 0
+    state: enabled
+- name: translate_words
+  id: epy_block
+  parameters:
+    _source_code: "from pathlib import Path\nimport sys\n\nif \"__file__\" in globals():\n\
+      \    parent = Path(__file__).resolve().parent.parent\n    if (parent / \"nir\"\
+      ).is_dir():\n        sys.path.insert(0, str(parent))\nfrom recordings.kiwi_grc_stages\
+      \ import TranslateWords\n"
+    affinity: ''
+    alias: ''
+    comment: "\u041F\u0435\u0440\u0435\u0432\u043E\u0434 \u043D\u0430 \u0440\u0443\
+      \u0441\u0441\u043A\u0438\u0439 \u0441 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\
+      \u043D\u0438\u0435\u043C \u0440\u043E\u043B\u0435\u0439"
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ollama_model: ollama_model
+    session: session
+    translate: translate
+  states:
+    _io_cache: "('Qwen \xB7 \u043F\u0435\u0440\u0435\u0432\u043E\u0434 \u043D\u0430\
+      \ \u0440\u0443\u0441\u0441\u043A\u0438\u0439', 'TranslateWords', [('ollama_model',\
+      \ \"'qwen3.5:9b'\"), ('translate', 'True'), ('session', 'None')], [('in', 'message',\
+      \ 1)], [('out', 'message', 1)], '\u041F\u0435\u0440\u0435\u0432\u043E\u0434\u0438\
+      \u0442 \u043A\u0430\u0436\u0434\u044B\u0439 \u0440\u0435\u0447\u0435\u0432\u043E\
+      \u0439 \u0431\u043B\u043E\u043A \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u0438\
+      \u0439 \u0441 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435\u043C\
+      \ \u043C\u0435\u0442\u043A\u0438 \u0440\u043E\u043B\u0438.', ['ollama_model',\
+      \ 'translate'])"
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [676, 459]
+    rotation: 0
+    state: enabled
+- name: wav_raw
+  id: epy_block
+  parameters:
+    _source_code: |
+      from pathlib import Path
+      import sys
+
+      if "__file__" in globals():
+          parent = Path(__file__).resolve().parent.parent
+          if (parent / "nir").is_dir():
+              sys.path.insert(0, str(parent))
+      from recordings.wav_capture import LiveWavSink
+    comment: Запись АМ-звука до Whisper
+    filename: str(ROOT / 'runs' / ('kiwi_capture_' + wav_stamp + '_raw.wav'))
+    sample_rate: '24000'
+  states:
+    coordinate: [1584, 456.0]
+    rotation: 0
+    state: enabled
+- name: wav_tts
+  id: epy_block
+  parameters:
+    _source_code: |
+      from pathlib import Path
+      import sys
+
+      if "__file__" in globals():
+          parent = Path(__file__).resolve().parent.parent
+          if (parent / "nir").is_dir():
+              sys.path.insert(0, str(parent))
+      from recordings.wav_capture import LiveWavSink
+    comment: Запись русской озвучки
+    filename: str(ROOT / 'runs' / ('kiwi_capture_' + wav_stamp + '_tts.wav'))
+    sample_rate: '24000'
+  states:
+    coordinate: [1336, 632.0]
+    rotation: 0
+    state: enabled
+- name: whisper
+  id: epy_block
+  parameters:
+    _source_code: "from pathlib import Path\nimport sys\n\nif \"__file__\" in globals():\n\
+      \    parent = Path(__file__).resolve().parent.parent\n    if (parent / \"nir\"\
+      ).is_dir():\n        sys.path.insert(0, str(parent))\nfrom recordings.kiwi_grc_stages\
+      \ import WhisperWindows\n"
+    affinity: ''
+    alias: ''
+    chunk_sec: chunk_sec
+    comment: "\u041E\u043A\u043D\u0430 \u0440\u0435\u0447\u0438. \u0421\u043B\u043E\
+      \u0432\u0430, \u043E\u0442\u043C\u0435\u0442\u043A\u0438 \u043F\u043E\u0442\u0435\
+      \u0440\u044C \u0438 \u0440\u043E\u043B\u0438 \u0410/\u0411"
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    session: session
+  states:
+    _io_cache: "('Whisper \xB7 \u0441\u043B\u043E\u0432\u0430, \u043F\u0440\u043E\u043F\
+      \u0443\u0441\u043A\u0438 \u0438 \u0440\u043E\u043B\u0438', 'WhisperWindows',\
+      \ [('chunk_sec', '4.0'), ('session', 'None')], [('0', 'float', 1)], [('out',\
+      \ 'message', 1)], 'Whisper, \u0440\u0430\u0437\u043C\u0435\u0442\u043A\u0430\
+      \ \u043F\u0440\u043E\u043F\u0443\u0441\u043A\u043E\u0432 \u0438 \u0441\u043E\
+      \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435 \u0440\u043E\u043B\u0435\u0439\
+      \ \u0433\u043E\u0432\u043E\u0440\u044F\u0449\u0438\u0445.', ['session'])"
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [28, 459]
+    rotation: 0
+    state: enabled
+
+connections:
+- [am_envelope, '0', dc_block, '0']
+- [channel_filter, '0', squelch, '0']
+- [clip_audio, '0', wav_raw, '0']
+- [clip_audio, '0', whisper, '0']
+- [dc_block, '0', resample_audio, '0']
+- [gain_audio, '0', clip_audio, '0']
+- [kiwi_iq, '0', channel_filter, '0']
+- [resample_audio, '0', gain_audio, '0']
+- [restore_words, out, translate_words, in]
+- [speech, '0', audio_sink, '0']
+- [speech, '0', wav_tts, '0']
+- [squelch, '0', am_envelope, '0']
+- [translate_words, out, speech, in]
+- [whisper, out, restore_words, in]
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0

@@ -1,0 +1,157 @@
+{
+  "meta": {
+    "generated_at": "2026-12-20T17:35:09+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.10.19",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "method": "websdr_demodulated_am_asr",
+    "ollama": "unused",
+    "model": "Whisper large-v3",
+    "device": "cuda",
+    "compute_type": "float16",
+    "faster_whisper": "1.2.1",
+    "websockets": "16.1.1",
+    "cbor2": "6.3.0"
+  },
+  "capture": {
+    "url": "ws://websdr.ru/audio",
+    "frequency_hz": 1035000.0,
+    "demodulation": "AM",
+    "band_edges_hz": [
+      1031500.0,
+      1038500.0
+    ],
+    "captured_utc": "2026-12-20T14:34:48+00:00",
+    "requested_s": 21.0,
+    "binary_packet_codec": "CBOR",
+    "audio_codec": "FLAC",
+    "packets": 64,
+    "flac_bytes": 110667,
+    "decoded_samples": 249856,
+    "discarded_start_samples": 18000,
+    "sample_rate_hz": 12000,
+    "samples": 231856,
+    "duration_s": 19.32133333333333,
+    "channels": 1,
+    "rms": 0.07094091922044754,
+    "peak": 0.2578125,
+    "median_server_power": 0.00024643895449116826,
+    "asr_input": "runs/websdr_am/websdr_1035khz_am.wav",
+    "wav_sha256": "8eea016a91c7824ccf40af38c41d06dc5384b6a3d0ec0634f57b6ca6465244a2"
+  },
+  "asr": {
+    "language": "ru",
+    "language_probability": 0.99853515625,
+    "speech_after_vad_s": 19.321375,
+    "segments": [
+      {
+        "start_s": 0.0,
+        "end_s": 3.46,
+        "text": "Дело в том, что в семье Ахана был обнаружен грех.",
+        "avg_logprob": -0.08508614020851943
+      },
+      {
+        "start_s": 3.66,
+        "end_s": 6.98,
+        "text": "И вот этот грех должен был быть осужден.",
+        "avg_logprob": -0.08508614020851943
+      },
+      {
+        "start_s": 7.22,
+        "end_s": 13.26,
+        "text": "И Бог говорит, да, я буду судить ваш грех, но я также благословлю вас.",
+        "avg_logprob": -0.08508614020851943
+      },
+      {
+        "start_s": 13.6,
+        "end_s": 18.86,
+        "text": "Я возвращу вас, я дам вам дверь надежды.",
+        "avg_logprob": -0.08508614020851943
+      }
+    ],
+    "recognized_words": 40,
+    "marked_losses": 0,
+    "unclear_words": 0
+  },
+  "candidate_checks": [
+    {
+      "frequency_khz": 999,
+      "packets": 55,
+      "audio_s": 16.249333333333333,
+      "vad_s": 0.0,
+      "recognized_words": 0,
+      "details": "runs/websdr_am/asr_999khz.json"
+    },
+    {
+      "frequency_khz": 5905,
+      "packets": 49,
+      "audio_s": 14.201333333333332,
+      "vad_s": 0.0,
+      "recognized_words": 0,
+      "details": "runs/websdr_am/asr_5905khz.json"
+    },
+    {
+      "frequency_khz": 7330,
+      "packets": 49,
+      "audio_s": 14.201333333333332,
+      "vad_s": 0.0,
+      "recognized_words": 0,
+      "details": "runs/websdr_am/asr_7330khz.json"
+    },
+    {
+      "frequency_khz": 1152,
+      "packets": 49,
+      "audio_s": 14.201333333333332,
+      "vad_s": 0.0,
+      "recognized_words": 0,
+      "details": "runs/websdr_am/asr_1152khz.json"
+    },
+    {
+      "frequency_khz": 7435,
+      "packets": 49,
+      "audio_s": 14.201333333333332,
+      "vad_s": 0.0,
+      "recognized_words": 0,
+      "details": "runs/websdr_am/asr_7435khz.json"
+    },
+    {
+      "frequency_khz": 225,
+      "packets": 64,
+      "audio_s": 19.32133333333333,
+      "vad_s": 0.0,
+      "recognized_words": 0,
+      "details": "runs/websdr_am/asr_225khz.json"
+    },
+    {
+      "frequency_khz": 153,
+      "packets": 64,
+      "audio_s": 19.32133333333333,
+      "vad_s": 0.0,
+      "recognized_words": 0,
+      "details": "runs/websdr_am/asr_153khz.json"
+    },
+    {
+      "frequency_khz": 1386,
+      "packets": 64,
+      "audio_s": 19.32133333333333,
+      "vad_s": 0.0,
+      "recognized_words": 0,
+      "details": "runs/websdr_am/asr_1386khz.json"
+    },
+    {
+      "frequency_khz": 1035,
+      "packets": 64,
+      "audio_s": 19.32133333333333,
+      "vad_s": 19.321375,
+      "recognized_words": 40,
+      "details": "runs/websdr_am/asr_1035khz.json"
+    }
+  ],
+  "selection": {
+    "method": "published broadcast candidates then public spectrum peaks and Whisper VAD",
+    "chosen_frequency_khz": 1035,
+    "reference_transcript": false
+  }
+}

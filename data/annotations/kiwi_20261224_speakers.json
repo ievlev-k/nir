@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-26",
+  "source": "Ручные отметки Кирилла в чате. Время в секундах от начала исходного WAV. Конец каждого интервала задаёт начало следующего, последний длится до конца файла.",
+  "tracks": {
+    "moon": {
+      "file": "data/new_records/kiwi_20261224_693_moon.wav",
+      "file_assignment": "По порядку предложенных записей и содержанию интервью. Имя файла в сообщении не указано.",
+      "sha256": "f7515d2c61c9675c9b510cbed516f4e1a8462f3b2e10443569cb3222b8b20214",
+      "duration_s": 64.048,
+      "precision": "Все границы указаны в целых секундах. Сопоставление с допуском 0,5 с предварительное.",
+      "intervals": [
+        {"start_s": 0, "speaker": "A", "kind": "start"},
+        {"start_s": 28, "speaker": null, "kind": "brief", "note": "короткий промежуток другой спикер"},
+        {"start_s": 29, "speaker": "A", "kind": "return"},
+        {"start_s": 33, "speaker": "B", "kind": "main", "untimed_replies": true, "note": "Но там ему по слову отвечал другой спикер"},
+        {"start_s": 47, "speaker": "A", "kind": "main"},
+        {"start_s": 57, "speaker": "B", "kind": "main", "untimed_replies": true, "note": "Тоже вбрасывал по слову и реакции другой спикер"}
+      ]
+    },
+    "jokes": {
+      "file": "data/new_records/kiwi_20261224_1089_jokes.wav",
+      "file_assignment": "Ссылка на WAV указана в сообщении.",
+      "sha256": "ab85c15b654d01c31c5544fb9523aa275eea801c755156a0cdaeaa06c3ae3be0",
+      "duration_s": 56.026,
+      "precision": "Все границы указаны в целых секундах. Сопоставление с допуском 0,5 с предварительное.",
+      "intervals": [
+        {"start_s": 0, "speaker": "A", "kind": "start"},
+        {"start_s": 12, "speaker": "B", "kind": "main"},
+        {"start_s": 28, "speaker": null, "kind": "laughter", "note": "Смех"},
+        {"start_s": 33, "speaker": "C", "kind": "resumption", "note": "С (еще один шумный голос)"},
+        {"start_s": 37, "speaker": null, "kind": "main", "note": "Тоже смена холоса, но я не понял кто это"},
+        {"start_s": 52, "speaker": null, "kind": "unclear", "note": "Не понятные голоса"}
+      ]
+    },
+    "sports": {
+      "file": "data/new_records/kiwi_20261224_1089_sports.wav",
+      "file_assignment": "Ссылка на WAV указана в сообщении.",
+      "sha256": "573e9621126883fd12264473db1da0f518b380cbc6a34e5349a08eb37caa31de",
+      "duration_s": 68.059,
+      "annotated_end_s": 68,
+      "precision": "Все границы указаны в целых секундах. Конец 01:08.0 принят за конец WAV в 68,059 с.",
+      "listener_note": "Возможно голоса повторялись",
+      "identity": "Номера из сообщения обозначают фрагменты. Личность и число разных людей не установлены.",
+      "intervals": [
+        {"start_s": 0, "speaker": null, "kind": "start", "note": "Первый голос (какое-то превью радио)"},
+        {"start_s": 4, "speaker": null, "kind": "intro_end", "note": "Женский голос"},
+        {"start_s": 10, "speaker": null, "kind": "main", "note": "Мужской голос (еще один пусть будет номер 2)"},
+        {"start_s": 25, "speaker": null, "kind": "main", "note": "Мужской голос (еще один пусть будет номер 3)"},
+        {"start_s": 41, "speaker": null, "kind": "main", "note": "Мужской голос (еще один пусть будет номер 4)"},
+        {"start_s": 56, "speaker": null, "kind": "main", "note": "Мужской голос (еще один пусть будет номер 5)"}
+      ]
+    }
+  }
+}

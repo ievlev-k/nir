@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "generated_at": "2026-12-24T03:09:17+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "offline_kiwi_translation_before_synthesis",
+    "gnuradio": "3.10.12.0",
+    "ollama": "0.40.25",
+    "whisper": "small",
+    "faster_whisper": "1.2.1",
+    "ctranslate2": "4.8.1",
+    "ollama_model": "qwen3.5:9b",
+    "tts": "text interception only, no sound generated",
+    "translate_to_ru": true,
+    "structured_llm": true,
+    "translation_temperature": 0
+  },
+  "source": "runs/online_am/kiwi_1089khz_iq.wav via local stdout",
+  "mode": "AM envelope",
+  "window_s": 4.0,
+  "compute_type": "float16",
+  "queue": {
+    "received_windows": 4,
+    "max_pending_windows": 3,
+    "overload_policy": "drop_oldest",
+    "pending_windows": 0,
+    "inflight_windows": 0,
+    "pending_output_blocks": 0,
+    "oldest_wait_s": 0.0,
+    "max_queue_wait_s": 0.6559999999881256,
+    "dropped_windows": 0,
+    "dropped_output_blocks": 0
+  },
+  "windows": [
+    {
+      "sequence": 1,
+      "audio_s": 4.0,
+      "speech_segments": 1,
+      "translation_accepted": true,
+      "error": null
+    },
+    {
+      "sequence": 2,
+      "audio_s": 4.0,
+      "speech_segments": 1,
+      "translation_accepted": true,
+      "error": null
+    },
+    {
+      "sequence": 3,
+      "audio_s": 4.0,
+      "speech_segments": 1,
+      "translation_accepted": true,
+      "error": null
+    },
+    {
+      "sequence": 4,
+      "audio_s": 2.0370416666666666,
+      "speech_segments": 1,
+      "translation_accepted": true,
+      "error": null
+    }
+  ],
+  "texts_before_tts": [
+    "Я всё ещё думаю, что сегодня будет колючее, колючее соревнование и",
+    "они всё ещё по сути играют в себя из 2017 года, сегодня ровно семь лет прошло.",
+    "Они не были в зоне вылета и у них был шанс попасть туда.",
+    "Они не были такими уж хорошими, как раньше"
+  ]
+}

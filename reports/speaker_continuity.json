@@ -1,0 +1,349 @@
+{
+  "meta": {
+    "generated_at": "2026-12-18T04:19:07+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.10.19",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "method": "word_pitch_continuation",
+    "faster_whisper": "1.2.1",
+    "models": "large-v3 and small, cuda float16",
+    "ollama": "unused"
+  },
+  "reference_air": {
+    "method": "Conversational roles inferred from the existing full-recording ASR transcript: direct question and a continuous first-person reply; no independent human annotation.",
+    "source_transcript": "data/new_records/out/Универ на англе_timeline.json",
+    "scope": "one clean turn transition in a broadcast conversation; no RF modulation metadata assumed"
+  },
+  "air_excerpt": {
+    "path": "runs/air_dialogue/university_excerpt.wav",
+    "sha256": "201e950af216479bbe140afc8e53700b3ccd94669fb3855443afe5e59c6123ad",
+    "whisper": "large-v3",
+    "timestamp_offset_s": 36.2,
+    "before": [
+      {
+        "start": 36.2,
+        "end": 39.9,
+        "text": "Feifei, your mom is wearing your old school uniforms now with the badge on, right?",
+        "voice": "A"
+      },
+      {
+        "start": 40.2,
+        "end": 42.7,
+        "text": "Yeah, but I don't think it's because of the school name,",
+        "voice": "B"
+      },
+      {
+        "start": 42.7,
+        "end": 46.3,
+        "text": "because my high school, I believe, didn't really have that long of a history,",
+        "voice": "A"
+      },
+      {
+        "start": 46.5,
+        "end": 49.9,
+        "text": "and nobody famous being graduated from that certain school.",
+        "voice": "A"
+      }
+    ],
+    "after": [
+      {
+        "start": 36.2,
+        "end": 39.9,
+        "text": "Feifei, your mom is wearing your old school uniforms now with the badge on, right?",
+        "voice": "A"
+      },
+      {
+        "start": 40.2,
+        "end": 42.7,
+        "text": "Yeah, but I don't think it's because of the school name,",
+        "voice": "B"
+      },
+      {
+        "start": 42.7,
+        "end": 46.3,
+        "text": "because my high school, I believe, didn't really have that long of a history,",
+        "voice": "B"
+      },
+      {
+        "start": 46.5,
+        "end": 49.9,
+        "text": "and nobody famous being graduated from that certain school.",
+        "voice": "B"
+      }
+    ]
+  },
+  "air_full": {
+    "path": "data/new_records/Универ на англе.wav",
+    "sha256": "8b38103daf53c716a110172895a15df59f42bedeabfacb02f280dbb61c52e9ac",
+    "whisper": "large-v3",
+    "timestamp_offset_s": 0.0,
+    "before": [
+      {
+        "start": 0.0,
+        "end": 4.7,
+        "text": "[...] jumping to university age, but I went to St. Mary's University in Halifax, Nova Scotia.",
+        "voice": "A"
+      },
+      {
+        "start": 5.1,
+        "end": 10.8,
+        "text": "We have St. Mary's University and Dalhousie University, they are neighbors, they are right next to each other.",
+        "voice": "A"
+      },
+      {
+        "start": 10.8,
+        "end": 13.4,
+        "text": "And then King's College, a journalism school, right next to that.",
+        "voice": "A"
+      },
+      {
+        "start": 13.9,
+        "end": 20.8,
+        "text": "You walk downtown during the semester and you'll see students with SMU, St. Mary's University, hoodies.",
+        "voice": "A"
+      },
+      {
+        "start": 21.1,
+        "end": 25.2,
+        "text": "Then you'll see the students with DAL, D-A-L, Dalhousie, you'll see those hoodies.",
+        "voice": "A"
+      },
+      {
+        "start": 25.5,
+        "end": 28.6,
+        "text": "And there's like a friendly rivalry between the two schools.",
+        "voice": "A"
+      },
+      {
+        "start": 28.6,
+        "end": 29.8,
+        "text": "[...] I guess that's kind",
+        "voice": "B"
+      },
+      {
+        "start": 29.8,
+        "end": 31.7,
+        "text": "of what I was thinking of.",
+        "voice": "A"
+      },
+      {
+        "start": 31.8,
+        "end": 33.9,
+        "text": "And also the fact that you hang on to these.",
+        "voice": "B"
+      },
+      {
+        "start": 34.2,
+        "end": 36.2,
+        "text": "They are keepsakes later in life.",
+        "voice": "A"
+      },
+      {
+        "start": 36.3,
+        "end": 39.9,
+        "text": "Fifi, your mom is wearing your old school uniforms now with the badge on, right?",
+        "voice": "A"
+      },
+      {
+        "start": 40.1,
+        "end": 42.7,
+        "text": "Yeah, but I don't think it's because of the school name,",
+        "voice": "B"
+      },
+      {
+        "start": 42.7,
+        "end": 46.3,
+        "text": "because my high school, at least, didn't really have that line of history,",
+        "voice": "B"
+      },
+      {
+        "start": 46.5,
+        "end": 50.0,
+        "text": "and nobody famous being graduated from that certain school.",
+        "voice": "B"
+      },
+      {
+        "start": 50.1,
+        "end": 55.9,
+        "text": "So that's why I don't see the value of carrying this kind of school name and school badges.",
+        "voice": "B"
+      },
+      {
+        "start": 55.9,
+        "end": 61.4,
+        "text": "[...] if you put it into the university's context, I start to understand, because when it comes",
+        "voice": "B"
+      },
+      {
+        "start": 61.4,
+        "end": 62.6,
+        "text": "to different names of universities,",
+        "voice": "B"
+      }
+    ],
+    "after": [
+      {
+        "start": 0.0,
+        "end": 4.7,
+        "text": "[...] jumping to university age, but I went to St. Mary's University in Halifax, Nova Scotia.",
+        "voice": "A"
+      },
+      {
+        "start": 5.1,
+        "end": 10.8,
+        "text": "We have St. Mary's University and Dalhousie University, they are neighbors, they are right next to each other.",
+        "voice": "A"
+      },
+      {
+        "start": 10.8,
+        "end": 13.4,
+        "text": "And then King's College, a journalism school, right next to that.",
+        "voice": "A"
+      },
+      {
+        "start": 13.9,
+        "end": 20.8,
+        "text": "You walk downtown during the semester and you'll see students with SMU, St. Mary's University, hoodies.",
+        "voice": "A"
+      },
+      {
+        "start": 21.1,
+        "end": 25.2,
+        "text": "Then you'll see the students with DAL, D-A-L, Dalhousie, you'll see those hoodies.",
+        "voice": "A"
+      },
+      {
+        "start": 25.5,
+        "end": 28.6,
+        "text": "And there's like a friendly rivalry between the two schools.",
+        "voice": "A"
+      },
+      {
+        "start": 28.6,
+        "end": 29.8,
+        "text": "[...] I guess that's kind",
+        "voice": "B"
+      },
+      {
+        "start": 29.8,
+        "end": 31.7,
+        "text": "of what I was thinking of.",
+        "voice": "A"
+      },
+      {
+        "start": 31.8,
+        "end": 33.9,
+        "text": "And also the fact that you hang on to these.",
+        "voice": "B"
+      },
+      {
+        "start": 34.2,
+        "end": 36.2,
+        "text": "They are keepsakes later in life.",
+        "voice": "A"
+      },
+      {
+        "start": 36.3,
+        "end": 39.9,
+        "text": "Fifi, your mom is wearing your old school uniforms now with the badge on, right?",
+        "voice": "A"
+      },
+      {
+        "start": 40.1,
+        "end": 42.7,
+        "text": "Yeah, but I don't think it's because of the school name,",
+        "voice": "B"
+      },
+      {
+        "start": 42.7,
+        "end": 46.3,
+        "text": "because my high school, at least, didn't really have that line of history,",
+        "voice": "B"
+      },
+      {
+        "start": 46.5,
+        "end": 50.0,
+        "text": "and nobody famous being graduated from that certain school.",
+        "voice": "B"
+      },
+      {
+        "start": 50.1,
+        "end": 55.9,
+        "text": "So that's why I don't see the value of carrying this kind of school name and school badges.",
+        "voice": "B"
+      },
+      {
+        "start": 55.9,
+        "end": 61.4,
+        "text": "[...] if you put it into the university's context, I start to understand, because when it comes",
+        "voice": "B"
+      },
+      {
+        "start": 61.4,
+        "end": 62.6,
+        "text": "to different names of universities,",
+        "voice": "B"
+      }
+    ]
+  },
+  "synthetic": {
+    "path": "runs/voice_routing_demo.mp3",
+    "sha256": "a8e82df4326efa87a34796c07a57a816ac51587b9a8dd2a8c8e0d4a158e27e5e",
+    "whisper": "small",
+    "timestamp_offset_s": 0.0,
+    "before": [
+      {
+        "start": 0.0,
+        "end": 1.1,
+        "text": "Первая реплика.",
+        "voice": "A"
+      },
+      {
+        "start": 1.9,
+        "end": 3.3,
+        "text": "Вы меня слышите?",
+        "voice": "A"
+      },
+      {
+        "start": 4.6,
+        "end": 5.8,
+        "text": "Да, слышу, хорошо.",
+        "voice": "B"
+      },
+      {
+        "start": 7.0,
+        "end": 8.4,
+        "text": "Спасибо за ответ.",
+        "voice": "A"
+      }
+    ],
+    "after": [
+      {
+        "start": 0.0,
+        "end": 1.1,
+        "text": "Первая реплика.",
+        "voice": "A"
+      },
+      {
+        "start": 1.9,
+        "end": 3.3,
+        "text": "Вы меня слышите?",
+        "voice": "A"
+      },
+      {
+        "start": 4.6,
+        "end": 5.8,
+        "text": "Да, слышу, хорошо.",
+        "voice": "B"
+      },
+      {
+        "start": 7.0,
+        "end": 8.4,
+        "text": "Спасибо за ответ.",
+        "voice": "A"
+      }
+    ]
+  }
+}

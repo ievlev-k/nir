@@ -33,18 +33,10 @@ from nir.am_channel_sim import read_audio, simulate_am_channel, write_wav
 from nir.metrics import evaluate as evaluate_all
 from nir.runmeta import ollama_version, run_meta
 from nir.metrics import word_error_rate
-from nir.pipeline import (
-    RESTORE_MARKER,
-    RESTORE_PROMPT,
-    build_timeline,
-    chat,
-    clean_response,
-    count_blocks,
-    extract_after_marker,
-    filter_invented_pauses,
-    merge_duplicates,
-    parse_llm_timeline,
-)
+from nir.llm import chat, clean_response, extract_after_marker
+from nir.losses import build_timeline
+from nir.prompts import RESTORE_MARKER, RESTORE_PROMPT
+from nir.timeline import count_blocks, filter_invented_pauses, merge_duplicates, parse_llm_timeline
 
 # Эталон длинный (около 45 с) намеренно: событие замирания с паузами
 # занимает порядка 15 с и на короткой записи съедало почти весь текст.

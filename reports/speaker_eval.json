@@ -1,0 +1,772 @@
+{
+  "meta": {
+    "generated_at": "2026-12-03T00:42:31+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.10.19",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "method": "pitch_medians",
+    "models": "none",
+    "ollama": "unused"
+  },
+  "sha256": {
+    "atc_ru_clean.wav": "2a2c7c3317205d536441f93e4cb9a92f631ccc7193d79d8082a2936e586b3052",
+    "long_ru_clean.wav": "d3fb771d7aa5e03cbc0b3c6cc5489bed06c3fe7cc5f1d14f750dc9696e2ead37",
+    "marine_ru_clean.wav": "2a94c71ec8d0fe802aae41fec7879446e67b91b000a52bfdbc42f90e7af12913",
+    "atc_ru_am.wav": "bb259b390567eb10486480b6a7e2031091f6055ef1d879cb11628d4da8f952ef",
+    "long_ru_am.wav": "af548b3e32cc82443f69b8c781a5a06810bd25a49c637638a330a62d2fd31307",
+    "marine_ru_am.wav": "7ea89e9e0cbaa30efcb852c676b3daa9fcd8bd15d0e9a9dd2adb6d0ad5b27e1d"
+  },
+  "cases": [
+    {
+      "channel": "clean",
+      "tracks": [
+        "atc_ru",
+        "marine_ru"
+      ],
+      "blocks": [
+        {
+          "type": "speech",
+          "start": 0,
+          "end": 4,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 101.26582278481013,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 4,
+          "end": 8,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 181.8181818181818,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 8,
+          "end": 12,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 121.21212121212122,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 12,
+          "end": 16,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 195.1219512195122,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 16,
+          "end": 20,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 117.6470588235294,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 20,
+          "end": 24,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 170.2127659574468,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 24,
+          "end": 28,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 124.03846153846155,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 28,
+          "end": 32,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 170.28985507246375,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 32,
+          "end": 36,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 115.94202898550725,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 36,
+          "end": 40,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 160.0,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 40,
+          "end": 44,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 114.28571428571429,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 44,
+          "end": 48,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 166.66666666666666,
+          "tts_voice": "B"
+        }
+      ],
+      "errors": 0,
+      "fallback": 0,
+      "switches": 11
+    },
+    {
+      "channel": "clean",
+      "tracks": [
+        "long_ru",
+        "marine_ru"
+      ],
+      "blocks": [
+        {
+          "type": "speech",
+          "start": 0,
+          "end": 4,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 117.6470588235294,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 4,
+          "end": 8,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 181.8181818181818,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 8,
+          "end": 12,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 121.21212121212122,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 12,
+          "end": 16,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 195.1219512195122,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 16,
+          "end": 20,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 105.26315789473684,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 20,
+          "end": 24,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 170.2127659574468,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 24,
+          "end": 28,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 118.52502194907814,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 28,
+          "end": 32,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 170.28985507246375,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 32,
+          "end": 36,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 121.23995407577497,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 36,
+          "end": 40,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 160.0,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 40,
+          "end": 44,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 113.48088531187123,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 44,
+          "end": 48,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 166.66666666666666,
+          "tts_voice": "B"
+        }
+      ],
+      "errors": 0,
+      "fallback": 0,
+      "switches": 11
+    },
+    {
+      "channel": "clean",
+      "tracks": [
+        "atc_ru"
+      ],
+      "blocks": [
+        {
+          "type": "speech",
+          "start": 0,
+          "end": 4,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 101.26582278481013
+        },
+        {
+          "type": "speech",
+          "start": 4,
+          "end": 8,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 121.21212121212122
+        },
+        {
+          "type": "speech",
+          "start": 8,
+          "end": 12,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 117.6470588235294
+        },
+        {
+          "type": "speech",
+          "start": 12,
+          "end": 16,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 124.03846153846155
+        },
+        {
+          "type": "speech",
+          "start": 16,
+          "end": 20,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 115.94202898550725
+        },
+        {
+          "type": "speech",
+          "start": 20,
+          "end": 24,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 114.28571428571429
+        }
+      ],
+      "errors": 0,
+      "fallback": 6,
+      "switches": 0
+    },
+    {
+      "channel": "clean",
+      "tracks": [
+        "long_ru"
+      ],
+      "blocks": [
+        {
+          "type": "speech",
+          "start": 0,
+          "end": 4,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 117.6470588235294
+        },
+        {
+          "type": "speech",
+          "start": 4,
+          "end": 8,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 121.21212121212122
+        },
+        {
+          "type": "speech",
+          "start": 8,
+          "end": 12,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 105.26315789473684
+        },
+        {
+          "type": "speech",
+          "start": 12,
+          "end": 16,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 118.52502194907814
+        },
+        {
+          "type": "speech",
+          "start": 16,
+          "end": 20,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 121.23995407577497
+        },
+        {
+          "type": "speech",
+          "start": 20,
+          "end": 24,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 113.48088531187123
+        }
+      ],
+      "errors": 0,
+      "fallback": 6,
+      "switches": 0
+    },
+    {
+      "channel": "clean",
+      "tracks": [
+        "marine_ru"
+      ],
+      "blocks": [
+        {
+          "type": "speech",
+          "start": 0,
+          "end": 4,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 181.8181818181818
+        },
+        {
+          "type": "speech",
+          "start": 4,
+          "end": 8,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 195.1219512195122
+        },
+        {
+          "type": "speech",
+          "start": 8,
+          "end": 12,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 170.2127659574468
+        },
+        {
+          "type": "speech",
+          "start": 12,
+          "end": 16,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 170.28985507246375
+        },
+        {
+          "type": "speech",
+          "start": 16,
+          "end": 20,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 160.0
+        },
+        {
+          "type": "speech",
+          "start": 20,
+          "end": 24,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 166.66666666666666
+        }
+      ],
+      "errors": 0,
+      "fallback": 6,
+      "switches": 0
+    },
+    {
+      "channel": "am",
+      "tracks": [
+        "atc_ru",
+        "marine_ru"
+      ],
+      "blocks": [
+        {
+          "type": "speech",
+          "start": 0,
+          "end": 4,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 101.26582278481013,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 4,
+          "end": 8,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 170.2127659574468,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 8,
+          "end": 12,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 140.52388289676426,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 12,
+          "end": 16,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 205.12820512820514,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 16,
+          "end": 20,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": null
+        },
+        {
+          "type": "speech",
+          "start": 20,
+          "end": 24,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 195.23809523809524,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 24,
+          "end": 28,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 140.35087719298247,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 28,
+          "end": 32,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 181.8181818181818,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 32,
+          "end": 36,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 119.40298507462687,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 36,
+          "end": 40,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 186.04651162790697,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 40,
+          "end": 44,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 145.45454545454547,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 44,
+          "end": 48,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 170.2127659574468,
+          "tts_voice": "B"
+        }
+      ],
+      "errors": 0,
+      "fallback": 1,
+      "switches": 11
+    },
+    {
+      "channel": "am",
+      "tracks": [
+        "long_ru",
+        "marine_ru"
+      ],
+      "blocks": [
+        {
+          "type": "speech",
+          "start": 0,
+          "end": 4,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 136.76212741087085,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 4,
+          "end": 8,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 170.2127659574468,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 8,
+          "end": 12,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 137.93103448275863,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 12,
+          "end": 16,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 205.12820512820514,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 16,
+          "end": 20,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 105.26315789473684,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 20,
+          "end": 24,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 195.23809523809524,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 24,
+          "end": 28,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 130.50397877984085,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 28,
+          "end": 32,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 181.8181818181818,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 32,
+          "end": 36,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 156.86274509803923,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 36,
+          "end": 40,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 186.04651162790697,
+          "tts_voice": "B"
+        },
+        {
+          "type": "speech",
+          "start": 40,
+          "end": 44,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 111.11111111111111,
+          "tts_voice": "A"
+        },
+        {
+          "type": "speech",
+          "start": 44,
+          "end": 48,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 170.2127659574468,
+          "tts_voice": "B"
+        }
+      ],
+      "errors": 1,
+      "fallback": 0,
+      "switches": 9
+    },
+    {
+      "channel": "am",
+      "tracks": [
+        "atc_ru"
+      ],
+      "blocks": [
+        {
+          "type": "speech",
+          "start": 0,
+          "end": 4,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 101.26582278481013
+        },
+        {
+          "type": "speech",
+          "start": 4,
+          "end": 8,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 140.52388289676426
+        },
+        {
+          "type": "speech",
+          "start": 8,
+          "end": 12,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": null
+        },
+        {
+          "type": "speech",
+          "start": 12,
+          "end": 16,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 140.35087719298247
+        },
+        {
+          "type": "speech",
+          "start": 16,
+          "end": 20,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 119.40298507462687
+        },
+        {
+          "type": "speech",
+          "start": 20,
+          "end": 24,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 145.45454545454547
+        }
+      ],
+      "errors": 0,
+      "fallback": 6,
+      "switches": 0
+    },
+    {
+      "channel": "am",
+      "tracks": [
+        "long_ru"
+      ],
+      "blocks": [
+        {
+          "type": "speech",
+          "start": 0,
+          "end": 4,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 136.76212741087085
+        },
+        {
+          "type": "speech",
+          "start": 4,
+          "end": 8,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 137.93103448275863
+        },
+        {
+          "type": "speech",
+          "start": 8,
+          "end": 12,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 105.26315789473684
+        },
+        {
+          "type": "speech",
+          "start": 12,
+          "end": 16,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 130.50397877984085
+        },
+        {
+          "type": "speech",
+          "start": 16,
+          "end": 20,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 156.86274509803923
+        },
+        {
+          "type": "speech",
+          "start": 20,
+          "end": 24,
+          "reference": "ru-RU-DmitryNeural",
+          "pitch_hz": 111.11111111111111
+        }
+      ],
+      "errors": 0,
+      "fallback": 6,
+      "switches": 0
+    },
+    {
+      "channel": "am",
+      "tracks": [
+        "marine_ru"
+      ],
+      "blocks": [
+        {
+          "type": "speech",
+          "start": 0,
+          "end": 4,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 170.2127659574468
+        },
+        {
+          "type": "speech",
+          "start": 4,
+          "end": 8,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 205.12820512820514
+        },
+        {
+          "type": "speech",
+          "start": 8,
+          "end": 12,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 195.23809523809524
+        },
+        {
+          "type": "speech",
+          "start": 12,
+          "end": 16,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 181.8181818181818
+        },
+        {
+          "type": "speech",
+          "start": 16,
+          "end": 20,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 186.04651162790697
+        },
+        {
+          "type": "speech",
+          "start": 20,
+          "end": 24,
+          "reference": "ru-RU-SvetlanaNeural",
+          "pitch_hz": 170.2127659574468
+        }
+      ],
+      "errors": 0,
+      "fallback": 6,
+      "switches": 0
+    }
+  ]
+}

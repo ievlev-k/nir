@@ -1,0 +1,133 @@
+{
+  "meta": {
+    "generated_at": "2026-12-20T23:41:45+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "kiwisdr_live_am_asr",
+    "gnuradio": "3.10.12.0",
+    "ollama": "unused",
+    "whisper": "small",
+    "faster_whisper": "1.2.1",
+    "ctranslate2": "4.8.1",
+    "kiwiclient_commit": "0ceb35e35dd58c23f866409e7e0e256cee25d851",
+    "kiwi_server_version": "KiwiSDR_v1.902",
+    "gpu": "NVIDIA GeForce RTX 4070 Ti, 610.88"
+  },
+  "receiver": "norfolk.george-smart.co.uk",
+  "port": 8073,
+  "frequency_khz": 1089.0,
+  "mode": "AM envelope",
+  "source": "KiwiClient stdout / PCM16 IQ",
+  "requested_s": 28.0,
+  "input_sample_rate_hz": 11999,
+  "iq_samples": 328704,
+  "iq_seconds": 27.39428285690474,
+  "output_wav": null,
+  "audio_sample_rate_hz": 24000,
+  "audio_samples": 657428,
+  "audio_seconds": 27.392833333333332,
+  "audio_output_gain": 0.5,
+  "audio_peak": 0.9232378005981445,
+  "first_iq_after_start_s": 1.3119999999180436,
+  "first_audio_after_start_s": 1.3119999999180436,
+  "iq_eof_after_start_s": 28.686999999918044,
+  "audio_before_iq_end": true,
+  "asr": {
+    "window_s": 4.0,
+    "requested_compute_type": "float16",
+    "device": "cuda",
+    "effective_compute_type": "float16",
+    "language_detection": "per window",
+    "tail_s": 3.3928333333333334,
+    "windows": [
+      {
+        "sequence": 1,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 1.875,
+        "finished_after_start_s": 7.093000000109896,
+        "before_iq_eof": true,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 2,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 0.5629999998491257,
+        "finished_after_start_s": 9.780999999959022,
+        "before_iq_eof": true,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 3,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 1.172000000020489,
+        "finished_after_start_s": 14.422000000020489,
+        "before_iq_eof": true,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 4,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 0.375,
+        "finished_after_start_s": 17.625,
+        "before_iq_eof": true,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 5,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 0.4220000000204891,
+        "finished_after_start_s": 21.640000000130385,
+        "before_iq_eof": true,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 6,
+        "audio_s": 4.0,
+        "queue_s": 0.0,
+        "processing_s": 0.46899999980814755,
+        "finished_after_start_s": 25.686999999918044,
+        "before_iq_eof": true,
+        "speech_segments": 1,
+        "error": null
+      }
+    ],
+    "queue": {
+      "max_pending_windows": 3,
+      "overload_policy": "drop_oldest",
+      "pending_windows": 0,
+      "inflight_windows": 0,
+      "pending_output_blocks": 0,
+      "oldest_wait_s": 0.0,
+      "max_queue_wait_s": 0.0,
+      "dropped_windows": 0,
+      "dropped_output_blocks": 0
+    }
+  },
+  "verification": {
+    "passed": true,
+    "recognized_live_windows": 6,
+    "audio_recorded": false
+  },
+  "measured_summary": {
+    "window_processing_median_s": 0.5159999998286366,
+    "first_result_since_audio_s": 5.7810000001918525,
+    "processed_windows": 6
+  },
+  "quality_observation": {
+    "reference_transcript": false,
+    "console_note": "Recognition output included repetition and a language switch in window 3."
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "generated_at": "2026-12-21T19:21:52+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "speaker_boundary_pitch_estimate_injection",
+    "sherpa_onnx": "2.0.4",
+    "speaker_embedding": "campplus_en.onnx",
+    "speaker_embedding_sha256": "98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5"
+  },
+  "source": {
+    "path": "data/new_records/Универ на англе.wav",
+    "sha256": "8b38103daf53c716a110172895a15df59f42bedeabfacb02f280dbb61c52e9ac"
+  },
+  "window_s": 4,
+  "settings": {
+    "input": "unmodified waveform, fixed word intervals, no ASR or TTS",
+    "injected_pitch_hz": [
+      285.7143,
+      103.2301
+    ],
+    "continuation_score": 0.5,
+    "audio_recorded": false
+  },
+  "trials": [
+    {
+      "boundary_s": 16,
+      "second_pitch_profile_already_known": false,
+      "expected_role_after": "A",
+      "pitch_assignments": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "guarded_assignments": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "decision": {
+        "pitch_roles": [
+          "B"
+        ],
+        "evidence": "boundary_continuity",
+        "assigned_voice": "A",
+        "boundary_similarity": 0.6386528015136719
+      }
+    },
+    {
+      "boundary_s": 36,
+      "second_pitch_profile_already_known": true,
+      "expected_role_after": "A",
+      "pitch_assignments": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "guarded_assignments": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "decision": {
+        "pitch_roles": [
+          "B"
+        ],
+        "evidence": "boundary_continuity",
+        "assigned_voice": "A",
+        "boundary_similarity": 0.6142991781234741
+      }
+    },
+    {
+      "boundary_s": 40,
+      "second_pitch_profile_already_known": true,
+      "expected_role_after": "B",
+      "pitch_assignments": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "guarded_assignments": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "decision": {
+        "pitch_roles": [
+          "B"
+        ],
+        "evidence": "pitch_change",
+        "assigned_voice": "B",
+        "boundary_similarity": 0.07910777628421783
+      }
+    }
+  ]
+}

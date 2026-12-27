@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "generated_at": "2026-12-18T03:53:38+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.10.19",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "method": "air_dialogue_segment_vs_word_split",
+    "whisper": "large-v3 cuda float16",
+    "faster_whisper": "1.2.1",
+    "ollama": "0.40.21",
+    "llm": "qwen3.5:9b",
+    "tts": "Windows.Media.SpeechSynthesis (local)"
+  },
+  "source": "data/new_records/Универ на англе.wav",
+  "source_sha256": "8b38103daf53c716a110172895a15df59f42bedeabfacb02f280dbb61c52e9ac",
+  "excerpt": {
+    "path": "runs/air_dialogue/university_excerpt.wav",
+    "start_s": 36.2,
+    "end_s": 50.05
+  },
+  "reference": {
+    "method": "Conversational roles inferred from the existing full-recording ASR transcript: direct question and a continuous first-person reply; no independent human annotation.",
+    "source_transcript": "data/new_records/out/Универ на англе_timeline.json",
+    "scope": "one clean turn transition in a broadcast conversation; no RF modulation metadata assumed"
+  },
+  "blocks": [
+    {
+      "block_id": "b0000",
+      "original_start_s": 36.2,
+      "original_end_s": 39.9,
+      "reference_role": "A",
+      "segment_label": "A",
+      "word_split_label": "A",
+      "rendered_voice": "Microsoft Pavel",
+      "text_ru": "Фэйфэй, твоя мама сейчас носит твою старую школьную форму с значком, верно?"
+    },
+    {
+      "block_id": "b0001",
+      "original_start_s": 40.2,
+      "original_end_s": 42.7,
+      "reference_role": "B",
+      "segment_label": "B",
+      "word_split_label": "B",
+      "rendered_voice": "Microsoft Irina",
+      "text_ru": "Да, но я не думаю, что это связано со названием школы,"
+    },
+    {
+      "block_id": "b0002",
+      "original_start_s": 42.7,
+      "original_end_s": 46.3,
+      "reference_role": "B",
+      "segment_label": "B",
+      "word_split_label": "A",
+      "rendered_voice": "Microsoft Irina",
+      "text_ru": "потому что моя старшая школа, насколько я знаю, не имела такой долгой истории,"
+    },
+    {
+      "block_id": "b0003",
+      "original_start_s": 46.5,
+      "original_end_s": 49.9,
+      "reference_role": "B",
+      "segment_label": "B",
+      "word_split_label": "A",
+      "rendered_voice": "Microsoft Irina",
+      "text_ru": "и оттуда не выпускалось никаких знаменитостей."
+    }
+  ],
+  "verified_stages": [
+    "source",
+    "restored",
+    "translated",
+    "local_synthesis"
+  ],
+  "output": {
+    "path": "runs/air_dialogue/university_local_ru.mp3",
+    "sha256": "cf0824d250c6b85b895b48907efa96add7ccfcfd51850245a52c18414a5efe53",
+    "seconds": 23.581,
+    "sample_rate": 24000
+  }
+}

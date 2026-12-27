@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "generated_at": "2026-11-07T00:36:58+03:00",
+    "git_commit": "2425a9e",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "ollama": "0.40.13",
+    "ollama_model": "qwen3.5:9b"
+  },
+  "purpose": "protocol_compatibility_only",
+  "points": [
+    {
+      "stage": "restore",
+      "raw": "{\"blocks\": [{\"id\": \"b0000\", \"type\": \"speech\", \"text\": \"Tower, aircraft AB123, request permission to descend.\"}, {\"id\": \"b0001\", \"type\": \"pause\", \"duration\": 2.0}, {\"id\": \"b0002\", \"type\": \"lost\", \"duration\": 1.5}, {\"id\": \"b0003\", \"type\": \"speech\", \"text\": \"Maintain altitude 2500 metres and wait for instructions.\"}]}",
+      "ok": true,
+      "timeline": [
+        {
+          "type": "speech",
+          "text": "Tower, aircraft AB123, request permission to descend.",
+          "start": 0.0,
+          "end": 3.0,
+          "block_id": "b0000"
+        },
+        {
+          "type": "pause",
+          "duration": 2.0,
+          "block_id": "b0001"
+        },
+        {
+          "type": "lost",
+          "duration": 1.5,
+          "start": 5.0,
+          "end": 6.5,
+          "block_id": "b0002"
+        },
+        {
+          "type": "speech",
+          "text": "Maintain altitude 2500 metres and wait for instructions.",
+          "start": 6.5,
+          "end": 10.0,
+          "block_id": "b0003"
+        }
+      ],
+      "seconds": 9.24
+    },
+    {
+      "stage": "translate",
+      "raw": "{\"blocks\": [{\"id\": \"b0000\", \"type\": \"speech\", \"text\": \"Башня, самолет AB123, прошу разрешения на снижение.\"}, {\"id\": \"b0001\", \"type\": \"pause\", \"duration\": 2.0}, {\"id\": \"b0002\", \"type\": \"lost\", \"duration\": 1.5}, {\"id\": \"b0003\", \"type\": \"speech\", \"text\": \"Поддерживать высоту 2500 метров и ждать дальнейших указаний.\"}]}",
+      "ok": true,
+      "timeline": [
+        {
+          "type": "speech",
+          "text": "Башня, самолет AB123, прошу разрешения на снижение.",
+          "start": 0.0,
+          "end": 3.0,
+          "block_id": "b0000"
+        },
+        {
+          "type": "pause",
+          "duration": 2.0,
+          "block_id": "b0001"
+        },
+        {
+          "type": "lost",
+          "duration": 1.5,
+          "start": 5.0,
+          "end": 6.5,
+          "block_id": "b0002"
+        },
+        {
+          "type": "speech",
+          "text": "Поддерживать высоту 2500 метров и ждать дальнейших указаний.",
+          "start": 6.5,
+          "end": 10.0,
+          "block_id": "b0003"
+        }
+      ],
+      "seconds": 4.05
+    },
+    {
+      "stage": "shorten",
+      "raw": "{\"blocks\": [{\"id\": \"b0000\", \"type\": \"speech\", \"text\": \"Башня, самолет AB123, прошу снижения\"}, {\"id\": \"b0001\", \"type\": \"pause\", \"duration\": 2.0}, {\"id\": \"b0002\", \"type\": \"lost\", \"duration\": 1.5}, {\"id\": \"b0003\", \"type\": \"speech\", \"text\": \"Высоту 2500 метров и ждать указаний\"}]}",
+      "ok": true,
+      "timeline": [
+        {
+          "type": "speech",
+          "text": "Башня, самолет AB123, прошу снижения",
+          "start": 0.0,
+          "end": 3.0,
+          "block_id": "b0000"
+        },
+        {
+          "type": "pause",
+          "duration": 2.0,
+          "block_id": "b0001"
+        },
+        {
+          "type": "lost",
+          "duration": 1.5,
+          "start": 5.0,
+          "end": 6.5,
+          "block_id": "b0002"
+        },
+        {
+          "type": "speech",
+          "text": "Высоту 2500 метров и ждать указаний",
+          "start": 6.5,
+          "end": 10.0,
+          "block_id": "b0003"
+        }
+      ],
+      "seconds": 4.0
+    }
+  ]
+}

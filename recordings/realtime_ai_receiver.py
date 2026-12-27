@@ -53,29 +53,21 @@ from scipy.signal import resample_poly
 WHISPER_SR = 16_000  # faster-whisper на ndarray-входе ожидает ровно 16кГц,
                      # ресемплинг из файла/ffmpeg тут не подключается
 
-from nir.pipeline import (
-    RESTORE_MARKER,
-    RESTORE_PROMPT,
-    TRANSLATE_MARKER,
-    TRANSLATE_PROMPT,
-    build_timeline,
-    chat,
-    clean_response,
+from nir.llm import chat, clean_response, edit_structured_timeline, extract_after_marker
+from nir.losses import build_timeline, gap_classifier_from_samples
+from nir.prompts import RESTORE_MARKER, RESTORE_PROMPT, TRANSLATE_MARKER, TRANSLATE_PROMPT
+from nir.restoration import restore_gaps_with_llm
+from nir.synthesis import render_timeline
+from nir.timeline import (
     count_blocks,
     count_lost,
-    cyrillic_ratio,
-    extract_after_marker,
-    edit_structured_timeline,
     filter_invented_pauses,
-    gap_classifier_from_samples,
-    looks_like_russian,
     merge_duplicates,
     normalize_for_compare,
     parse_llm_timeline,
-    restore_gaps_with_llm,
-    render_timeline,
     timeline_to_text,
 )
+from nir.translation import cyrillic_ratio, looks_like_russian
 
 from nir.speaker_pitch import StreamingSpeakerTracker, phrase_pitch
 from recordings import rf_frontend
@@ -105,7 +97,8 @@ class AIRestoreBlock(gr.sync_block):
                  whisper_size="small", device="cuda", compute_type="float16",
                  max_pending_windows=3, overload_policy="drop_oldest", structured_llm=False,
                  collect_window_stats=False, synthesizer=None, print_transcript=True,
-                 separate_audio_output=False, second_voice=None, speaker_embedding=None):
+                 separate_audio_output=False, second_voice=None, speaker_embedding=None,
+                 block_name="ai_restore", asr_language=None):
         if max_pending_windows < 1:
             raise ValueError("max_pending_windows должен быть положительным")
         if overload_policy not in ("drop_oldest", "drop_newest"):
@@ -114,7 +107,7 @@ class AIRestoreBlock(gr.sync_block):
             raise ValueError("Окно и частота должны быть положительными")
         if speaker_embedding is not None and not second_voice:
             raise ValueError("Модели тембра нужны два голоса синтеза")
-        gr.sync_block.__init__(self, name="ai_restore",
+        gr.sync_block.__init__(self, name=block_name,
                                in_sig=[np.float32],
                                out_sig=None if separate_audio_output else [np.float32])
         self.sample_rate = sample_rate
@@ -153,6 +146,7 @@ class AIRestoreBlock(gr.sync_block):
         # модель в память нельзя.
         self.model = model
         self.whisper_size = whisper_size
+        self.asr_language = asr_language
         self.device = device
         self.compute_type = compute_type
         self.chunk_idx = 0
@@ -355,7 +349,8 @@ class AIRestoreBlock(gr.sync_block):
             self.queue.task_done()
         dt = finished_at - t0
         window_s = len(piece) / self.sample_rate
-        print(f"[окно {self.chunk_idx}] обработано за {dt:.1f}с "
+        stage = "Whisper и разметка" if self.separate_audio_output and not self.speak else "обработано"
+        print(f"[окно {self.chunk_idx}] {stage} за {dt:.1f}с "
               f"({dt / window_s:.2f}x реального времени, "
               f"очередь: {self.queue_stats()})")
 
@@ -492,19 +487,21 @@ class AIRestoreBlock(gr.sync_block):
             return prefix
         return []
 
-    def _process_chunk(self, audio_chunk: np.ndarray, client):
+    def _recognize_window(self, audio_chunk: np.ndarray):
         if self.sample_rate != WHISPER_SR:
             audio_chunk = resample_poly(audio_chunk, WHISPER_SR,
                                         self.sample_rate).astype(np.float32)
-        segments, info = self.model.transcribe(audio_chunk, vad_filter=True, **ASR_OPTIONS)
+        segments, info = self.model.transcribe(audio_chunk, vad_filter=True,
+                                               language=self.asr_language, **ASR_OPTIONS)
         segments = list(segments)
         if not segments:
             self.prev_text = ""
             if self.speaker_tracker is not None:
                 self.speaker_tracker.reset_boundary()
             print(f"[окно {self.chunk_idx}] (тишина/нет речи)")
-            return 0
+            return None
         speaker_split = None
+        first_voice = self.voice
         onset_words = []
         if self.speaker_tracker is not None:
             first_voice = getattr(self.speaker_tracker, "timbre_voice", self.speaker_tracker.active)
@@ -530,24 +527,33 @@ class AIRestoreBlock(gr.sync_block):
         cleaned = filter_invented_pauses(cleaned, pause_durations, self.log,
                                          allowed_lost=lost_durations)
 
-        unclear = sum(t.get("unclear_words", 0) for t in timeline if t["type"] == "speech")
-        lost_before = count_lost(cleaned)
+        return dict(timeline=cleaned, pause_durations=pause_durations, lost_durations=lost_durations,
+                    language=info.language, first_voice=first_voice,
+                    onset_text="".join(word.word for word in onset_words),
+                    onset_end=onset_words[-1].end if onset_words else None,
+                    speech_before=count_blocks(timeline)[0],
+                    unclear=sum(t.get("unclear_words", 0) for t in timeline if t["type"] == "speech"),
+                    lost_before=count_lost(cleaned))
 
+    def _restore_window(self, window, client):
+        cleaned = window["timeline"]
+        lost_before = window["lost_before"]
         if self.use_llm and client is not None:
             restore_started = time.monotonic()
             before = timeline_to_text(cleaned)
-            restored = self._restore_with_llm(client, cleaned, pause_durations, lost_durations)
-            if onset_words:
-                prefix = normalize_for_compare("".join(word.word for word in onset_words)).split()
+            restored = self._restore_with_llm(client, cleaned, window["pause_durations"],
+                                              window["lost_durations"])
+            if window["onset_end"] is not None:
+                prefix = normalize_for_compare(window["onset_text"]).split()
                 if normalize_for_compare(timeline_to_text(restored)).split()[:len(prefix)] != prefix:
                     for i, item in enumerate(cleaned):
-                        if item["type"] == "speech" and item["start"] < onset_words[-1].end:
+                        if item["type"] == "speech" and item["start"] < window["onset_end"]:
                             restored[i]["text"] = item["text"]
             cleaned = restored
             # По одному запросу на каждый пропуск, поэтому только с --use-llm.
             cleaned, filled = restore_gaps_with_llm(
                 client, self.ollama_model, cleaned,
-                lang_hint=f"Язык оригинала: {info.language}." if info.language else "",
+                lang_hint=f"Язык оригинала: {window['language']}." if window["language"] else "",
                 log=self.log, prev_context=self.prev_text)
             if self.window_results is not None:
                 self._window_stats.update(recovery_s=time.monotonic() - restore_started,
@@ -556,18 +562,28 @@ class AIRestoreBlock(gr.sync_block):
             if lost_before:
                 print(f"[окно {self.chunk_idx}] пропусков восстановлено: "
                       f"{filled} из {lost_before}")
-        # Контекст восстановления следующего окна нужен на языке источника.
-        spoken = " ".join(t["text"] for t in cleaned if t["type"] == "speech").strip()
+        return cleaned
+
+    def _translate_window(self, timeline, pause_durations, client):
         if self.translate and client is not None:
-            original = cleaned
-            cleaned = self._translate_with_llm(
-                client, cleaned, pause_durations,
-                lost_durations=[t["duration"] for t in cleaned
-                                if t["type"] == "lost"])
+            translated = self._translate_with_llm(
+                client, timeline, pause_durations,
+                lost_durations=[t["duration"] for t in timeline if t["type"] == "lost"])
             if self.window_results is not None:
-                self._window_stats["translation_accepted"] = cleaned is not original
+                self._window_stats["translation_accepted"] = translated is not timeline
+            return translated
+        return timeline
+
+    def _process_chunk(self, audio_chunk: np.ndarray, client):
+        window = self._recognize_window(audio_chunk)
+        if window is None:
+            return 0
+        cleaned = self._restore_window(window, client)
+        # Контекст следующего окна остаётся на языке источника.
+        spoken = " ".join(t["text"] for t in cleaned if t["type"] == "speech").strip()
+        cleaned = self._translate_window(cleaned, window["pause_durations"], client)
         if self.speaker_tracker is not None:
-            voice = first_voice
+            voice = window["first_voice"]
             for item in cleaned:
                 if item["type"] == "speech":
                     voice = item.setdefault("tts_voice", voice)
@@ -578,13 +594,13 @@ class AIRestoreBlock(gr.sync_block):
                                           voice=t["tts_voice"], restored_gap=t.get("restored_gap", False))
                                      for t in cleaned if t["type"] == "speech"])
 
-        s_raw, _ = count_blocks(timeline)
+        s_raw = window["speech_before"]
         s_clean, _ = count_blocks(cleaned)
         if self.window_results is not None:
             self._window_stats["speech_segments_before_recovery"] = s_raw
         print(f"[окно {self.chunk_idx}] сегментов: {s_raw} -> {s_clean} "
               f"(дублей объединено: {max(0, s_raw - s_clean)}, "
-              f"неразобранных слов: {unclear}, пропусков: {lost_before})")
+              f"неразобранных слов: {window['unclear']}, пропусков: {window['lost_before']})")
         if self.print_transcript:
             print(f"[окно {self.chunk_idx}] текст: {timeline_to_text(cleaned)!r}")
 

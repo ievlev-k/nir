@@ -1,0 +1,3934 @@
+{
+  "meta": {
+    "generated_at": "2026-12-24T03:09:14+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "synthetic_dsb_sidebands_asr",
+    "gnuradio": "3.10.12.0",
+    "faster_whisper": "1.2.1",
+    "whisper": "small",
+    "compute_type": "float16",
+    "device": "cuda"
+  },
+  "settings": {
+    "manifest": "data/testdata/manifest.json",
+    "language": "ru",
+    "detector_input_hz": 50000,
+    "carrier_hz": 0,
+    "modulation_index": 0.7,
+    "tones_hz": [
+      700,
+      1800,
+      2600
+    ],
+    "tone_to_carrier_db": -6,
+    "beam_size": 5,
+    "temperature": 0,
+    "vad_filter": false,
+    "confidence": "segment avg_logprob weighted by token count, one decision per track",
+    "policies": {
+      "whisper": [
+        "usb",
+        "lsb"
+      ],
+      "whisper_am": [
+        "am",
+        "usb",
+        "lsb"
+      ]
+    },
+    "tie_break": "first listed candidate",
+    "auto_centered": "same AUTO after subtracting the first 100 ms complex mean from IQ",
+    "audio": "detector output, mean removed, resampled to 16 kHz"
+  },
+  "summary": {
+    "none": {
+      "am": {
+        "trials": 3,
+        "errors": 37,
+        "reference_words": 199,
+        "wer": 0.18592964824120603,
+        "substitutions": 34,
+        "deletions": 3,
+        "insertions": 0
+      },
+      "usb": {
+        "trials": 3,
+        "errors": 48,
+        "reference_words": 199,
+        "wer": 0.24120603015075376,
+        "substitutions": 34,
+        "deletions": 6,
+        "insertions": 8
+      },
+      "lsb": {
+        "trials": 3,
+        "errors": 48,
+        "reference_words": 199,
+        "wer": 0.24120603015075376,
+        "substitutions": 34,
+        "deletions": 6,
+        "insertions": 8
+      },
+      "auto": {
+        "trials": 3,
+        "errors": 48,
+        "reference_words": 199,
+        "wer": 0.24120603015075376,
+        "substitutions": 34,
+        "deletions": 6,
+        "insertions": 8,
+        "selected": {
+          "am": 0,
+          "usb": 3,
+          "lsb": 0
+        }
+      },
+      "auto_centered": {
+        "trials": 3,
+        "errors": 41,
+        "reference_words": 199,
+        "wer": 0.20603015075376885,
+        "substitutions": 33,
+        "deletions": 6,
+        "insertions": 2,
+        "selected": {
+          "am": 0,
+          "usb": 3,
+          "lsb": 0
+        }
+      },
+      "whisper": {
+        "trials": 3,
+        "errors": 48,
+        "reference_words": 199,
+        "wer": 0.24120603015075376,
+        "substitutions": 34,
+        "deletions": 6,
+        "insertions": 8,
+        "selected": {
+          "am": 0,
+          "usb": 3,
+          "lsb": 0
+        }
+      },
+      "whisper_am": {
+        "trials": 3,
+        "errors": 37,
+        "reference_words": 199,
+        "wer": 0.18592964824120603,
+        "substitutions": 33,
+        "deletions": 4,
+        "insertions": 0,
+        "selected": {
+          "am": 2,
+          "usb": 1,
+          "lsb": 0
+        }
+      }
+    },
+    "usb": {
+      "am": {
+        "trials": 9,
+        "errors": 115,
+        "reference_words": 597,
+        "wer": 0.19262981574539365,
+        "substitutions": 100,
+        "deletions": 15,
+        "insertions": 0
+      },
+      "usb": {
+        "trials": 9,
+        "errors": 141,
+        "reference_words": 597,
+        "wer": 0.23618090452261306,
+        "substitutions": 119,
+        "deletions": 18,
+        "insertions": 4
+      },
+      "lsb": {
+        "trials": 9,
+        "errors": 143,
+        "reference_words": 597,
+        "wer": 0.23953098827470687,
+        "substitutions": 101,
+        "deletions": 18,
+        "insertions": 24
+      },
+      "auto": {
+        "trials": 9,
+        "errors": 137,
+        "reference_words": 597,
+        "wer": 0.22948073701842547,
+        "substitutions": 107,
+        "deletions": 18,
+        "insertions": 12,
+        "selected": {
+          "am": 0,
+          "usb": 0,
+          "lsb": 9
+        },
+        "opposite_band": 9
+      },
+      "auto_centered": {
+        "trials": 9,
+        "errors": 137,
+        "reference_words": 597,
+        "wer": 0.22948073701842547,
+        "substitutions": 107,
+        "deletions": 18,
+        "insertions": 12,
+        "selected": {
+          "am": 0,
+          "usb": 0,
+          "lsb": 9
+        },
+        "opposite_band": 9
+      },
+      "whisper": {
+        "trials": 9,
+        "errors": 124,
+        "reference_words": 597,
+        "wer": 0.20770519262981574,
+        "substitutions": 105,
+        "deletions": 17,
+        "insertions": 2,
+        "selected": {
+          "am": 0,
+          "usb": 4,
+          "lsb": 5
+        },
+        "opposite_band": 5
+      },
+      "whisper_am": {
+        "trials": 9,
+        "errors": 116,
+        "reference_words": 597,
+        "wer": 0.19430485762144054,
+        "substitutions": 98,
+        "deletions": 18,
+        "insertions": 0,
+        "selected": {
+          "am": 5,
+          "usb": 1,
+          "lsb": 3
+        },
+        "opposite_band": 3
+      }
+    },
+    "lsb": {
+      "am": {
+        "trials": 9,
+        "errors": 115,
+        "reference_words": 597,
+        "wer": 0.19262981574539365,
+        "substitutions": 100,
+        "deletions": 15,
+        "insertions": 0
+      },
+      "usb": {
+        "trials": 9,
+        "errors": 143,
+        "reference_words": 597,
+        "wer": 0.23953098827470687,
+        "substitutions": 101,
+        "deletions": 18,
+        "insertions": 24
+      },
+      "lsb": {
+        "trials": 9,
+        "errors": 141,
+        "reference_words": 597,
+        "wer": 0.23618090452261306,
+        "substitutions": 119,
+        "deletions": 18,
+        "insertions": 4
+      },
+      "auto": {
+        "trials": 9,
+        "errors": 143,
+        "reference_words": 597,
+        "wer": 0.23953098827470687,
+        "substitutions": 101,
+        "deletions": 18,
+        "insertions": 24,
+        "selected": {
+          "am": 0,
+          "usb": 9,
+          "lsb": 0
+        },
+        "opposite_band": 9
+      },
+      "auto_centered": {
+        "trials": 9,
+        "errors": 141,
+        "reference_words": 597,
+        "wer": 0.23618090452261306,
+        "substitutions": 99,
+        "deletions": 18,
+        "insertions": 24,
+        "selected": {
+          "am": 0,
+          "usb": 9,
+          "lsb": 0
+        },
+        "opposite_band": 9
+      },
+      "whisper": {
+        "trials": 9,
+        "errors": 124,
+        "reference_words": 597,
+        "wer": 0.20770519262981574,
+        "substitutions": 105,
+        "deletions": 17,
+        "insertions": 2,
+        "selected": {
+          "am": 0,
+          "usb": 5,
+          "lsb": 4
+        },
+        "opposite_band": 5
+      },
+      "whisper_am": {
+        "trials": 9,
+        "errors": 116,
+        "reference_words": 597,
+        "wer": 0.19430485762144054,
+        "substitutions": 98,
+        "deletions": 18,
+        "insertions": 0,
+        "selected": {
+          "am": 5,
+          "usb": 3,
+          "lsb": 1
+        },
+        "opposite_band": 3
+      }
+    },
+    "all_tones": {
+      "am": {
+        "trials": 18,
+        "errors": 230,
+        "reference_words": 1194,
+        "wer": 0.19262981574539365,
+        "substitutions": 200,
+        "deletions": 30,
+        "insertions": 0
+      },
+      "usb": {
+        "trials": 18,
+        "errors": 284,
+        "reference_words": 1194,
+        "wer": 0.23785594639865998,
+        "substitutions": 220,
+        "deletions": 36,
+        "insertions": 28
+      },
+      "lsb": {
+        "trials": 18,
+        "errors": 284,
+        "reference_words": 1194,
+        "wer": 0.23785594639865998,
+        "substitutions": 220,
+        "deletions": 36,
+        "insertions": 28
+      },
+      "auto": {
+        "trials": 18,
+        "errors": 280,
+        "reference_words": 1194,
+        "wer": 0.23450586264656617,
+        "substitutions": 208,
+        "deletions": 36,
+        "insertions": 36,
+        "selected": {
+          "am": 0,
+          "usb": 9,
+          "lsb": 9
+        },
+        "opposite_band": 18
+      },
+      "auto_centered": {
+        "trials": 18,
+        "errors": 278,
+        "reference_words": 1194,
+        "wer": 0.23283082077051925,
+        "substitutions": 206,
+        "deletions": 36,
+        "insertions": 36,
+        "selected": {
+          "am": 0,
+          "usb": 9,
+          "lsb": 9
+        },
+        "opposite_band": 18
+      },
+      "whisper": {
+        "trials": 18,
+        "errors": 248,
+        "reference_words": 1194,
+        "wer": 0.20770519262981574,
+        "substitutions": 210,
+        "deletions": 34,
+        "insertions": 4,
+        "selected": {
+          "am": 0,
+          "usb": 9,
+          "lsb": 9
+        },
+        "opposite_band": 10
+      },
+      "whisper_am": {
+        "trials": 18,
+        "errors": 232,
+        "reference_words": 1194,
+        "wer": 0.19430485762144054,
+        "substitutions": 196,
+        "deletions": 36,
+        "insertions": 0,
+        "selected": {
+          "am": 10,
+          "usb": 4,
+          "lsb": 4
+        },
+        "opposite_band": 6
+      }
+    }
+  },
+  "decisions": [
+    {
+      "track": "atc_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "whisper": "usb",
+      "whisper_am": "am",
+      "best_possible_errors_usb_lsb": 20
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "whisper": "usb",
+      "whisper_am": "am",
+      "best_possible_errors_usb_lsb": 13
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "whisper": "lsb",
+      "whisper_am": "am",
+      "best_possible_errors_usb_lsb": 13
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "whisper": "usb",
+      "whisper_am": "am",
+      "best_possible_errors_usb_lsb": 13
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "whisper": "lsb",
+      "whisper_am": "am",
+      "best_possible_errors_usb_lsb": 13
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "whisper": "usb",
+      "whisper_am": "am",
+      "best_possible_errors_usb_lsb": 13
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "whisper": "lsb",
+      "whisper_am": "am",
+      "best_possible_errors_usb_lsb": 13
+    },
+    {
+      "track": "long_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "whisper": "usb",
+      "whisper_am": "usb",
+      "best_possible_errors_usb_lsb": 19
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "whisper": "lsb",
+      "whisper_am": "lsb",
+      "best_possible_errors_usb_lsb": 20
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "whisper": "usb",
+      "whisper_am": "usb",
+      "best_possible_errors_usb_lsb": 20
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "whisper": "lsb",
+      "whisper_am": "lsb",
+      "best_possible_errors_usb_lsb": 19
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "whisper": "usb",
+      "whisper_am": "usb",
+      "best_possible_errors_usb_lsb": 19
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "whisper": "lsb",
+      "whisper_am": "lsb",
+      "best_possible_errors_usb_lsb": 19
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "whisper": "usb",
+      "whisper_am": "usb",
+      "best_possible_errors_usb_lsb": 19
+    },
+    {
+      "track": "marine_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "whisper": "usb",
+      "whisper_am": "am",
+      "best_possible_errors_usb_lsb": 9
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "whisper": "usb",
+      "whisper_am": "usb",
+      "best_possible_errors_usb_lsb": 8
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "whisper": "lsb",
+      "whisper_am": "lsb",
+      "best_possible_errors_usb_lsb": 8
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "whisper": "lsb",
+      "whisper_am": "am",
+      "best_possible_errors_usb_lsb": 7
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "whisper": "usb",
+      "whisper_am": "am",
+      "best_possible_errors_usb_lsb": 7
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "whisper": "lsb",
+      "whisper_am": "am",
+      "best_possible_errors_usb_lsb": 8
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "whisper": "usb",
+      "whisper_am": "am",
+      "best_possible_errors_usb_lsb": 8
+    }
+  ],
+  "controls": {
+    "summary": {
+      "lowpass_3000": {
+        "trials": 3,
+        "errors": 41,
+        "reference_words": 199,
+        "wer": 0.20603015075376885,
+        "substitutions": 35,
+        "deletions": 4,
+        "insertions": 2
+      },
+      "usb_without_carrier": {
+        "trials": 3,
+        "errors": 41,
+        "reference_words": 199,
+        "wer": 0.20603015075376885,
+        "substitutions": 33,
+        "deletions": 6,
+        "insertions": 2
+      }
+    },
+    "conditions": "no tone, carrier removed before FIR, same delay as USB",
+    "rows": [
+      {
+        "track": "atc_ru",
+        "mode": "usb_without_carrier",
+        "hypothesis": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+        "confidence": -0.1751358661962592,
+        "tokens": 114,
+        "metrics": {
+          "wer": 0.267,
+          "word_recall": 0.733,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 8,
+          "deletions": 4,
+          "insertions": 0,
+          "reference_words": 45
+        }
+      },
+      {
+        "track": "atc_ru",
+        "mode": "lowpass_3000",
+        "hypothesis": "Внимание, борт 7-4-5, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+        "confidence": -0.1697382514293377,
+        "tokens": 116,
+        "metrics": {
+          "wer": 0.289,
+          "word_recall": 0.711,
+          "insertion_rate": 0.0,
+          "false_repeats": 0,
+          "substitutions": 11,
+          "deletions": 2,
+          "insertions": 0,
+          "reference_words": 45
+        }
+      },
+      {
+        "track": "long_ru",
+        "mode": "usb_without_carrier",
+        "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, в следующем северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+        "confidence": -0.15389756937752258,
+        "tokens": 301,
+        "metrics": {
+          "wer": 0.191,
+          "word_recall": 0.818,
+          "insertion_rate": 0.009,
+          "false_repeats": 0,
+          "substitutions": 18,
+          "deletions": 2,
+          "insertions": 1,
+          "reference_words": 110
+        }
+      },
+      {
+        "track": "long_ru",
+        "mode": "lowpass_3000",
+        "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Ветер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, в следующем северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено. Всем счастливого плавания!",
+        "confidence": -0.14561105660783918,
+        "tokens": 302,
+        "metrics": {
+          "wer": 0.182,
+          "word_recall": 0.827,
+          "insertion_rate": 0.009,
+          "false_repeats": 0,
+          "substitutions": 17,
+          "deletions": 2,
+          "insertions": 1,
+          "reference_words": 110
+        }
+      },
+      {
+        "track": "marine_ru",
+        "mode": "usb_without_carrier",
+        "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до трех метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+        "confidence": -0.14222755798926723,
+        "tokens": 116,
+        "metrics": {
+          "wer": 0.182,
+          "word_recall": 0.841,
+          "insertion_rate": 0.023,
+          "false_repeats": 0,
+          "substitutions": 7,
+          "deletions": 0,
+          "insertions": 1,
+          "reference_words": 44
+        }
+      },
+      {
+        "track": "marine_ru",
+        "mode": "lowpass_3000",
+        "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+        "confidence": -0.14062499306325255,
+        "tokens": 115,
+        "metrics": {
+          "wer": 0.182,
+          "word_recall": 0.841,
+          "insertion_rate": 0.023,
+          "false_repeats": 0,
+          "substitutions": 7,
+          "deletions": 0,
+          "insertions": 1,
+          "reference_words": 44
+        }
+      }
+    ]
+  },
+  "rows": [
+    {
+      "track": "atc_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Внимание, борт 7-4-5, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у Земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.16958513393484315,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 11,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23593163838439135,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23593163838439135,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 1291200,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23593163838439135,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 1291200,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.1751358661962592,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "whisper",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23593163838439135,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "am"
+      },
+      "hypothesis": "Внимание, борт 7-4-5, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у Земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.16958513393484315,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 11,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.1914402109125386,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 7-4-5, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Витер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.215439619654316,
+      "tokens": 117,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 11,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23070771265764078,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 1281200,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Внимание! Борд 745 диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.17531536259782426,
+      "tokens": 108,
+      "metrics": {
+        "wer": 0.311,
+        "word_recall": 0.689,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 10,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 1281200,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Внимание! Борд 745 диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.17760894659462323,
+      "tokens": 108,
+      "metrics": {
+        "wer": 0.311,
+        "word_recall": 0.689,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 10,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "whisper",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Внимание, борт 7-4-5, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Витер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.215439619654316,
+      "tokens": 117,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 11,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "am"
+      },
+      "hypothesis": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.1914402109125386,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.1914402109125386,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23070771265764078,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 7-4-5, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Витер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.215439619654316,
+      "tokens": 117,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 11,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 1291200,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23070771265764078,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 1291200,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23252106366068354,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "whisper",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Внимание, борт 7-4-5, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Витер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.215439619654316,
+      "tokens": 117,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 11,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "am"
+      },
+      "hypothesis": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.1914402109125386,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Внимание, борт 7-4-5, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.20060911206370693,
+      "tokens": 117,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 10,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.20929276093579174,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23439732542126857,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 1281200,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Внимание! Борд 745 диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.17875573121079608,
+      "tokens": 108,
+      "metrics": {
+        "wer": 0.311,
+        "word_recall": 0.689,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 10,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 1281200,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Внимание! Борд 745 диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.1790424273648393,
+      "tokens": 108,
+      "metrics": {
+        "wer": 0.311,
+        "word_recall": 0.689,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 10,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "whisper",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.20929276093579174,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "am"
+      },
+      "hypothesis": "Внимание, борт 7-4-5, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.20060911206370693,
+      "tokens": 117,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 10,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Внимание, борт 7-4-5, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.20060911206370693,
+      "tokens": 117,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 10,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23439732542126857,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.20929276093579174,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 1291200,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23439732542126857,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 1291200,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.2453044888691029,
+      "tokens": 145,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "whisper",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.20929276093579174,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "am"
+      },
+      "hypothesis": "Внимание, борт 7-4-5, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.20060911206370693,
+      "tokens": 117,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 10,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.1880434847396353,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.20490679419354388,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23561734080878788,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 1281200,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.22904059223026008,
+      "tokens": 145,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 1281200,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.22999411857653798,
+      "tokens": 145,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "whisper",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.20490679419354388,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "am"
+      },
+      "hypothesis": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.1880434847396353,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.1880434847396353,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23561734080878788,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.20490679419354388,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 1291200,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.23561734080878788,
+      "tokens": 144,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 1291200,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода. Редактор субтитров И.Бойкова Корректор А.Егорова",
+      "confidence": -0.24578601558012947,
+      "tokens": 145,
+      "metrics": {
+        "wer": 0.444,
+        "word_recall": 0.711,
+        "insertion_rate": 0.156,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 7,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "whisper",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Внимание, борт 745, диспичер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.20490679419354388,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.289,
+        "word_recall": 0.711,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "atc_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "am"
+      },
+      "hypothesis": "Внимание, борт 745, диспетчер круга на связи. Занимайте эшелон 3000 метров, курс 270. Ветер у земли 200 градусов, 7 метров в секунду, порывы до 12. Видимость 4 километра, нижняя граница облачности 300 метров. Полоса свободна, посадку разрешаю, доложите проход дальнего привода.",
+      "confidence": -0.1880434847396353,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.267,
+        "word_recall": 0.733,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 4,
+        "insertions": 0,
+        "reference_words": 45
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная метеорологическая обстановка. Ветер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендова надержаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено. Всем счастливого плавания!",
+      "confidence": -0.1422225943117153,
+      "tokens": 302,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10196922410577242,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10196922410577242,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 3100800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10196922410577242,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 3100800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, в следующем северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.15389756937752258,
+      "tokens": 301,
+      "metrics": {
+        "wer": 0.191,
+        "word_recall": 0.818,
+        "insertion_rate": 0.009,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 1,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "whisper",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10196922410577242,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10196922410577242,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная метеорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендова надержаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота просушивается круглосуточно. Судам, следующим северном направлении, надлежит доложить о своем положении при подходе к троверсу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10982979790236345,
+      "tokens": 300,
+      "metrics": {
+        "wer": 0.2,
+        "word_recall": 0.8,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 20,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, в следующем северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача митиосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докодовать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.11479690549120676,
+      "tokens": 300,
+      "metrics": {
+        "wer": 0.209,
+        "word_recall": 0.8,
+        "insertion_rate": 0.009,
+        "false_repeats": 0,
+        "substitutions": 19,
+        "deletions": 3,
+        "insertions": 1,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10239718229489345,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 3090800,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10375114359557013,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 3090800,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10404826904595857,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "whisper",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10239718229489345,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10239718229489345,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная метеорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендова надержаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота просушивается круглосуточно. Судам, следующим северном направлении, надлежит доложить о своем положении при подходе к троверсу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10982979790236345,
+      "tokens": 300,
+      "metrics": {
+        "wer": 0.2,
+        "word_recall": 0.8,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 20,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10239718229489345,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, в следующем северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача митиосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докодовать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.11479690549120676,
+      "tokens": 300,
+      "metrics": {
+        "wer": 0.209,
+        "word_recall": 0.8,
+        "insertion_rate": 0.009,
+        "false_repeats": 0,
+        "substitutions": 19,
+        "deletions": 3,
+        "insertions": 1,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 3100800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10239718229489345,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 3100800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.1028171907290564,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "whisper",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10239718229489345,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10239718229489345,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендова надержаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к треверзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10852437822641367,
+      "tokens": 301,
+      "metrics": {
+        "wer": 0.191,
+        "word_recall": 0.809,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 20,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендува надержаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота просушивается круглосуточно. Судам, в следующем северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено 7 счастливого плавания.",
+      "confidence": -0.11895973477999783,
+      "tokens": 302,
+      "metrics": {
+        "wer": 0.227,
+        "word_recall": 0.782,
+        "insertion_rate": 0.009,
+        "false_repeats": 0,
+        "substitutions": 22,
+        "deletions": 2,
+        "insertions": 1,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10238027666917869,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 3090800,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, в следующем северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.0990583947585985,
+      "tokens": 301,
+      "metrics": {
+        "wer": 0.191,
+        "word_recall": 0.818,
+        "insertion_rate": 0.009,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 1,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 3090800,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, в следующем северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.09816086934305383,
+      "tokens": 301,
+      "metrics": {
+        "wer": 0.191,
+        "word_recall": 0.818,
+        "insertion_rate": 0.009,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 1,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "whisper",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10238027666917869,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10238027666917869,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендова надержаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к треверзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10852437822641367,
+      "tokens": 301,
+      "metrics": {
+        "wer": 0.191,
+        "word_recall": 0.809,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 20,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10238027666917869,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендува надержаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота просушивается круглосуточно. Судам, в следующем северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено 7 счастливого плавания.",
+      "confidence": -0.11895973477999783,
+      "tokens": 302,
+      "metrics": {
+        "wer": 0.227,
+        "word_recall": 0.782,
+        "insertion_rate": 0.009,
+        "false_repeats": 0,
+        "substitutions": 22,
+        "deletions": 2,
+        "insertions": 1,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 3100800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10238027666917869,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 3100800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.1029683179676646,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "whisper",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10238027666917869,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10238027666917869,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная митиорологическая обстановка. Ветер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к проверзу майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.1044329537693965,
+      "tokens": 304,
+      "metrics": {
+        "wer": 0.164,
+        "word_recall": 0.836,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сосоняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду. Местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, в следующем северном направлении, надлежи доложить о своем положении при подходе к проверзу МАИК. Плановая передача митиосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.1315350014090624,
+      "tokens": 318,
+      "metrics": {
+        "wer": 0.218,
+        "word_recall": 0.791,
+        "insertion_rate": 0.009,
+        "false_repeats": 0,
+        "substitutions": 21,
+        "deletions": 2,
+        "insertions": 1,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10215675142977919,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 3090800,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, в следующем северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.09960322691592445,
+      "tokens": 301,
+      "metrics": {
+        "wer": 0.191,
+        "word_recall": 0.818,
+        "insertion_rate": 0.009,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 1,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 3090800,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, в следующем северном направлении, надлежит доложить о своем положении при подходе к трагерзу Майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.09955918882547378,
+      "tokens": 301,
+      "metrics": {
+        "wer": 0.191,
+        "word_recall": 0.818,
+        "insertion_rate": 0.009,
+        "false_repeats": 0,
+        "substitutions": 18,
+        "deletions": 2,
+        "insertions": 1,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "whisper",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10215675142977919,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10215675142977919,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сохраняется сложная митиорологическая обстановка. Ветер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к проверзу майка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.1044329537693965,
+      "tokens": 304,
+      "metrics": {
+        "wer": 0.164,
+        "word_recall": 0.836,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10215675142977919,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе Северного побережья сосоняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду. Местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, в следующем северном направлении, надлежи доложить о своем положении при подходе к проверзу МАИК. Плановая передача митиосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.1315350014090624,
+      "tokens": 318,
+      "metrics": {
+        "wer": 0.218,
+        "word_recall": 0.791,
+        "insertion_rate": 0.009,
+        "false_repeats": 0,
+        "substitutions": 21,
+        "deletions": 2,
+        "insertions": 1,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 3100800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10215675142977919,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 3100800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.1027830946289429,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "whisper",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10215675142977919,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "long_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Передаем сводку обстановки за истекшие сутки. В районе северного побережья сохраняется сложная митиорологическая обстановка. Витер северо-западный от 7 до 12 метров в секунду, местами порывы до 18. Высота волны в открытом море достигает 3,5 метров. Видимость от 2 до 5 километров в полосе осадков менее километра. Температура воздуха от 4 до 8 градусов тепла. Всем судам рекомендовано держаться прибрежных маршрутов и поддерживать непрерывное радионаблюдение. Аварийная частота прослушивается круглосуточно. Судам, следующим в северном направлении, надлежит доложить о своем положении при подходе к трагерзумайка. Плановая передача метеосводки состоится через 3 часа. Береговым постам продолжать наблюдение и докладывать об изменении обстановки немедленно. На этом передаче окончено всем счастливого плавания.",
+      "confidence": -0.10215675142977919,
+      "tokens": 306,
+      "metrics": {
+        "wer": 0.173,
+        "word_recall": 0.827,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 17,
+        "deletions": 2,
+        "insertions": 0,
+        "reference_words": 110
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения, выход из спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "confidence": -0.1418372853819666,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.114,
+        "word_recall": 0.886,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 5,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14316239978513148,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14316239978513148,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 1204800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14316239978513148,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 1204800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до трех метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14222755798926723,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.841,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "whisper",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14316239978513148,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "none",
+      "tone_hz": null,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "am"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения, выход из спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "confidence": -0.1418372853819666,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.114,
+        "word_recall": 0.886,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 5,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается все ли до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "confidence": -0.15099557522123894,
+      "tokens": 112,
+      "metrics": {
+        "wer": 0.136,
+        "word_recall": 0.864,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 6,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Втормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения высоты спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14372306522624245,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.227,
+        "word_recall": 0.773,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до трех метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14516559421506703,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.841,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 1194800,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14583334046551305,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 1194800,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14516559421506703,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "whisper",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Втормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения высоты спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14372306522624245,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.227,
+        "word_recall": 0.773,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 700,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Втормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения высоты спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14372306522624245,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.227,
+        "word_recall": 0.773,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается все ли до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "confidence": -0.15099557522123894,
+      "tokens": 112,
+      "metrics": {
+        "wer": 0.136,
+        "word_recall": 0.864,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 6,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до трех метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14516559421506703,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.841,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Втормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения высоты спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14372306522624245,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.227,
+        "word_recall": 0.773,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 1204800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до трех метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14516559421506703,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.841,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 1204800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до трех метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14463140312423056,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.841,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "whisper",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Втормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения высоты спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14372306522624245,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.227,
+        "word_recall": 0.773,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 700,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Втормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения высоты спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14372306522624245,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.227,
+        "word_recall": 0.773,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 9,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до трех метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "confidence": -0.14103260247603708,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.091,
+        "word_recall": 0.909,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 4,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Втормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующие передачи через один час на этой же частоте.",
+      "confidence": -0.1591282829380872,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.159,
+        "word_recall": 0.841,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14342948055674884,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 1194800,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14396367164758536,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 1194800,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14342948055674884,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "whisper",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14342948055674884,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 1800,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "am"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до трех метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "confidence": -0.14103260247603708,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.091,
+        "word_recall": 0.909,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 4,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до трех метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "confidence": -0.14103260247603708,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.091,
+        "word_recall": 0.909,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 4,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14342948055674884,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Втормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующие передачи через один час на этой же частоте.",
+      "confidence": -0.1591282829380872,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.159,
+        "word_recall": 0.841,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 1204800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14342948055674884,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 1204800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до трех метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14302884462552193,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.841,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "whisper",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14342948055674884,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 1800,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "am"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до трех метров, ветер северо-западный, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "confidence": -0.14103260247603708,
+      "tokens": 114,
+      "metrics": {
+        "wer": 0.091,
+        "word_recall": 0.909,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 4,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого доизмещения высоты спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "confidence": -0.1360334448124233,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Втормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер в северо-западный, усиление к вечеру. Судам малого воды измещения высоты спорта не рекомендован. Следующие передачи через один час на этой же чистоте.",
+      "confidence": -0.16662177404966846,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.295,
+        "word_recall": 0.727,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 12,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до трех метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14383013126177666,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.841,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 1194800,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14503205382925832,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 10000,
+        "lsb_samples": 1194800,
+        "switches": 1,
+        "selected": "lsb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из спорта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14449786273842183,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.205,
+        "word_recall": 0.818,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 8,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "whisper",
+      "selection": {
+        "selected": "lsb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до трех метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14383013126177666,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.841,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "usb",
+      "tone_hz": 2600,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "am"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого доизмещения высоты спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "confidence": -0.1360334448124233,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "am",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого доизмещения высоты спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "confidence": -0.1360334448124233,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "usb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до трех метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14383013126177666,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.841,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "lsb",
+      "selection": null,
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Втормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер в северо-западный, усиление к вечеру. Судам малого воды измещения высоты спорта не рекомендован. Следующие передачи через один час на этой же чистоте.",
+      "confidence": -0.16662177404966846,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.295,
+        "word_recall": 0.727,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 12,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "auto",
+      "selection": {
+        "usb_samples": 1204800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до трех метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14383013126177666,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.841,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "auto_centered",
+      "selection": {
+        "usb_samples": 1204800,
+        "lsb_samples": 0,
+        "switches": 0,
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до 3 метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14291486542286544,
+      "tokens": 115,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.841,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "whisper",
+      "selection": {
+        "selected": "usb"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в селе до 18 часов. Высота волны до трех метров, ветер в северо-западной, усиление к вечеру. Судам малого водоизмещения выход из порта не рекомендован. Следующая передача через один час на этой же чистоте.",
+      "confidence": -0.14383013126177666,
+      "tokens": 116,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.841,
+        "insertion_rate": 0.023,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1,
+        "reference_words": 44
+      }
+    },
+    {
+      "track": "marine_ru",
+      "affected": "lsb",
+      "tone_hz": 2600,
+      "mode": "whisper_am",
+      "selection": {
+        "selected": "am"
+      },
+      "hypothesis": "Всем судам в северном районе передает береговая радиостанция. Штормовое предупреждение остается в силе до 18 часов. Высота волны до 3 метров, ветер северо-западный, усиление к вечеру. Судам малого доизмещения высоты спорта не рекомендован. Следующая передача через один час на этой же частоте.",
+      "confidence": -0.1360334448124233,
+      "tokens": 113,
+      "metrics": {
+        "wer": 0.182,
+        "word_recall": 0.818,
+        "insertion_rate": 0.0,
+        "false_repeats": 0,
+        "substitutions": 7,
+        "deletions": 1,
+        "insertions": 0,
+        "reference_words": 44
+      }
+    }
+  ]
+}

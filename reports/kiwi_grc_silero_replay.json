@@ -1,0 +1,679 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T18:55:24+03:00",
+    "git_commit": "4b4821e",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "gnuradio_companion_separate_stages_paced_iq_replay",
+    "gnuradio": "3.10.12.0",
+    "ollama": "0.40.26",
+    "ollama_model": "qwen3.5:9b",
+    "whisper": "small",
+    "compute_type": "float16",
+    "tts": "Silero v5_6_ru",
+    "silero": {
+      "speakers": [
+        "aidar",
+        "baya",
+        "kseniya",
+        "eugene",
+        "xenia"
+      ],
+      "torch": "2.12.0+cpu",
+      "python": "3.10.19",
+      "model": "v5_6_ru",
+      "sha256": "04cc9b1d08ce38bcaa9d02c488d80d3e6806d17f7eaa7c95982f36a3cbf50b2e"
+    },
+    "chunk_s": 4,
+    "flowgraph": "recordings/am_ai_receiver_kiwi_blocks.grc",
+    "sample_rate": 24000,
+    "source": "saved IQ via paced KiwiClient-compatible replay",
+    "sink": "paced local WAV instead of speakers, both optional WAV sinks enabled",
+    "voice": "xenia",
+    "second_voice": "aidar",
+    "source_sha256": "a4ec4fa7edf824b987e0ac77593ff7889d57c20d6d7f3730e7e44bb715633b9e"
+  },
+  "input": {
+    "frequency_khz": 693,
+    "iq_samples": 768512,
+    "iq_rate": 11999,
+    "duration_s": 64.04800400033336
+  },
+  "asr": {
+    "queue": {
+      "received_windows": 17,
+      "max_pending_windows": 3,
+      "overload_policy": "drop_oldest",
+      "pending_windows": 0,
+      "inflight_windows": 0,
+      "pending_output_blocks": 0,
+      "oldest_wait_s": 0.0,
+      "max_queue_wait_s": 0.0,
+      "dropped_windows": 0,
+      "dropped_output_blocks": 0
+    },
+    "windows": [
+      {
+        "sequence": 1,
+        "audio_s": 4.0,
+        "queued_at": 64288.703,
+        "started_at": 64288.703,
+        "finished_at": 64290.125,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 2,
+        "audio_s": 4.0,
+        "queued_at": 64292.375,
+        "started_at": 64292.375,
+        "finished_at": 64292.578,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 3,
+        "audio_s": 4.0,
+        "queued_at": 64296.39,
+        "started_at": 64296.39,
+        "finished_at": 64296.781,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 4,
+        "audio_s": 4.0,
+        "queued_at": 64300.359,
+        "started_at": 64300.359,
+        "finished_at": 64300.578,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 5,
+        "audio_s": 4.0,
+        "queued_at": 64304.359,
+        "started_at": 64304.359,
+        "finished_at": 64304.703,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 6,
+        "audio_s": 4.0,
+        "queued_at": 64308.39,
+        "started_at": 64308.39,
+        "finished_at": 64308.671,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 7,
+        "audio_s": 4.0,
+        "queued_at": 64312.39,
+        "started_at": 64312.39,
+        "finished_at": 64312.718,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 8,
+        "audio_s": 4.0,
+        "queued_at": 64316.359,
+        "started_at": 64316.359,
+        "finished_at": 64316.671,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 9,
+        "audio_s": 4.0,
+        "queued_at": 64320.375,
+        "started_at": 64320.375,
+        "finished_at": 64320.75,
+        "speech_segments": 3,
+        "error": null
+      },
+      {
+        "sequence": 10,
+        "audio_s": 4.0,
+        "queued_at": 64324.39,
+        "started_at": 64324.39,
+        "finished_at": 64324.625,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 11,
+        "audio_s": 4.0,
+        "queued_at": 64328.39,
+        "started_at": 64328.39,
+        "finished_at": 64328.765,
+        "speech_segments": 2,
+        "error": null
+      },
+      {
+        "sequence": 12,
+        "audio_s": 4.0,
+        "queued_at": 64332.375,
+        "started_at": 64332.375,
+        "finished_at": 64332.671,
+        "speech_segments": 2,
+        "error": null
+      },
+      {
+        "sequence": 13,
+        "audio_s": 4.0,
+        "queued_at": 64336.375,
+        "started_at": 64336.375,
+        "finished_at": 64336.656,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 14,
+        "audio_s": 4.0,
+        "queued_at": 64340.39,
+        "started_at": 64340.39,
+        "finished_at": 64340.656,
+        "speech_segments": 1,
+        "error": null
+      },
+      {
+        "sequence": 15,
+        "audio_s": 4.0,
+        "queued_at": 64344.39,
+        "started_at": 64344.39,
+        "finished_at": 64344.718,
+        "speech_segments": 3,
+        "error": null
+      },
+      {
+        "sequence": 16,
+        "audio_s": 4.0,
+        "queued_at": 64348.375,
+        "started_at": 64348.375,
+        "finished_at": 64348.703,
+        "speech_segments": 3,
+        "error": null
+      },
+      {
+        "sequence": 17,
+        "audio_s": 0.04795833333333333,
+        "queued_at": 64348.812,
+        "started_at": 64348.812,
+        "finished_at": 64349.312,
+        "speech_segments": 0,
+        "error": null
+      }
+    ]
+  },
+  "windows": [
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "xenia",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 1,
+      "unclear": 2,
+      "lost_before": 0,
+      "sequence": 1,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 0.7339999999967404,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true
+      },
+      "translation_accepted": true,
+      "pcm_samples": 81600,
+      "voices": [
+        "xenia"
+      ],
+      "tts_s": 0.7350000000005821
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "xenia",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 1,
+      "unclear": 0,
+      "lost_before": 0,
+      "sequence": 2,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 0.6719999999986612,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": false
+      },
+      "translation_accepted": true,
+      "pcm_samples": 85800,
+      "voices": [
+        "xenia"
+      ],
+      "tts_s": 0.14100000000325963
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "xenia",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 1,
+      "unclear": 1,
+      "lost_before": 0,
+      "sequence": 3,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 0.7809999999954016,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true
+      },
+      "translation_accepted": true,
+      "pcm_samples": 122700,
+      "voices": [
+        "xenia"
+      ],
+      "tts_s": 0.17199999999866122
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "xenia",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 1,
+      "unclear": 1,
+      "lost_before": 0,
+      "sequence": 4,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 0.6399999999994179,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true
+      },
+      "translation_accepted": true,
+      "pcm_samples": 60000,
+      "voices": [
+        "xenia"
+      ],
+      "tts_s": 0.11000000000058208
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "xenia",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 1,
+      "unclear": 1,
+      "lost_before": 0,
+      "sequence": 5,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 0.7649999999994179,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true
+      },
+      "translation_accepted": true,
+      "pcm_samples": 105300,
+      "voices": [
+        "xenia"
+      ],
+      "tts_s": 0.15600000000267755
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "xenia",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 1,
+      "unclear": 0,
+      "lost_before": 0,
+      "sequence": 6,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 0.6409999999959837,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": false
+      },
+      "translation_accepted": true,
+      "pcm_samples": 49800,
+      "voices": [
+        "xenia"
+      ],
+      "tts_s": 0.07800000000133878
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "xenia",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 1,
+      "unclear": 1,
+      "lost_before": 0,
+      "sequence": 7,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 0.6880000000019209,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true
+      },
+      "translation_accepted": true,
+      "pcm_samples": 83400,
+      "voices": [
+        "xenia"
+      ],
+      "tts_s": 0.125
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "xenia",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 1,
+      "unclear": 2,
+      "lost_before": 0,
+      "sequence": 8,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 0.6879999999946449,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true
+      },
+      "translation_accepted": true,
+      "pcm_samples": 102600,
+      "voices": [
+        "xenia"
+      ],
+      "tts_s": 0.23399999999674037
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "xenia",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 3,
+      "unclear": 5,
+      "lost_before": 0,
+      "sequence": 9,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 1.3119999999980791,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": false
+      },
+      "translation_accepted": true,
+      "tts_skipped_indices": [
+        2
+      ],
+      "pcm_samples": 157800,
+      "voices": [
+        "aidar",
+        "xenia"
+      ],
+      "tts_s": 0.2190000000045984
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "aidar",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 1,
+      "unclear": 3,
+      "lost_before": 0,
+      "sequence": 10,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 0.7649999999994179,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true
+      },
+      "translation_accepted": true,
+      "pcm_samples": 132300,
+      "voices": [
+        "aidar"
+      ],
+      "tts_s": 0.2190000000045984
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "aidar",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 2,
+      "unclear": 1,
+      "lost_before": 0,
+      "sequence": 11,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 1.110000000000582,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": false
+      },
+      "translation_accepted": true,
+      "pcm_samples": 161400,
+      "voices": [
+        "aidar"
+      ],
+      "tts_s": 0.25
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "aidar",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 2,
+      "unclear": 5,
+      "lost_before": 0,
+      "sequence": 12,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 1.125,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true
+      },
+      "translation_accepted": true,
+      "pcm_samples": 121500,
+      "voices": [
+        "aidar"
+      ],
+      "tts_s": 0.18800000000192085
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "aidar",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 1,
+      "unclear": 2,
+      "lost_before": 0,
+      "sequence": 13,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 0.7969999999986612,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true
+      },
+      "translation_accepted": true,
+      "pcm_samples": 142200,
+      "voices": [
+        "xenia"
+      ],
+      "tts_s": 0.2190000000045984
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "xenia",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 1,
+      "unclear": 1,
+      "lost_before": 0,
+      "sequence": 14,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 0.6719999999986612,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true
+      },
+      "translation_accepted": true,
+      "pcm_samples": 97200,
+      "voices": [
+        "xenia"
+      ],
+      "tts_s": 0.14099999999598367
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "xenia",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 3,
+      "unclear": 2,
+      "lost_before": 0,
+      "sequence": 15,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 1.2969999999986612,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true
+      },
+      "translation_accepted": true,
+      "pcm_samples": 129300,
+      "voices": [
+        "aidar",
+        "xenia"
+      ],
+      "tts_s": 0.2190000000045984
+    },
+    {
+      "pause_durations": [],
+      "lost_durations": [],
+      "language": "en",
+      "first_voice": "aidar",
+      "onset_text": "",
+      "onset_end": null,
+      "speech_before": 3,
+      "unclear": 3,
+      "lost_before": 0,
+      "sequence": 16,
+      "audio_samples": 96000,
+      "recovery": {
+        "recovery_s": 1.4839999999967404,
+        "marked_gaps": 0,
+        "filled_gaps": 0,
+        "text_changed": true
+      },
+      "translation_accepted": true,
+      "pcm_samples": 180900,
+      "voices": [
+        "aidar"
+      ],
+      "tts_s": 0.2969999999986612
+    },
+    {
+      "sequence": 17,
+      "audio_samples": 1151,
+      "pcm_samples": 0,
+      "voices": [],
+      "tts_s": 0.0
+    }
+  ],
+  "tts_startup_s": 4.328000000001339,
+  "lowered_second_voice": false,
+  "pcm_samples_generated": 1813800,
+  "pcm_samples_output": 1813800,
+  "replay_input": "data/kiwi_iq/kiwi_20261224_693_moon_iq.wav",
+  "synthesized_voices": [
+    "aidar",
+    "xenia"
+  ],
+  "companion_output": {
+    "samples": 1813800,
+    "peak": 26816
+  },
+  "summary": {
+    "elapsed_s": 75.75722780000069,
+    "voiced_windows": 16,
+    "translation_accepted": 16,
+    "tts_skipped_items": 1,
+    "two_voice_windows": [
+      9,
+      15
+    ],
+    "tts_s_median": 0.20350000000325963,
+    "tts_s_p95": 0.40649999999914144,
+    "tts_s_first": 0.7350000000005821,
+    "output_duration_s": 75.575,
+    "tts_timing": "Request and PCM transfer for nonempty windows, excludes initial model load, ASR, Qwen and playback",
+    "skipped_marker": {
+      "window": 9,
+      "timeline_index": 2,
+      "text": "[...]"
+    },
+    "example_tts_s": [
+      58.6,
+      68.0375
+    ],
+    "example_windows": [
+      14,
+      15
+    ]
+  },
+  "recording_sinks": {
+    "raw": {
+      "samples": 1543117,
+      "peak": 32212
+    },
+    "tts": {
+      "samples": 1813800,
+      "peak": 26816,
+      "matches_companion_output_sample_by_sample": true
+    }
+  }
+}

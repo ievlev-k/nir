@@ -1,0 +1,131 @@
+{
+  "meta": {
+    "generated_at": "2026-12-24T00:45:43+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "gnuradio_am_sideband",
+    "gnuradio": "3.10.12.0",
+    "numpy": "2.2.3",
+    "scipy": "1.15.2"
+  },
+  "input": {
+    "path": "runs/online_am/kiwi_1089khz.cfile",
+    "sha256": "9ea004c7003267b06649467e61d1f65726e4556d80dbb1d2e14d78c200e8648f",
+    "tuned_frequency_khz": 1089.0,
+    "carrier_offset_hz": -50000,
+    "sample_rate_hz": 250000,
+    "samples": 3509626,
+    "seconds": 14.038504
+  },
+  "settings": {
+    "tone_offset_hz": 1800,
+    "tone_to_carrier_db": -6.0,
+    "carrier_median_100ms": 0.3283091157087102,
+    "added_tone_amplitude": 0.1645443374766645,
+    "squelch_db": -100,
+    "excluded_edge_seconds": 0.5,
+    "audio_rate_hz": 24000,
+    "sideband_pass_hz": [
+      180,
+      3000
+    ],
+    "sideband_transition_hz": 160,
+    "metric": "paired noisy minus clean output of the same receiver mode"
+  },
+  "clean": {
+    "am": {
+      "samples": 336924,
+      "rms": 0.1563034612536463,
+      "correlation_to_am": 1.0,
+      "delay_to_am_samples": 0
+    },
+    "usb": {
+      "samples": 336924,
+      "rms": 0.14593773703018303,
+      "correlation_to_am": 0.25664948947010946,
+      "delay_to_am_samples": 185
+    },
+    "lsb": {
+      "samples": 336924,
+      "rms": 0.1459138876961962,
+      "correlation_to_am": 0.25319149662940627,
+      "delay_to_am_samples": 146
+    }
+  },
+  "interference": {
+    "usb": {
+      "am": {
+        "tone_amplitude": 0.3433911940004209,
+        "residual_rms": 0.3357947957760172,
+        "residual_to_clean_rms": 2.14835163010943,
+        "tone_rejection_vs_am_db": 0.0
+      },
+      "usb": {
+        "tone_amplitude": 0.986248707182306,
+        "residual_rms": 0.6975335482203481,
+        "residual_to_clean_rms": 4.779665372473764,
+        "tone_rejection_vs_am_db": -9.163945862032401
+      },
+      "lsb": {
+        "tone_amplitude": 0.00015400564916926652,
+        "residual_rms": 0.00010892298288440181,
+        "residual_to_clean_rms": 0.0007464881143540478,
+        "tone_rejection_vs_am_db": 66.96505004182596
+      }
+    },
+    "lsb": {
+      "am": {
+        "tone_amplitude": 0.3432791892949587,
+        "residual_rms": 0.33572464902144794,
+        "residual_to_clean_rms": 2.1479028444331143,
+        "tone_rejection_vs_am_db": 0.0
+      },
+      "usb": {
+        "tone_amplitude": 0.00015397735723037597,
+        "residual_rms": 0.00010890249511443239,
+        "residual_to_clean_rms": 0.0007462257352387822,
+        "tone_rejection_vs_am_db": 66.96381228945049
+      },
+      "lsb": {
+        "tone_amplitude": 0.9862483183648499,
+        "residual_rms": 0.6975337586560876,
+        "residual_to_clean_rms": 4.780448041439385,
+        "tone_rejection_vs_am_db": -9.166775996708456
+      }
+    }
+  },
+  "automatic": {
+    "original": {
+      "usb_samples": 714425,
+      "lsb_samples": 0,
+      "switches": 0,
+      "selected": "usb",
+      "padding_samples": 12500
+    },
+    "usb": {
+      "usb_samples": 10000,
+      "lsb_samples": 704425,
+      "switches": 1,
+      "selected": "lsb",
+      "padding_samples": 12500,
+      "expected": "lsb",
+      "matches_expected": true,
+      "rms_error_vs_clean_expected": 0.0001089221727938674,
+      "rms_error_vs_clean_expected_full": 0.09086381359652317
+    },
+    "lsb": {
+      "usb_samples": 714425,
+      "lsb_samples": 0,
+      "switches": 0,
+      "selected": "usb",
+      "padding_samples": 12500,
+      "expected": "usb",
+      "matches_expected": true,
+      "rms_error_vs_clean_expected": 0.00010890284729769137,
+      "rms_error_vs_clean_expected_full": 0.000517316718959666
+    }
+  }
+}

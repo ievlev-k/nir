@@ -1,0 +1,2691 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T20:11:41+03:00",
+    "git_commit": "4b4821e",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "radio_speaker_turns",
+    "whisper": "small",
+    "device": "cuda",
+    "compute_type": "float16",
+    "language": "en",
+    "gnuradio": "3.10.12.0",
+    "faster_whisper": "1.2.1",
+    "onnxruntime": "1.29.0",
+    "segmentation": "pyannote-segmentation-3.0",
+    "model_sha256": "220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079",
+    "ollama": "unused",
+    "hashes": {
+      "data\\annotations\\kiwi_20261224_speakers.json": "1403ac6f0d26761b29cdfb6d2e9b99a787b7ebb412b74b2f9feef24307de19d6",
+      "reports\\radio_speaker_manual.json": "3ee4f1ac4320df74eb8e21f8c81b7e4f9e506a17bfd5eacc52d9c92b5d7e8db0",
+      "nir/speaker_turns.py": "e5a5ebf4a20064ce50ff0d6cb478643122545b1b4ec95a99cb5d66bbcd591522",
+      "bench/radio_speaker_manual.py": "2609c9f16b7563e43875f3702856254cb0bdb189183ee5c6ec5c4b20e3bbe8f7",
+      "bench/radio_speaker_turns.py": "1cf4e2b719e63477390a67e895ec38fe839f2644141c26541a9a1e8297ab197e",
+      "recordings/kiwi_grc_stages.py": "b78d1cb3dfd8e959205bb9c869912b17926dce4347a6dc6b7e3dda2aff31bbc2",
+      "recordings/realtime_ai_receiver.py": "d667dbffe43ffb7a540a71569b03a3574333826d1323ebdb055d1bc0c508248a"
+    }
+  },
+  "tolerance_s": 0.5,
+  "policy": "One-to-one per file, maximize hits then minimize absolute time error. Main transitions, brief entry/return, resumption after laughter and end of intro scored separately. Unpaired events during laughter, unclear audio or untimed replies are unscored. No speaker identity or overlap scoring.",
+  "tracks": {
+    "moon": {
+      "file": "data/new_records/kiwi_20261224_693_moon.wav",
+      "sha256": "f7515d2c61c9675c9b510cbed516f4e1a8462f3b2e10443569cb3222b8b20214",
+      "same_words": true,
+      "replay": {
+        "pitch_4s": {
+          "events": [
+            {
+              "t": 34.0,
+              "seq": 9,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 47.1,
+              "seq": 12,
+              "within": true,
+              "voice": "xenia"
+            },
+            {
+              "t": 58.5,
+              "seq": 15,
+              "within": true,
+              "voice": "aidar"
+            }
+          ],
+          "main": {
+            "hits": 1,
+            "references": 3,
+            "matched": [
+              {
+                "ref_s": 47,
+                "prediction_s": 47.1,
+                "delta_s": 0.1
+              }
+            ],
+            "missed_s": [
+              33,
+              57
+            ]
+          },
+          "brief": {
+            "hits": 0,
+            "references": 2,
+            "matched": [],
+            "missed_s": [
+              28,
+              29
+            ]
+          },
+          "resumption": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "intro_end": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "unscored_s": [
+            34.0,
+            58.5
+          ],
+          "other_unpaired_s": []
+        },
+        "turns_4s": {
+          "events": [
+            {
+              "t": 33.5,
+              "seq": 9,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 33.8,
+              "seq": 9,
+              "within": true,
+              "voice": "xenia"
+            },
+            {
+              "t": 36.4,
+              "seq": 10,
+              "within": false,
+              "voice": "aidar"
+            },
+            {
+              "t": 47.1,
+              "seq": 12,
+              "within": true,
+              "voice": "xenia"
+            },
+            {
+              "t": 59.2,
+              "seq": 15,
+              "within": true,
+              "voice": "aidar"
+            }
+          ],
+          "main": {
+            "hits": 2,
+            "references": 3,
+            "matched": [
+              {
+                "ref_s": 33,
+                "prediction_s": 33.5,
+                "delta_s": 0.5
+              },
+              {
+                "ref_s": 47,
+                "prediction_s": 47.1,
+                "delta_s": 0.1
+              }
+            ],
+            "missed_s": [
+              57
+            ]
+          },
+          "brief": {
+            "hits": 0,
+            "references": 2,
+            "matched": [],
+            "missed_s": [
+              28,
+              29
+            ]
+          },
+          "resumption": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "intro_end": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "unscored_s": [
+            33.8,
+            36.4,
+            59.2
+          ],
+          "other_unpaired_s": [],
+          "windows": [
+            {
+              "start_s": 0.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.9,
+                  "voice": "xenia",
+                  "text": "[...] it's great just getting your family's out [...] don't need any"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 0.0,
+                "changes_s": [],
+                "inference_ms": 35.82499999902211
+              }
+            },
+            {
+              "start_s": 4.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 4.0,
+                  "end_s": 7.1,
+                  "voice": "xenia",
+                  "text": "equipment so you don't need a telescope or binoculars."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 4.0,
+                "changes_s": [],
+                "inference_ms": 27.934099998674355
+              }
+            },
+            {
+              "start_s": 8.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 8.0,
+                  "end_s": 11.9,
+                  "voice": "xenia",
+                  "text": "to the [...] east tonight if you're looking for it rising and it's going to appear"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 27.47780000208877
+              }
+            },
+            {
+              "start_s": 12.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 12.0,
+                  "end_s": 15.1,
+                  "voice": "xenia",
+                  "text": "[...] spectacularly big on the horizon."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 27.82360000128392
+              }
+            },
+            {
+              "start_s": 16.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 16.0,
+                  "end_s": 19.7,
+                  "voice": "xenia",
+                  "text": "[...] it till it's up in the evening because it's going to be elevating itself"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 27.679100006935187
+              }
+            },
+            {
+              "start_s": 20.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 20.0,
+                  "end_s": 23.8,
+                  "voice": "xenia",
+                  "text": "really high into the sky and be in the sky."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 27.435299998614937
+              }
+            },
+            {
+              "start_s": 24.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 24.0,
+                  "end_s": 27.7,
+                  "voice": "xenia",
+                  "text": "We're in immense amount of time, so all night it's going to be up."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 27.723399995011277
+              }
+            },
+            {
+              "start_s": 28.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 28.5,
+                  "end_s": 32.0,
+                  "voice": "xenia",
+                  "text": "[...] keeping a few of it [...] so probably keeping a few of it"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 28.070499989553355
+              }
+            },
+            {
+              "start_s": 32.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 32.0,
+                  "end_s": 33.2,
+                  "voice": "xenia",
+                  "text": "[...] wake as well [...]"
+                },
+                {
+                  "start_s": 33.5,
+                  "end_s": 33.8,
+                  "voice": "aidar",
+                  "text": "Oh yeah"
+                },
+                {
+                  "start_s": 33.8,
+                  "end_s": 35.7,
+                  "voice": "xenia",
+                  "text": "because it's so bright it could be [...] nice Christmas [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [
+                  1.54034375,
+                  1.8609687499999996
+                ],
+                "inference_ms": 26.48290000797715
+              }
+            },
+            {
+              "start_s": 36.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 36.4,
+                  "end_s": 39.4,
+                  "voice": "aidar",
+                  "text": "[...] have a look and see if you can spot sandtop [...] as well [...] you're gonna get a good"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [
+                  0.39284374999999994,
+                  3.5484687499999996
+                ],
+                "inference_ms": 26.293600007193163
+              }
+            },
+            {
+              "start_s": 40.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 40.0,
+                  "end_s": 43.4,
+                  "voice": "aidar",
+                  "text": "[...] shot of him going across that superman did you have you been up already to watch"
+                },
+                {
+                  "start_s": 43.4,
+                  "end_s": 43.9,
+                  "voice": "aidar",
+                  "text": "it have you stayed"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 26.441499998327345
+              }
+            },
+            {
+              "start_s": 44.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 44.0,
+                  "end_s": 46.2,
+                  "voice": "aidar",
+                  "text": "[...] do you just kind of catch it in the evening [...] you're [...] or?"
+                },
+                {
+                  "start_s": 47.1,
+                  "end_s": 48.0,
+                  "voice": "xenia",
+                  "text": "Yeah, yeah, I [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [
+                  3.0590937500000006
+                ],
+                "inference_ms": 26.635999995050952
+              }
+            },
+            {
+              "start_s": 48.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 48.0,
+                  "end_s": 52.0,
+                  "voice": "xenia",
+                  "text": "[...] woke up, not this last night, the night before I was up about, I suppose, four..."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 26.283500003046356
+              }
+            },
+            {
+              "start_s": 52.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 52.0,
+                  "end_s": 55.6,
+                  "voice": "xenia",
+                  "text": "[...] headed out for a walk under moonlight. It was incredible."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 30.546100009814836
+              }
+            },
+            {
+              "start_s": 56.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 56.0,
+                  "end_s": 56.6,
+                  "voice": "xenia",
+                  "text": "[...] sounds incredible."
+                },
+                {
+                  "start_s": 56.6,
+                  "end_s": 58.1,
+                  "voice": "xenia",
+                  "text": "It's a really beautiful night."
+                },
+                {
+                  "start_s": 58.5,
+                  "end_s": 59.2,
+                  "voice": "xenia",
+                  "text": "It sounds like"
+                },
+                {
+                  "start_s": 59.2,
+                  "end_s": 60.0,
+                  "voice": "aidar",
+                  "text": "an early shift."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [
+                  3.2109687499999993
+                ],
+                "inference_ms": 27.10500000102911
+              }
+            },
+            {
+              "start_s": 60.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 60.0,
+                  "end_s": 61.5,
+                  "voice": "aidar",
+                  "text": "to come on and do five live breakfasts as well,"
+                },
+                {
+                  "start_s": 61.6,
+                  "end_s": 62.4,
+                  "voice": "aidar",
+                  "text": "[...] four in the morning."
+                },
+                {
+                  "start_s": 62.8,
+                  "end_s": 63.8,
+                  "voice": "aidar",
+                  "text": "[...] [...] it, finish."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 28.14750000834465
+              }
+            },
+            {
+              "start_s": 64.0,
+              "samples": 1152,
+              "spans": []
+            }
+          ],
+          "sample_rate_hz": 24000,
+          "window_s": 4
+        },
+        "pitch_8s": {
+          "events": [
+            {
+              "t": 36.9,
+              "seq": 5,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 41.7,
+              "seq": 6,
+              "within": true,
+              "voice": "xenia"
+            },
+            {
+              "t": 43.4,
+              "seq": 6,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 48.0,
+              "seq": 7,
+              "within": false,
+              "voice": "xenia"
+            },
+            {
+              "t": 58.3,
+              "seq": 8,
+              "within": false,
+              "voice": "aidar"
+            }
+          ],
+          "main": {
+            "hits": 0,
+            "references": 3,
+            "matched": [],
+            "missed_s": [
+              33,
+              47,
+              57
+            ]
+          },
+          "brief": {
+            "hits": 0,
+            "references": 2,
+            "matched": [],
+            "missed_s": [
+              28,
+              29
+            ]
+          },
+          "resumption": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "intro_end": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "unscored_s": [
+            36.9,
+            41.7,
+            43.4,
+            58.3
+          ],
+          "other_unpaired_s": [
+            48.0
+          ]
+        },
+        "turns_8s": {
+          "events": [
+            {
+              "t": 36.6,
+              "seq": 5,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 47.4,
+              "seq": 6,
+              "within": true,
+              "voice": "xenia"
+            },
+            {
+              "t": 59.2,
+              "seq": 8,
+              "within": true,
+              "voice": "aidar"
+            }
+          ],
+          "main": {
+            "hits": 1,
+            "references": 3,
+            "matched": [
+              {
+                "ref_s": 47,
+                "prediction_s": 47.4,
+                "delta_s": 0.4
+              }
+            ],
+            "missed_s": [
+              33,
+              57
+            ]
+          },
+          "brief": {
+            "hits": 0,
+            "references": 2,
+            "matched": [],
+            "missed_s": [
+              28,
+              29
+            ]
+          },
+          "resumption": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "intro_end": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "unscored_s": [
+            36.6,
+            59.2
+          ],
+          "other_unpaired_s": [],
+          "windows": [
+            {
+              "start_s": 0.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 7.1,
+                  "voice": "xenia",
+                  "text": "So it's great [...] getting your family's out [...] don't need any equipment so you don't need a telescope or binoculars"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 0.0,
+                "changes_s": [],
+                "inference_ms": 35.993400000734255
+              }
+            },
+            {
+              "start_s": 8.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 8.0,
+                  "end_s": 14.0,
+                  "voice": "xenia",
+                  "text": "to the northeast tonight if you're looking for it rising and it's going to appear really spectacularly"
+                },
+                {
+                  "start_s": 14.0,
+                  "end_s": 15.1,
+                  "voice": "xenia",
+                  "text": "big on the horizon."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [],
+                "inference_ms": 27.590300000156276
+              }
+            },
+            {
+              "start_s": 16.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 16.0,
+                  "end_s": 20.2,
+                  "voice": "xenia",
+                  "text": "[...] for it till it's up in the evening because it's going to be elevating itself really"
+                },
+                {
+                  "start_s": 20.2,
+                  "end_s": 23.7,
+                  "voice": "xenia",
+                  "text": "high into the sky and be in the sky."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [],
+                "inference_ms": 26.56379999825731
+              }
+            },
+            {
+              "start_s": 24.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 24.0,
+                  "end_s": 29.9,
+                  "voice": "xenia",
+                  "text": "[...] immense amount of time so all night it's going to be up and [...] keeping a few of us"
+                },
+                {
+                  "start_s": 29.9,
+                  "end_s": 32.0,
+                  "voice": "xenia",
+                  "text": "yeah so probably keeping a few of us"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [],
+                "inference_ms": 26.428700002725236
+              }
+            },
+            {
+              "start_s": 32.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 32.0,
+                  "end_s": 36.6,
+                  "voice": "xenia",
+                  "text": "[...] [...] as well. Oh yeah because it's so bright it could be a nice Christmas [...] to do [...]"
+                },
+                {
+                  "start_s": 36.6,
+                  "end_s": 36.9,
+                  "voice": "aidar",
+                  "text": "have a"
+                },
+                {
+                  "start_s": 36.9,
+                  "end_s": 39.6,
+                  "voice": "aidar",
+                  "text": "look and see if you can spot [...] up there as well because you're going to get a good..."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [
+                  4.39284375,
+                  7.54846875
+                ],
+                "inference_ms": 26.499600004171953
+              }
+            },
+            {
+              "start_s": 40.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 40.0,
+                  "end_s": 43.4,
+                  "voice": "aidar",
+                  "text": "good shot of I'm gonna cross that superman. Did you have you been up already to watch"
+                },
+                {
+                  "start_s": 43.4,
+                  "end_s": 45.3,
+                  "voice": "aidar",
+                  "text": "it? Have you stayed up or do you just kind of catch it in the evening?"
+                },
+                {
+                  "start_s": 45.9,
+                  "end_s": 46.2,
+                  "voice": "aidar",
+                  "text": "Yeah,"
+                },
+                {
+                  "start_s": 47.4,
+                  "end_s": 47.8,
+                  "voice": "xenia",
+                  "text": "yeah, I"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [
+                  7.059093750000001
+                ],
+                "inference_ms": 26.545699991402216
+              }
+            },
+            {
+              "start_s": 48.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 48.0,
+                  "end_s": 55.6,
+                  "voice": "xenia",
+                  "text": "[...] woke up, not this last night, the night before I was up at about, I suppose, 4am and headed out for a walk under moonlight. It was incredible."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [],
+                "inference_ms": 26.26139999483712
+              }
+            },
+            {
+              "start_s": 56.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 58.3,
+                  "end_s": 59.2,
+                  "voice": "xenia",
+                  "text": "[...] sounds like"
+                },
+                {
+                  "start_s": 59.2,
+                  "end_s": 62.4,
+                  "voice": "aidar",
+                  "text": "an early shift to come on and do five live breakfast as well, so four in the morning."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [
+                  3.2622187499999997
+                ],
+                "inference_ms": 26.508499999181367
+              }
+            },
+            {
+              "start_s": 64.0,
+              "samples": 1152,
+              "spans": []
+            }
+          ],
+          "sample_rate_hz": 24000,
+          "window_s": 8
+        }
+      }
+    },
+    "jokes": {
+      "file": "data/new_records/kiwi_20261224_1089_jokes.wav",
+      "sha256": "ab85c15b654d01c31c5544fb9523aa275eea801c755156a0cdaeaa06c3ae3be0",
+      "same_words": true,
+      "replay": {
+        "pitch_4s": {
+          "events": [
+            {
+              "t": 5.9,
+              "seq": 2,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 20.0,
+              "seq": 6,
+              "within": false,
+              "voice": "xenia"
+            },
+            {
+              "t": 32.0,
+              "seq": 9,
+              "within": false,
+              "voice": "aidar"
+            }
+          ],
+          "main": {
+            "hits": 0,
+            "references": 2,
+            "matched": [],
+            "missed_s": [
+              12,
+              37
+            ]
+          },
+          "brief": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "resumption": {
+            "hits": 0,
+            "references": 1,
+            "matched": [],
+            "missed_s": [
+              33
+            ]
+          },
+          "intro_end": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "unscored_s": [
+            32.0
+          ],
+          "other_unpaired_s": [
+            5.9,
+            20.0
+          ]
+        },
+        "turns_4s": {
+          "events": [
+            {
+              "t": 25.2,
+              "seq": 7,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 37.6,
+              "seq": 10,
+              "within": true,
+              "voice": "xenia"
+            }
+          ],
+          "main": {
+            "hits": 0,
+            "references": 2,
+            "matched": [],
+            "missed_s": [
+              12,
+              37
+            ]
+          },
+          "brief": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "resumption": {
+            "hits": 0,
+            "references": 1,
+            "matched": [],
+            "missed_s": [
+              33
+            ]
+          },
+          "intro_end": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "unscored_s": [],
+          "other_unpaired_s": [
+            25.2,
+            37.6
+          ],
+          "windows": [
+            {
+              "start_s": 0.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 4.0,
+                  "voice": "xenia",
+                  "text": "I've got a [...] of girls, I've got, I've got..."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 0.0,
+                "changes_s": [],
+                "inference_ms": 36.508899996988475
+              }
+            },
+            {
+              "start_s": 4.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 4.0,
+                  "end_s": 8.0,
+                  "voice": "xenia",
+                  "text": "[...] a little part-time job starting in January, making [...] [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 4.0,
+                "changes_s": [],
+                "inference_ms": 28.537599995615892
+              }
+            },
+            {
+              "start_s": 8.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 8.0,
+                  "end_s": 9.6,
+                  "voice": "xenia",
+                  "text": "[...] pieces for the first week."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [
+                  3.5653437500000003
+                ],
+                "inference_ms": 26.970799997798167
+              }
+            },
+            {
+              "start_s": 12.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 12.0,
+                  "end_s": 16.0,
+                  "voice": "xenia",
+                  "text": "[...] I like it. My mate went on the other day and he's [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 26.380900002550334
+              }
+            },
+            {
+              "start_s": 16.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 16.4,
+                  "end_s": 20.0,
+                  "voice": "xenia",
+                  "text": "[...] don't pick up anything up [...] floor, you don't make the bed, you do nothing wrong."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 27.54349999304395
+              }
+            },
+            {
+              "start_s": 20.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 20.0,
+                  "end_s": 24.0,
+                  "voice": "xenia",
+                  "text": "the house, why don't you just pack your bags and leave [...] lazy lazy..."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 27.070800002547912
+              }
+            },
+            {
+              "start_s": 24.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 24.6,
+                  "end_s": 25.1,
+                  "voice": "xenia",
+                  "text": "[...]"
+                },
+                {
+                  "start_s": 25.2,
+                  "end_s": 27.9,
+                  "voice": "aidar",
+                  "text": "[...] said, uh, you said to a canoe pack."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [
+                  0.93284375
+                ],
+                "inference_ms": 27.258700007223524
+              }
+            },
+            {
+              "start_s": 28.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 28.0,
+                  "end_s": 28.3,
+                  "voice": "aidar",
+                  "text": "[...] please"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 28.224299996509217
+              }
+            },
+            {
+              "start_s": 32.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 32.0,
+                  "end_s": 33.7,
+                  "voice": "aidar",
+                  "text": "[...] I'm [...] now."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [
+                  3.32909375
+                ],
+                "inference_ms": 28.018700002576225
+              }
+            },
+            {
+              "start_s": 36.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 36.0,
+                  "end_s": 36.7,
+                  "voice": "aidar",
+                  "text": "Thank you for the win."
+                },
+                {
+                  "start_s": 37.6,
+                  "end_s": 38.7,
+                  "voice": "xenia",
+                  "text": "[...] for the win."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [
+                  1.6247187500000004
+                ],
+                "inference_ms": 26.743299997178838
+              }
+            },
+            {
+              "start_s": 40.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 40.0,
+                  "end_s": 44.0,
+                  "voice": "xenia",
+                  "text": "Just got back from a mate's funeral. He died after being hit on the [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 26.665600002161227
+              }
+            },
+            {
+              "start_s": 44.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 44.0,
+                  "end_s": 46.5,
+                  "voice": "xenia",
+                  "text": "[...] for the tennis ball [...] the World [...] [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 28.9587000006577
+              }
+            },
+            {
+              "start_s": 48.0,
+              "samples": 96000,
+              "spans": []
+            },
+            {
+              "start_s": 52.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 52.1,
+                  "end_s": 55.5,
+                  "voice": "xenia",
+                  "text": "Alex [...] Alex Fox tried every diet."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 0.0,
+                "changes_s": [],
+                "inference_ms": 26.776800004881807
+              }
+            },
+            {
+              "start_s": 56.0,
+              "samples": 624,
+              "spans": []
+            }
+          ],
+          "sample_rate_hz": 24000,
+          "window_s": 4
+        },
+        "pitch_8s": {
+          "events": [
+            {
+              "t": 6.3,
+              "seq": 1,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 20.5,
+              "seq": 3,
+              "within": true,
+              "voice": "xenia"
+            },
+            {
+              "t": 21.8,
+              "seq": 3,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 40.0,
+              "seq": 6,
+              "within": false,
+              "voice": "xenia"
+            },
+            {
+              "t": 42.7,
+              "seq": 6,
+              "within": true,
+              "voice": "aidar"
+            }
+          ],
+          "main": {
+            "hits": 0,
+            "references": 2,
+            "matched": [],
+            "missed_s": [
+              12,
+              37
+            ]
+          },
+          "brief": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "resumption": {
+            "hits": 0,
+            "references": 1,
+            "matched": [],
+            "missed_s": [
+              33
+            ]
+          },
+          "intro_end": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "unscored_s": [],
+          "other_unpaired_s": [
+            6.3,
+            20.5,
+            21.8,
+            40.0,
+            42.7
+          ]
+        },
+        "turns_8s": {
+          "events": [
+            {
+              "t": 12.2,
+              "seq": 2,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 36.1,
+              "seq": 5,
+              "within": true,
+              "voice": "xenia"
+            },
+            {
+              "t": 37.6,
+              "seq": 5,
+              "within": true,
+              "voice": "aidar"
+            }
+          ],
+          "main": {
+            "hits": 1,
+            "references": 2,
+            "matched": [
+              {
+                "ref_s": 12,
+                "prediction_s": 12.2,
+                "delta_s": 0.2
+              }
+            ],
+            "missed_s": [
+              37
+            ]
+          },
+          "brief": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "resumption": {
+            "hits": 0,
+            "references": 1,
+            "matched": [],
+            "missed_s": [
+              33
+            ]
+          },
+          "intro_end": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "unscored_s": [],
+          "other_unpaired_s": [
+            36.1,
+            37.6
+          ],
+          "windows": [
+            {
+              "start_s": 0.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 8.0,
+                  "voice": "xenia",
+                  "text": "I've got, [...] on, I've got myself a little part-time job starting in January, making [...] [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 0.0,
+                "changes_s": [],
+                "inference_ms": 35.240800003521144
+              }
+            },
+            {
+              "start_s": 8.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 8.0,
+                  "end_s": 10.6,
+                  "voice": "xenia",
+                  "text": "[...] pieces for the first week [...] [...] life."
+                },
+                {
+                  "start_s": 12.2,
+                  "end_s": 16.0,
+                  "voice": "aidar",
+                  "text": "[...] I like it. My mate went on the other day and he's [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [
+                  3.7515937499999996
+                ],
+                "inference_ms": 29.44260000367649
+              }
+            },
+            {
+              "start_s": 16.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 16.4,
+                  "end_s": 20.3,
+                  "voice": "aidar",
+                  "text": "[...] don't pick up anything up the floor. You don't make the bed. You do nothing around the house."
+                },
+                {
+                  "start_s": 20.5,
+                  "end_s": 23.8,
+                  "voice": "aidar",
+                  "text": "Why don't you just pack your bags and leave? You lazy lazy..."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [],
+                "inference_ms": 27.750499997637235
+              }
+            },
+            {
+              "start_s": 24.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 24.0,
+                  "end_s": 28.3,
+                  "voice": "aidar",
+                  "text": "[...] -and-so. Yeah. She said, uh, he said to a [...] you pack him please?"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [],
+                "inference_ms": 26.486500006285496
+              }
+            },
+            {
+              "start_s": 32.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 32.0,
+                  "end_s": 33.7,
+                  "voice": "aidar",
+                  "text": "[...] I mean, [...]"
+                },
+                {
+                  "start_s": 34.3,
+                  "end_s": 34.8,
+                  "voice": "aidar",
+                  "text": "Thank"
+                },
+                {
+                  "start_s": 36.1,
+                  "end_s": 36.7,
+                  "voice": "xenia",
+                  "text": "you for the win."
+                },
+                {
+                  "start_s": 37.6,
+                  "end_s": 38.8,
+                  "voice": "aidar",
+                  "text": "Okay, for the win."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [
+                  2.89096875,
+                  5.62471875
+                ],
+                "inference_ms": 26.341899996623397
+              }
+            },
+            {
+              "start_s": 40.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 40.0,
+                  "end_s": 42.3,
+                  "voice": "aidar",
+                  "text": "[...] got back from a mate's funeral."
+                },
+                {
+                  "start_s": 42.7,
+                  "end_s": 45.3,
+                  "voice": "aidar",
+                  "text": "He died after being hit on the head with a tennis ball."
+                },
+                {
+                  "start_s": 45.4,
+                  "end_s": 46.5,
+                  "voice": "aidar",
+                  "text": "That's a lovely service."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [],
+                "inference_ms": 26.586799998767674
+              }
+            },
+            {
+              "start_s": 48.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 54.3,
+                  "end_s": 55.6,
+                  "voice": "aidar",
+                  "text": "Alex Fox tried every diet."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [],
+                "inference_ms": 26.605699997162446
+              }
+            },
+            {
+              "start_s": 56.0,
+              "samples": 624,
+              "spans": []
+            }
+          ],
+          "sample_rate_hz": 24000,
+          "window_s": 8
+        }
+      }
+    },
+    "sports": {
+      "file": "data/new_records/kiwi_20261224_1089_sports.wav",
+      "sha256": "573e9621126883fd12264473db1da0f518b380cbc6a34e5349a08eb37caa31de",
+      "same_words": true,
+      "replay": {
+        "pitch_4s": {
+          "events": [
+            {
+              "t": 4.0,
+              "seq": 2,
+              "within": false,
+              "voice": "aidar"
+            },
+            {
+              "t": 8.0,
+              "seq": 3,
+              "within": false,
+              "voice": "xenia"
+            }
+          ],
+          "main": {
+            "hits": 0,
+            "references": 4,
+            "matched": [],
+            "missed_s": [
+              10,
+              25,
+              41,
+              56
+            ]
+          },
+          "brief": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "resumption": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "intro_end": {
+            "hits": 1,
+            "references": 1,
+            "matched": [
+              {
+                "ref_s": 4,
+                "prediction_s": 4.0,
+                "delta_s": 0.0
+              }
+            ],
+            "missed_s": []
+          },
+          "unscored_s": [],
+          "other_unpaired_s": [
+            8.0
+          ]
+        },
+        "turns_4s": {
+          "events": [
+            {
+              "t": 1.9,
+              "seq": 1,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 3.6,
+              "seq": 1,
+              "within": true,
+              "voice": "xenia"
+            },
+            {
+              "t": 9.7,
+              "seq": 3,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 25.0,
+              "seq": 7,
+              "within": true,
+              "voice": "xenia"
+            },
+            {
+              "t": 41.0,
+              "seq": 11,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 56.5,
+              "seq": 15,
+              "within": true,
+              "voice": "xenia"
+            }
+          ],
+          "main": {
+            "hits": 4,
+            "references": 4,
+            "matched": [
+              {
+                "ref_s": 10,
+                "prediction_s": 9.7,
+                "delta_s": -0.3
+              },
+              {
+                "ref_s": 25,
+                "prediction_s": 25.0,
+                "delta_s": 0.0
+              },
+              {
+                "ref_s": 41,
+                "prediction_s": 41.0,
+                "delta_s": 0.0
+              },
+              {
+                "ref_s": 56,
+                "prediction_s": 56.5,
+                "delta_s": 0.5
+              }
+            ],
+            "missed_s": []
+          },
+          "brief": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "resumption": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "intro_end": {
+            "hits": 1,
+            "references": 1,
+            "matched": [
+              {
+                "ref_s": 4,
+                "prediction_s": 3.6,
+                "delta_s": -0.4
+              }
+            ],
+            "missed_s": []
+          },
+          "unscored_s": [],
+          "other_unpaired_s": [
+            1.9
+          ],
+          "windows": [
+            {
+              "start_s": 0.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 1.5,
+                  "voice": "xenia",
+                  "text": "[...] to be [...] talk,"
+                },
+                {
+                  "start_s": 1.9,
+                  "end_s": 2.5,
+                  "voice": "aidar",
+                  "text": "sport."
+                },
+                {
+                  "start_s": 3.0,
+                  "end_s": 3.6,
+                  "voice": "aidar",
+                  "text": "Good"
+                },
+                {
+                  "start_s": 3.6,
+                  "end_s": 3.8,
+                  "voice": "xenia",
+                  "text": "morning."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 0.0,
+                "changes_s": [
+                  2.12346875,
+                  3.32159375
+                ],
+                "inference_ms": 37.457899990840815
+              }
+            },
+            {
+              "start_s": 4.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 4.0,
+                  "end_s": 7.9,
+                  "voice": "xenia",
+                  "text": "[...] you're listening to Talk [...] Breakfast, it's Christmas Eve, it's a minute after eight."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 4.0,
+                "changes_s": [],
+                "inference_ms": 27.425799999036826
+              }
+            },
+            {
+              "start_s": 8.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 8.0,
+                  "end_s": 9.7,
+                  "voice": "xenia",
+                  "text": "[...] Clayton with the sports news"
+                },
+                {
+                  "start_s": 9.7,
+                  "end_s": 11.5,
+                  "voice": "aidar",
+                  "text": "[...] the chatting hair during the breaks is"
+                },
+                {
+                  "start_s": 11.5,
+                  "end_s": 11.7,
+                  "voice": "aidar",
+                  "text": "ridiculous"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [
+                  1.7597187500000002
+                ],
+                "inference_ms": 232.93240000202786
+              }
+            },
+            {
+              "start_s": 12.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 12.0,
+                  "end_s": 13.2,
+                  "voice": "aidar",
+                  "text": "Thank you, Siobhan. Good morning."
+                },
+                {
+                  "start_s": 13.3,
+                  "end_s": 16.0,
+                  "voice": "aidar",
+                  "text": "With just a week until the January transfer window, how..."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 34.22250000585336
+              }
+            },
+            {
+              "start_s": 16.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 16.0,
+                  "end_s": 19.8,
+                  "voice": "aidar",
+                  "text": "[...] to Manchester United have to spend to get out of trouble, some suggest"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 32.170599995879456
+              }
+            },
+            {
+              "start_s": 20.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 20.0,
+                  "end_s": 24.0,
+                  "voice": "aidar",
+                  "text": "they'll have a budget of 50 million pounds, but [...] [...] sportsmen Jacob says it's..."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 29.441399994539097
+              }
+            },
+            {
+              "start_s": 24.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 24.0,
+                  "end_s": 24.8,
+                  "voice": "aidar",
+                  "text": "[...] actually be more."
+                },
+                {
+                  "start_s": 25.0,
+                  "end_s": 28.0,
+                  "voice": "xenia",
+                  "text": "Manchester United, available right now, have got in [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [
+                  0.8990937499999996
+                ],
+                "inference_ms": 29.696900004637428
+              }
+            },
+            {
+              "start_s": 28.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 28.0,
+                  "end_s": 31.4,
+                  "voice": "xenia",
+                  "text": "[...] [...] million and in theory that could be spent on transfers."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 29.47820001281798
+              }
+            },
+            {
+              "start_s": 32.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 32.0,
+                  "end_s": 36.0,
+                  "voice": "xenia",
+                  "text": "So for the right target, particularly defensive reinforcements, they might"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 29.1399999987334
+              }
+            },
+            {
+              "start_s": 36.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 36.0,
+                  "end_s": 40.0,
+                  "voice": "xenia",
+                  "text": "[...] push the boat out a bit further than this 50 million number that some [...] [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 28.909499989822507
+              }
+            },
+            {
+              "start_s": 40.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 40.0,
+                  "end_s": 40.7,
+                  "voice": "xenia",
+                  "text": "[...]"
+                },
+                {
+                  "start_s": 41.0,
+                  "end_s": 44.0,
+                  "voice": "aidar",
+                  "text": "as Senna Lomond says Sunday's game with Forrest may just be one of the [...] -"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [
+                  0.5278437499999997
+                ],
+                "inference_ms": 26.63860000029672
+              }
+            },
+            {
+              "start_s": 44.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 44.0,
+                  "end_s": 47.8,
+                  "voice": "aidar",
+                  "text": "[...] of the players careers. Olly Robinson suggested that England's bowling"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 27.113999996799976
+              }
+            },
+            {
+              "start_s": 48.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 48.0,
+                  "end_s": 51.8,
+                  "voice": "aidar",
+                  "text": "is actually better without Ben Stokes, he suggests that they have a better balance."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 27.36360000562854
+              }
+            },
+            {
+              "start_s": 52.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 52.0,
+                  "end_s": 55.8,
+                  "voice": "aidar",
+                  "text": "since his retirement, Robinson has also just been ranked as the number one test bowler in"
+                },
+                {
+                  "start_s": 55.8,
+                  "end_s": 56.0,
+                  "voice": "aidar",
+                  "text": "the world."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 26.75499999895692
+              }
+            },
+            {
+              "start_s": 56.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 56.0,
+                  "end_s": 56.5,
+                  "voice": "aidar",
+                  "text": "[...]"
+                },
+                {
+                  "start_s": 56.5,
+                  "end_s": 59.7,
+                  "voice": "xenia",
+                  "text": "be Christmas number one as cheesy as that sounds is..."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [
+                  0.32534375000000004
+                ],
+                "inference_ms": 28.19209999870509
+              }
+            },
+            {
+              "start_s": 60.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 60.2,
+                  "end_s": 63.9,
+                  "voice": "xenia",
+                  "text": "It's like [...] the icing on the cake. I know the work's not finished"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 28.188299998873845
+              }
+            },
+            {
+              "start_s": 64.0,
+              "samples": 96000,
+              "spans": [
+                {
+                  "start_s": 64.0,
+                  "end_s": 67.0,
+                  "voice": "xenia",
+                  "text": "I know there's a lot more to come and a lot more to do, but..."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 6.0,
+                "changes_s": [],
+                "inference_ms": 28.357200004393235
+              }
+            },
+            {
+              "start_s": 68.0,
+              "samples": 1416,
+              "spans": []
+            }
+          ],
+          "sample_rate_hz": 24000,
+          "window_s": 4
+        },
+        "pitch_8s": {
+          "events": [
+            {
+              "t": 3.2,
+              "seq": 1,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 8.0,
+              "seq": 2,
+              "within": false,
+              "voice": "xenia"
+            }
+          ],
+          "main": {
+            "hits": 0,
+            "references": 4,
+            "matched": [],
+            "missed_s": [
+              10,
+              25,
+              41,
+              56
+            ]
+          },
+          "brief": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "resumption": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "intro_end": {
+            "hits": 0,
+            "references": 1,
+            "matched": [],
+            "missed_s": [
+              4
+            ]
+          },
+          "unscored_s": [],
+          "other_unpaired_s": [
+            3.2,
+            8.0
+          ]
+        },
+        "turns_8s": {
+          "events": [
+            {
+              "t": 3.2,
+              "seq": 1,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 11.5,
+              "seq": 2,
+              "within": true,
+              "voice": "xenia"
+            },
+            {
+              "t": 25.0,
+              "seq": 4,
+              "within": true,
+              "voice": "aidar"
+            },
+            {
+              "t": 41.0,
+              "seq": 6,
+              "within": true,
+              "voice": "xenia"
+            },
+            {
+              "t": 56.5,
+              "seq": 8,
+              "within": true,
+              "voice": "aidar"
+            }
+          ],
+          "main": {
+            "hits": 3,
+            "references": 4,
+            "matched": [
+              {
+                "ref_s": 25,
+                "prediction_s": 25.0,
+                "delta_s": 0.0
+              },
+              {
+                "ref_s": 41,
+                "prediction_s": 41.0,
+                "delta_s": 0.0
+              },
+              {
+                "ref_s": 56,
+                "prediction_s": 56.5,
+                "delta_s": 0.5
+              }
+            ],
+            "missed_s": [
+              10
+            ]
+          },
+          "brief": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "resumption": {
+            "hits": 0,
+            "references": 0,
+            "matched": [],
+            "missed_s": []
+          },
+          "intro_end": {
+            "hits": 0,
+            "references": 1,
+            "matched": [],
+            "missed_s": [
+              4
+            ]
+          },
+          "unscored_s": [],
+          "other_unpaired_s": [
+            3.2,
+            11.5
+          ],
+          "windows": [
+            {
+              "start_s": 0.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 2.4,
+                  "voice": "xenia",
+                  "text": "[...] to be [...] [...] talk, sport."
+                },
+                {
+                  "start_s": 3.2,
+                  "end_s": 5.2,
+                  "voice": "aidar",
+                  "text": "Good morning, you're listening to Talk Sport [...]"
+                },
+                {
+                  "start_s": 5.2,
+                  "end_s": 7.9,
+                  "voice": "aidar",
+                  "text": "It's Christmas Eve, it's a minute after eight."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 0.0,
+                "changes_s": [
+                  3.30471875
+                ],
+                "inference_ms": 35.99499999836553
+              }
+            },
+            {
+              "start_s": 8.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 8.0,
+                  "end_s": 11.1,
+                  "voice": "aidar",
+                  "text": "[...] Tom Clayton with the sports news [...] the chatting hair during the"
+                },
+                {
+                  "start_s": 11.1,
+                  "end_s": 11.5,
+                  "voice": "aidar",
+                  "text": "breaks is"
+                },
+                {
+                  "start_s": 11.5,
+                  "end_s": 14.3,
+                  "voice": "xenia",
+                  "text": "ridiculous thank you [...] good morning with just a week until the"
+                },
+                {
+                  "start_s": 14.3,
+                  "end_s": 15.9,
+                  "voice": "xenia",
+                  "text": "January transfer window how"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [
+                  3.4478437499999997
+                ],
+                "inference_ms": 27.635200007352978
+              }
+            },
+            {
+              "start_s": 16.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 16.0,
+                  "end_s": 20.3,
+                  "voice": "xenia",
+                  "text": "much to Manchester United have to spend to get out of trouble. Some suggested they'll"
+                },
+                {
+                  "start_s": 20.3,
+                  "end_s": 24.0,
+                  "voice": "xenia",
+                  "text": "have a budget of £50 million, but [...] [...] [...] Jacobs has [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [],
+                "inference_ms": 26.4006000070367
+              }
+            },
+            {
+              "start_s": 24.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 24.0,
+                  "end_s": 24.8,
+                  "voice": "xenia",
+                  "text": "[...] actually be more."
+                },
+                {
+                  "start_s": 25.0,
+                  "end_s": 30.0,
+                  "voice": "aidar",
+                  "text": "Manchester United available right now have got in excess of [...] million and in theory"
+                },
+                {
+                  "start_s": 30.0,
+                  "end_s": 31.4,
+                  "voice": "aidar",
+                  "text": "that could be spent on transfers."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [
+                  0.8490937500000002
+                ],
+                "inference_ms": 26.72359999269247
+              }
+            },
+            {
+              "start_s": 32.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 32.0,
+                  "end_s": 37.0,
+                  "voice": "aidar",
+                  "text": "[...] for the right target, particularly defensive reinforcements, they might push the boat out"
+                },
+                {
+                  "start_s": 37.0,
+                  "end_s": 40.0,
+                  "voice": "aidar",
+                  "text": "a bit further than this 50 million number that some [...] [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [],
+                "inference_ms": 26.295100004062988
+              }
+            },
+            {
+              "start_s": 40.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 40.0,
+                  "end_s": 40.7,
+                  "voice": "aidar",
+                  "text": "[...]"
+                },
+                {
+                  "start_s": 41.0,
+                  "end_s": 44.1,
+                  "voice": "xenia",
+                  "text": "as Senna Lomond says Sunday's game with Forrest may just be one of the biggest"
+                },
+                {
+                  "start_s": 44.1,
+                  "end_s": 48.0,
+                  "voice": "xenia",
+                  "text": "games of the players' careers, Olly Robinson suggested that England's bowling [...]"
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [
+                  0.5453437499999998
+                ],
+                "inference_ms": 26.637400005711243
+              }
+            },
+            {
+              "start_s": 48.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 48.0,
+                  "end_s": 51.9,
+                  "voice": "xenia",
+                  "text": "[...] is actually better without Ben Stokes. He suggests that they have a better balance"
+                },
+                {
+                  "start_s": 51.9,
+                  "end_s": 55.8,
+                  "voice": "xenia",
+                  "text": "since his retirement. Robinson's also just been ranked as the number one test bowler in"
+                },
+                {
+                  "start_s": 55.8,
+                  "end_s": 56.0,
+                  "voice": "xenia",
+                  "text": "the world."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [],
+                "inference_ms": 26.453400001628324
+              }
+            },
+            {
+              "start_s": 56.0,
+              "samples": 192000,
+              "spans": [
+                {
+                  "start_s": 56.0,
+                  "end_s": 56.5,
+                  "voice": "xenia",
+                  "text": "[...]"
+                },
+                {
+                  "start_s": 56.5,
+                  "end_s": 62.0,
+                  "voice": "aidar",
+                  "text": "be Christmas number one, as cheesy as that sounds, it's like you [...] the icing on the cake."
+                },
+                {
+                  "start_s": 62.8,
+                  "end_s": 63.9,
+                  "voice": "aidar",
+                  "text": "I know the work's not finished."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 2.0,
+                "changes_s": [
+                  0.3259687499999999
+                ],
+                "inference_ms": 26.641099990229122
+              }
+            },
+            {
+              "start_s": 64.0,
+              "samples": 97416,
+              "spans": [
+                {
+                  "start_s": 64.0,
+                  "end_s": 67.0,
+                  "voice": "aidar",
+                  "text": "I know there's a lot more to come and a lot more to do but..."
+                }
+              ],
+              "segmentation": {
+                "method": "pyannote-segmentation-3.0",
+                "context_s": 5.941,
+                "changes_s": [],
+                "inference_ms": 29.179999997722916
+              }
+            }
+          ],
+          "sample_rate_hz": 24000,
+          "window_s": 8
+        }
+      }
+    }
+  },
+  "totals": {
+    "pitch_4s": {
+      "main": {
+        "hits": 1,
+        "references": 9,
+        "missed": 8
+      },
+      "brief": {
+        "hits": 0,
+        "references": 2,
+        "missed": 2
+      },
+      "resumption": {
+        "hits": 0,
+        "references": 1,
+        "missed": 1
+      },
+      "intro_end": {
+        "hits": 1,
+        "references": 1,
+        "missed": 0
+      },
+      "unscored": 3,
+      "other_unpaired": 3
+    },
+    "turns_4s": {
+      "main": {
+        "hits": 6,
+        "references": 9,
+        "missed": 3
+      },
+      "brief": {
+        "hits": 0,
+        "references": 2,
+        "missed": 2
+      },
+      "resumption": {
+        "hits": 0,
+        "references": 1,
+        "missed": 1
+      },
+      "intro_end": {
+        "hits": 1,
+        "references": 1,
+        "missed": 0
+      },
+      "unscored": 3,
+      "other_unpaired": 3
+    },
+    "pitch_8s": {
+      "main": {
+        "hits": 0,
+        "references": 9,
+        "missed": 9
+      },
+      "brief": {
+        "hits": 0,
+        "references": 2,
+        "missed": 2
+      },
+      "resumption": {
+        "hits": 0,
+        "references": 1,
+        "missed": 1
+      },
+      "intro_end": {
+        "hits": 0,
+        "references": 1,
+        "missed": 1
+      },
+      "unscored": 4,
+      "other_unpaired": 8
+    },
+    "turns_8s": {
+      "main": {
+        "hits": 5,
+        "references": 9,
+        "missed": 4
+      },
+      "brief": {
+        "hits": 0,
+        "references": 2,
+        "missed": 2
+      },
+      "resumption": {
+        "hits": 0,
+        "references": 1,
+        "missed": 1
+      },
+      "intro_end": {
+        "hits": 0,
+        "references": 1,
+        "missed": 1
+      },
+      "unscored": 2,
+      "other_unpaired": 4
+    }
+  },
+  "segmentation_cost": {
+    "4": {
+      "calls": 46,
+      "median_ms": 27.7734999981476,
+      "max_ms": 232.93240000202786,
+      "includes_model_load": true
+    },
+    "8": {
+      "calls": 24,
+      "median_ms": 26.59624999796506,
+      "max_ms": 35.99499999836553,
+      "includes_model_load": true
+    }
+  },
+  "university_control": {
+    "file": "data/new_records/Универ на англе.wav",
+    "sha256": "8b38103daf53c716a110172895a15df59f42bedeabfacb02f280dbb61c52e9ac",
+    "same_words": true,
+    "window_s": 4,
+    "pitch": [
+      {
+        "t": 40.0,
+        "seq": 11,
+        "within": false,
+        "voice": "aidar"
+      }
+    ],
+    "turns": [
+      {
+        "t": 4.8,
+        "seq": 2,
+        "within": true,
+        "voice": "aidar"
+      },
+      {
+        "t": 25.3,
+        "seq": 7,
+        "within": true,
+        "voice": "xenia"
+      },
+      {
+        "t": 26.8,
+        "seq": 7,
+        "within": true,
+        "voice": "aidar"
+      },
+      {
+        "t": 40.7,
+        "seq": 11,
+        "within": true,
+        "voice": "xenia"
+      }
+    ],
+    "scored": false
+  },
+  "scope": "WAV replay before translation and TTS. Speaker change timing only."
+}

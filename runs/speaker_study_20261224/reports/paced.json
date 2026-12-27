@@ -1,0 +1,1406 @@
+{
+  "meta": {
+    "generated_at": "2026-12-24T19:08:51+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "gnu_radio_asr_speaker_wav",
+    "gnuradio": "3.10.12.0",
+    "whisper": "small",
+    "device": "cuda",
+    "compute_type": "float16",
+    "faster_whisper": "1.2.1",
+    "ctranslate2": "4.8.1",
+    "ollama": "unused",
+    "sherpa_onnx": "2.0.4",
+    "cam_sha256": "98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5"
+  },
+  "annotations_sha256": "8afe6474d825c48d84c96bd3474f8e7c3ae1b61bd6ee5266ee98395909099ff2",
+  "code_sha256": {
+    "nir/am_channel_sim.py": "2052a9b090ae8f7590e57d2eb69da13f8baac66690a2c614b65c41bb92fd37af",
+    "nir/local_recovery.py": "6331e90047a6aa625f8541894b2828e86ea43ecc6032d3a0236535edee2e9a93",
+    "nir/metrics.py": "f90d3402ae7dce76f8a798b78c61a818d4ace58913dd70d84683955c3376690f",
+    "nir/phrasebook.py": "cdcecd70b646eb6f8ccdbb388a968cbdfd9752cf9f810db19983a013a28d5407",
+    "nir/pipeline.py": "a2b50705daa9739e15e43155b93adea38514eecba3342d87f08775628701273f",
+    "nir/runmeta.py": "47a0ba2a41a85fd60425bf216e682542290e8407ce5b7250fd8f8333a0655472",
+    "nir/sideband_confidence.py": "4841b279d88c699c7f14874c8b24b004a1c99d82d0eeda8ba97a7f83d4aa339d",
+    "nir/speaker_pitch.py": "bd9a145b7003a026478f8f9544eea8e09e7d671fa26d1d6ae8151349bbf6deeb",
+    "nir/speaker_timbre.py": "fd03458a0079936425cdda39df663b2d7a510fae7b5fad9b041d42013bf10857",
+    "nir/timeline_protocol.py": "af7432bf1c8936a60128ad1e81a261428481e491cfe57876373a91c00f24ce47",
+    "recordings/realtime_ai_receiver.py": "8efebb8178e67da6a2cb5d98149b81bb03a7683366e412bde27d3c74373be015",
+    "recordings/rf_frontend.py": "8a294e19e75f517ebca6417572ea8eb4e34c7936e03af991589bf3037a2e7f9b",
+    "bench/measure.py": "c6d86f38f716c818f761844bcbe9b5c78a44096162d169b03283fc8d6cbab96d"
+  },
+  "paced": true,
+  "window_s": 4,
+  "tracks": {
+    "moon": {
+      "file": "data/new_records/kiwi_20261224_693_moon.wav",
+      "sha256": "f7515d2c61c9675c9b510cbed516f4e1a8462f3b2e10443569cb3222b8b20214",
+      "runs": [
+        {
+          "rep": 1,
+          "method": "cam",
+          "wall_s": 64.53100000001723,
+          "windows": [
+            {
+              "seq": 1,
+              "audio_s": 4.0,
+              "processing_ms": 265.9999999741558,
+              "queued_s": 4.0310000000172295,
+              "ready_s": 4.296999999991385,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.9,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "initial_profile",
+                "assigned_voice": "A",
+                "pair_similarity": 0.6349626779556274,
+                "similarities": {}
+              },
+              "onset": null
+            },
+            {
+              "seq": 2,
+              "audio_s": 4.0,
+              "processing_ms": 421.99999999138527,
+              "queued_s": 8.03100000001723,
+              "ready_s": 8.453000000008615,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.1,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "known_profile",
+                "assigned_voice": "A",
+                "pair_similarity": 0.395052433013916,
+                "similarities": {
+                  "A": [
+                    0.73289555311203,
+                    0.45082369446754456
+                  ]
+                }
+              },
+              "onset": null
+            },
+            {
+              "seq": 3,
+              "audio_s": 4.0,
+              "processing_ms": 468.99999998277053,
+              "queued_s": 12.03100000001723,
+              "ready_s": 12.5,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.9,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "known_profile",
+                "assigned_voice": "A",
+                "pair_similarity": 0.5898398160934448,
+                "similarities": {
+                  "A": [
+                    0.6510399580001831,
+                    0.6134611964225769
+                  ]
+                }
+              },
+              "onset": null
+            },
+            {
+              "seq": 4,
+              "audio_s": 4.0,
+              "processing_ms": 375.0,
+              "queued_s": 16.01600000000326,
+              "ready_s": 16.39100000000326,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.1,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 5,
+              "audio_s": 4.0,
+              "processing_ms": 468.99999998277053,
+              "queued_s": 20.03100000001723,
+              "ready_s": 20.5,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.7,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "known_profile",
+                "assigned_voice": "A",
+                "pair_similarity": 0.5698535442352295,
+                "similarities": {
+                  "A": [
+                    0.7860256433486938,
+                    0.7189468145370483
+                  ]
+                }
+              },
+              "onset": null
+            },
+            {
+              "seq": 6,
+              "audio_s": 4.0,
+              "processing_ms": 405.99999998812564,
+              "queued_s": 24.03100000001723,
+              "ready_s": 24.437000000005355,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.8,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "known_profile",
+                "assigned_voice": "A",
+                "pair_similarity": 0.4573270380496979,
+                "similarities": {
+                  "A": [
+                    0.7143294215202332,
+                    0.5756102800369263
+                  ]
+                }
+              },
+              "onset": null
+            },
+            {
+              "seq": 7,
+              "audio_s": 4.0,
+              "processing_ms": 421.99999999138527,
+              "queued_s": 28.03100000001723,
+              "ready_s": 28.453000000008615,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.7,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "known_profile",
+                "assigned_voice": "A",
+                "pair_similarity": 0.4823976755142212,
+                "similarities": {
+                  "A": [
+                    0.5901040434837341,
+                    0.6134515404701233
+                  ]
+                }
+              },
+              "onset": null
+            },
+            {
+              "seq": 8,
+              "audio_s": 4.0,
+              "processing_ms": 421.99999999138527,
+              "queued_s": 32.03100000001723,
+              "ready_s": 32.453000000008615,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.5,
+                  "end_s": 4.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "known_profile",
+                "assigned_voice": "A",
+                "pair_similarity": 0.4481094479560852,
+                "similarities": {
+                  "A": [
+                    0.4209597408771515,
+                    0.5153849124908447
+                  ]
+                }
+              },
+              "onset": null
+            },
+            {
+              "seq": 9,
+              "audio_s": 4.0,
+              "processing_ms": 437.9999999946449,
+              "queued_s": 36.03100000001723,
+              "ready_s": 36.469000000011874,
+              "speech_segments": 2,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 2.0,
+                  "voice": "A",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 2.0,
+                  "end_s": 3.7,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A",
+                  "B"
+                ],
+                "evidence": "pitch",
+                "assigned_voice": null
+              },
+              "onset": null
+            },
+            {
+              "seq": 10,
+              "audio_s": 4.0,
+              "processing_ms": 437.0000000053551,
+              "queued_s": 40.01600000000326,
+              "ready_s": 40.453000000008615,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.4,
+                  "end_s": 3.4,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "B"
+              },
+              "onset": null
+            },
+            {
+              "seq": 11,
+              "audio_s": 4.0,
+              "processing_ms": 452.9999999795109,
+              "queued_s": 44.03100000001723,
+              "ready_s": 44.48399999999674,
+              "speech_segments": 2,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.4,
+                  "voice": "B",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 3.4,
+                  "end_s": 3.9,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "B"
+              },
+              "onset": null
+            },
+            {
+              "seq": 12,
+              "audio_s": 4.0,
+              "processing_ms": 452.9999999795109,
+              "queued_s": 48.03100000001723,
+              "ready_s": 48.48399999999674,
+              "speech_segments": 2,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 2.2,
+                  "voice": "B",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 3.1,
+                  "end_s": 4.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B",
+                  "A"
+                ],
+                "evidence": "pitch",
+                "assigned_voice": null
+              },
+              "onset": null
+            },
+            {
+              "seq": 13,
+              "audio_s": 4.0,
+              "processing_ms": 421.99999999138527,
+              "queued_s": 52.03100000001723,
+              "ready_s": 52.453000000008615,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 4.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 14,
+              "audio_s": 4.0,
+              "processing_ms": 375.0,
+              "queued_s": 56.03100000001723,
+              "ready_s": 56.40600000001723,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.6,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 15,
+              "audio_s": 4.0,
+              "processing_ms": 515.0000000139698,
+              "queued_s": 60.01600000000326,
+              "ready_s": 60.53100000001723,
+              "speech_segments": 3,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 0.6,
+                  "voice": "A",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 0.6,
+                  "end_s": 2.1,
+                  "voice": "A",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 2.5,
+                  "end_s": 4.0,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A",
+                  "B"
+                ],
+                "evidence": "pitch",
+                "assigned_voice": null
+              },
+              "onset": null
+            },
+            {
+              "seq": 16,
+              "audio_s": 4.0,
+              "processing_ms": 468.99999998277053,
+              "queued_s": 64.03100000001723,
+              "ready_s": 64.5,
+              "speech_segments": 3,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 1.5,
+                  "voice": "B",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 1.6,
+                  "end_s": 2.4,
+                  "voice": "B",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 2.8,
+                  "end_s": 3.8,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "B"
+              },
+              "onset": null
+            },
+            {
+              "seq": 17,
+              "audio_s": 0.048,
+              "processing_ms": 16.00000000325963,
+              "queued_s": 64.07800000000861,
+              "ready_s": 64.51600000000326,
+              "speech_segments": 0,
+              "spans": [],
+              "timbre": null,
+              "onset": null
+            }
+          ],
+          "queue": {
+            "received_windows": 17,
+            "max_pending_windows": 3,
+            "overload_policy": "drop_oldest",
+            "pending_windows": 0,
+            "inflight_windows": 0,
+            "pending_output_blocks": 0,
+            "oldest_wait_s": 0.0,
+            "max_queue_wait_s": 0.42199999999138527,
+            "dropped_windows": 0,
+            "dropped_output_blocks": 0
+          }
+        }
+      ]
+    },
+    "jokes": {
+      "file": "data/new_records/kiwi_20261224_1089_jokes.wav",
+      "sha256": "ab85c15b654d01c31c5544fb9523aa275eea801c755156a0cdaeaa06c3ae3be0",
+      "runs": [
+        {
+          "rep": 1,
+          "method": "cam",
+          "wall_s": 56.48499999998603,
+          "windows": [
+            {
+              "seq": 1,
+              "audio_s": 4.0,
+              "processing_ms": 515.0000000139698,
+              "queued_s": 4.015999999974156,
+              "ready_s": 4.530999999988126,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 4.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch",
+                "assigned_voice": "A",
+                "pair_similarity": 0.14366094768047333,
+                "similarities": {}
+              },
+              "onset": null
+            },
+            {
+              "seq": 2,
+              "audio_s": 4.0,
+              "processing_ms": 484.99999998603016,
+              "queued_s": 8.0,
+              "ready_s": 8.48499999998603,
+              "speech_segments": 2,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 1.9,
+                  "voice": "A",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 1.9,
+                  "end_s": 4.0,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A",
+                  "B"
+                ],
+                "evidence": "pitch",
+                "assigned_voice": null
+              },
+              "onset": null
+            },
+            {
+              "seq": 3,
+              "audio_s": 4.0,
+              "processing_ms": 437.0000000053551,
+              "queued_s": 12.015999999974156,
+              "ready_s": 12.452999999979511,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 1.6,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "B"
+              },
+              "onset": null
+            },
+            {
+              "seq": 4,
+              "audio_s": 4.0,
+              "processing_ms": 500.0,
+              "queued_s": 16.015999999974156,
+              "ready_s": 16.515999999974156,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 4.0,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "B"
+              },
+              "onset": null
+            },
+            {
+              "seq": 5,
+              "audio_s": 4.0,
+              "processing_ms": 469.00000001187436,
+              "queued_s": 20.015999999974156,
+              "ready_s": 20.48499999998603,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.4,
+                  "end_s": 4.0,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "B"
+              },
+              "onset": null
+            },
+            {
+              "seq": 6,
+              "audio_s": 4.0,
+              "processing_ms": 468.99999998277053,
+              "queued_s": 24.0,
+              "ready_s": 24.46899999998277,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 4.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_change",
+                "assigned_voice": "A",
+                "boundary_similarity": 0.49939650297164917
+              },
+              "onset": null
+            },
+            {
+              "seq": 7,
+              "audio_s": 4.0,
+              "processing_ms": 500.0,
+              "queued_s": 28.0,
+              "ready_s": 28.5,
+              "speech_segments": 2,
+              "spans": [
+                {
+                  "start_s": 0.6,
+                  "end_s": 1.1,
+                  "voice": "A",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 1.2,
+                  "end_s": 3.9,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 8,
+              "audio_s": 4.0,
+              "processing_ms": 390.9999999741558,
+              "queued_s": 32.0,
+              "ready_s": 32.390999999974156,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 0.3,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 9,
+              "audio_s": 4.0,
+              "processing_ms": 359.0000000258442,
+              "queued_s": 36.015999999974156,
+              "ready_s": 36.375,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 1.7,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B"
+                ],
+                "evidence": "pitch_change",
+                "assigned_voice": "B"
+              },
+              "onset": null
+            },
+            {
+              "seq": 10,
+              "audio_s": 4.0,
+              "processing_ms": 469.00000001187436,
+              "queued_s": 40.015999999974156,
+              "ready_s": 40.48499999998603,
+              "speech_segments": 2,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 0.7,
+                  "voice": "B",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 1.6,
+                  "end_s": 2.7,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "B"
+              },
+              "onset": null
+            },
+            {
+              "seq": 11,
+              "audio_s": 4.0,
+              "processing_ms": 484.0000000258442,
+              "queued_s": 44.015999999974156,
+              "ready_s": 44.5,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 4.0,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "B"
+              },
+              "onset": null
+            },
+            {
+              "seq": 12,
+              "audio_s": 4.0,
+              "processing_ms": 406.00000001722947,
+              "queued_s": 48.015999999974156,
+              "ready_s": 48.421999999991385,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 2.5,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "B"
+              },
+              "onset": null
+            },
+            {
+              "seq": 13,
+              "audio_s": 4.0,
+              "processing_ms": 328.00000000861473,
+              "queued_s": 52.015999999974156,
+              "ready_s": 52.34399999998277,
+              "speech_segments": 0,
+              "spans": [],
+              "timbre": null,
+              "onset": null
+            },
+            {
+              "seq": 14,
+              "audio_s": 4.0,
+              "processing_ms": 437.0000000053551,
+              "queued_s": 56.015999999974156,
+              "ready_s": 56.45299999997951,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.1,
+                  "end_s": 3.5,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "B"
+              },
+              "onset": null
+            },
+            {
+              "seq": 15,
+              "audio_s": 0.026,
+              "processing_ms": 32.00000000651926,
+              "queued_s": 56.030999999988126,
+              "ready_s": 56.48499999998603,
+              "speech_segments": 0,
+              "spans": [],
+              "timbre": null,
+              "onset": null
+            }
+          ],
+          "queue": {
+            "received_windows": 15,
+            "max_pending_windows": 3,
+            "overload_policy": "drop_oldest",
+            "pending_windows": 0,
+            "inflight_windows": 0,
+            "pending_output_blocks": 0,
+            "oldest_wait_s": 0.0,
+            "max_queue_wait_s": 0.42199999999138527,
+            "dropped_windows": 0,
+            "dropped_output_blocks": 0
+          }
+        }
+      ]
+    },
+    "sports": {
+      "file": "data/new_records/kiwi_20261224_1089_sports.wav",
+      "sha256": "573e9621126883fd12264473db1da0f518b380cbc6a34e5349a08eb37caa31de",
+      "runs": [
+        {
+          "rep": 1,
+          "method": "cam",
+          "wall_s": 68.40599999998813,
+          "windows": [
+            {
+              "seq": 1,
+              "audio_s": 4.0,
+              "processing_ms": 375.0,
+              "queued_s": 4.0,
+              "ready_s": 4.375,
+              "speech_segments": 2,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 2.5,
+                  "voice": "A",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 3.0,
+                  "end_s": 3.8,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 2,
+              "audio_s": 4.0,
+              "processing_ms": 437.9999999946449,
+              "queued_s": 8.0,
+              "ready_s": 8.437999999994645,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.9,
+                  "voice": "B",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "B"
+                ],
+                "evidence": "pitch_change",
+                "assigned_voice": "B",
+                "boundary_similarity": 0.15258151292800903
+              },
+              "onset": null
+            },
+            {
+              "seq": 3,
+              "audio_s": 4.0,
+              "processing_ms": 421.99999999138527,
+              "queued_s": 12.0,
+              "ready_s": 12.421999999991385,
+              "speech_segments": 2,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.5,
+                  "voice": "A",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 3.5,
+                  "end_s": 3.7,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_change",
+                "assigned_voice": "A",
+                "boundary_similarity": 0.44908609986305237
+              },
+              "onset": null
+            },
+            {
+              "seq": 4,
+              "audio_s": 4.0,
+              "processing_ms": 406.00000001722947,
+              "queued_s": 16.015999999974156,
+              "ready_s": 16.421999999991385,
+              "speech_segments": 2,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 1.2,
+                  "voice": "A",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 1.3,
+                  "end_s": 4.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 5,
+              "audio_s": 4.0,
+              "processing_ms": 405.99999998812564,
+              "queued_s": 20.0,
+              "ready_s": 20.405999999988126,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.8,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 6,
+              "audio_s": 4.0,
+              "processing_ms": 375.0,
+              "queued_s": 24.015999999974156,
+              "ready_s": 24.390999999974156,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 4.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 7,
+              "audio_s": 4.0,
+              "processing_ms": 390.9999999741558,
+              "queued_s": 28.0,
+              "ready_s": 28.390999999974156,
+              "speech_segments": 2,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 0.8,
+                  "voice": "A",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 1.0,
+                  "end_s": 4.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 8,
+              "audio_s": 4.0,
+              "processing_ms": 359.99999998603016,
+              "queued_s": 32.0,
+              "ready_s": 32.35999999998603,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.4,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 9,
+              "audio_s": 4.0,
+              "processing_ms": 328.00000000861473,
+              "queued_s": 36.015999999974156,
+              "ready_s": 36.34399999998277,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 4.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 10,
+              "audio_s": 4.0,
+              "processing_ms": 390.9999999741558,
+              "queued_s": 40.0,
+              "ready_s": 40.390999999974156,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 4.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 11,
+              "audio_s": 4.0,
+              "processing_ms": 405.99999998812564,
+              "queued_s": 44.0,
+              "ready_s": 44.405999999988126,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 4.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 12,
+              "audio_s": 4.0,
+              "processing_ms": 375.0,
+              "queued_s": 48.015999999974156,
+              "ready_s": 48.390999999974156,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.8,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 13,
+              "audio_s": 4.0,
+              "processing_ms": 390.9999999741558,
+              "queued_s": 52.0,
+              "ready_s": 52.390999999974156,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.8,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 14,
+              "audio_s": 4.0,
+              "processing_ms": 405.99999998812564,
+              "queued_s": 56.0,
+              "ready_s": 56.405999999988126,
+              "speech_segments": 2,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.8,
+                  "voice": "A",
+                  "restored_gap": false
+                },
+                {
+                  "start_s": 3.8,
+                  "end_s": 4.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 15,
+              "audio_s": 4.0,
+              "processing_ms": 343.99999998277053,
+              "queued_s": 60.0,
+              "ready_s": 60.34399999998277,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.7,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 16,
+              "audio_s": 4.0,
+              "processing_ms": 359.0000000258442,
+              "queued_s": 64.01599999997416,
+              "ready_s": 64.375,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.2,
+                  "end_s": 3.9,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 17,
+              "audio_s": 4.0,
+              "processing_ms": 375.0,
+              "queued_s": 68.0,
+              "ready_s": 68.375,
+              "speech_segments": 1,
+              "spans": [
+                {
+                  "start_s": 0.0,
+                  "end_s": 3.0,
+                  "voice": "A",
+                  "restored_gap": false
+                }
+              ],
+              "timbre": {
+                "pitch_roles": [
+                  "A"
+                ],
+                "evidence": "pitch_profiles",
+                "assigned_voice": "A"
+              },
+              "onset": null
+            },
+            {
+              "seq": 18,
+              "audio_s": 0.059,
+              "processing_ms": 30.999999988125637,
+              "queued_s": 68.06299999999464,
+              "ready_s": 68.40599999998813,
+              "speech_segments": 0,
+              "spans": [],
+              "timbre": null,
+              "onset": null
+            }
+          ],
+          "queue": {
+            "received_windows": 18,
+            "max_pending_windows": 3,
+            "overload_policy": "drop_oldest",
+            "pending_windows": 0,
+            "inflight_windows": 0,
+            "pending_output_blocks": 0,
+            "oldest_wait_s": 0.0,
+            "max_queue_wait_s": 0.3120000000053551,
+            "dropped_windows": 0,
+            "dropped_output_blocks": 0
+          }
+        }
+      ]
+    }
+  }
+}

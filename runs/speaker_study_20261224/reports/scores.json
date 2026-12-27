@@ -1,0 +1,1113 @@
+{
+  "meta": {
+    "generated_at": "2026-12-24T19:13:42+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "AM_speaker_event_matching",
+    "ollama": "unused",
+    "measurement": {
+      "generated_at": "2026-12-24T19:12:06+03:00",
+      "git_commit": "6d6bde2",
+      "git_branch": "check_new_ideas",
+      "git_dirty": true,
+      "python": "3.12.9",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "method": "gnu_radio_asr_speaker_wav",
+      "gnuradio": "3.10.12.0",
+      "whisper": "small",
+      "device": "cuda",
+      "compute_type": "float16",
+      "faster_whisper": "1.2.1",
+      "ctranslate2": "4.8.1",
+      "ollama": "unused",
+      "sherpa_onnx": "2.0.4",
+      "cam_sha256": "98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5"
+    },
+    "scorer_sha256": "484fc8f732ca0f4f0ab7aa53a7c998ae67b7f1270dc2660f76b5ccb42f718624"
+  },
+  "tolerance_s": 0.5,
+  "policy": "one-to-one max cardinality then min absolute error; unpaired predictions inside excluded intervals ignored",
+  "tracks": {
+    "moon": {
+      "methods": {
+        "single": {
+          "counts": {
+            "tp": 0,
+            "fn": 3,
+            "fp": 0,
+            "ignored": 0,
+            "interior_ref": 3,
+            "interior_tp": 0,
+            "within_predictions": 0,
+            "within_matched": 0
+          },
+          "events": [],
+          "matched": [],
+          "misses": [
+            33.25,
+            46.95,
+            58.75
+          ],
+          "false_alarms": [],
+          "unscored": [],
+          "interior_refs": [
+            33.25,
+            46.95,
+            58.75
+          ]
+        },
+        "pitch": {
+          "counts": {
+            "tp": 2,
+            "fn": 1,
+            "fp": 1,
+            "ignored": 0,
+            "interior_ref": 3,
+            "interior_tp": 2,
+            "within_predictions": 3,
+            "within_matched": 2
+          },
+          "events": [
+            {
+              "t": 34.0,
+              "seq": 9,
+              "within": true,
+              "voice": "B"
+            },
+            {
+              "t": 47.1,
+              "seq": 12,
+              "within": true,
+              "voice": "A"
+            },
+            {
+              "t": 58.5,
+              "seq": 15,
+              "within": true,
+              "voice": "B"
+            }
+          ],
+          "matched": [
+            {
+              "ref_s": 46.95,
+              "prediction_s": 47.1,
+              "delta_s": 0.15,
+              "within": true
+            },
+            {
+              "ref_s": 58.75,
+              "prediction_s": 58.5,
+              "delta_s": -0.25,
+              "within": true
+            }
+          ],
+          "misses": [
+            33.25
+          ],
+          "false_alarms": [
+            34.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            33.25,
+            46.95,
+            58.75
+          ]
+        },
+        "pitch_first_only": {
+          "counts": {
+            "tp": 0,
+            "fn": 3,
+            "fp": 3,
+            "ignored": 0,
+            "interior_ref": 3,
+            "interior_tp": 0,
+            "within_predictions": 0,
+            "within_matched": 0
+          },
+          "events": [
+            {
+              "t": 36.4,
+              "seq": 10,
+              "within": false,
+              "voice": "B"
+            },
+            {
+              "t": 48.0,
+              "seq": 13,
+              "within": false,
+              "voice": "A"
+            },
+            {
+              "t": 60.0,
+              "seq": 16,
+              "within": false,
+              "voice": "B"
+            }
+          ],
+          "matched": [],
+          "misses": [
+            33.25,
+            46.95,
+            58.75
+          ],
+          "false_alarms": [
+            36.4,
+            48.0,
+            60.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            33.25,
+            46.95,
+            58.75
+          ]
+        },
+        "cam": {
+          "counts": {
+            "tp": 2,
+            "fn": 1,
+            "fp": 1,
+            "ignored": 0,
+            "interior_ref": 3,
+            "interior_tp": 2,
+            "within_predictions": 3,
+            "within_matched": 2
+          },
+          "events": [
+            {
+              "t": 34.0,
+              "seq": 9,
+              "within": true,
+              "voice": "B"
+            },
+            {
+              "t": 47.1,
+              "seq": 12,
+              "within": true,
+              "voice": "A"
+            },
+            {
+              "t": 58.5,
+              "seq": 15,
+              "within": true,
+              "voice": "B"
+            }
+          ],
+          "matched": [
+            {
+              "ref_s": 46.95,
+              "prediction_s": 47.1,
+              "delta_s": 0.15,
+              "within": true
+            },
+            {
+              "ref_s": 58.75,
+              "prediction_s": 58.5,
+              "delta_s": -0.25,
+              "within": true
+            }
+          ],
+          "misses": [
+            33.25
+          ],
+          "false_alarms": [
+            34.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            33.25,
+            46.95,
+            58.75
+          ]
+        },
+        "cam_first_only": {
+          "counts": {
+            "tp": 0,
+            "fn": 3,
+            "fp": 3,
+            "ignored": 0,
+            "interior_ref": 3,
+            "interior_tp": 0,
+            "within_predictions": 0,
+            "within_matched": 0
+          },
+          "events": [
+            {
+              "t": 36.4,
+              "seq": 10,
+              "within": false,
+              "voice": "B"
+            },
+            {
+              "t": 48.0,
+              "seq": 13,
+              "within": false,
+              "voice": "A"
+            },
+            {
+              "t": 60.0,
+              "seq": 16,
+              "within": false,
+              "voice": "B"
+            }
+          ],
+          "matched": [],
+          "misses": [
+            33.25,
+            46.95,
+            58.75
+          ],
+          "false_alarms": [
+            36.4,
+            48.0,
+            60.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            33.25,
+            46.95,
+            58.75
+          ]
+        },
+        "paced_cam": {
+          "counts": {
+            "tp": 2,
+            "fn": 1,
+            "fp": 1,
+            "ignored": 0,
+            "interior_ref": 3,
+            "interior_tp": 2,
+            "within_predictions": 3,
+            "within_matched": 2
+          },
+          "events": [
+            {
+              "t": 34.0,
+              "seq": 9,
+              "within": true,
+              "voice": "B"
+            },
+            {
+              "t": 47.1,
+              "seq": 12,
+              "within": true,
+              "voice": "A"
+            },
+            {
+              "t": 58.5,
+              "seq": 15,
+              "within": true,
+              "voice": "B"
+            }
+          ],
+          "matched": [
+            {
+              "ref_s": 46.95,
+              "prediction_s": 47.1,
+              "delta_s": 0.15,
+              "within": true,
+              "ready_after_reference_s": 1.5339999999967375
+            },
+            {
+              "ref_s": 58.75,
+              "prediction_s": 58.5,
+              "delta_s": -0.25,
+              "within": true,
+              "ready_after_reference_s": 1.7810000000172295
+            }
+          ],
+          "misses": [
+            33.25
+          ],
+          "false_alarms": [
+            34.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            33.25,
+            46.95,
+            58.75
+          ]
+        }
+      },
+      "cost_ms": {
+        "single": {
+          "n": 48,
+          "mean": 209.6458333338281,
+          "median": 217.99999999348074,
+          "p95": 259.7500000090804,
+          "total": 10063.000000023749
+        },
+        "pitch": {
+          "n": 48,
+          "mean": 229.1875000003832,
+          "median": 233.99999999674037,
+          "p95": 275.75000001234,
+          "total": 11001.000000018394
+        },
+        "cam": {
+          "n": 48,
+          "mean": 248.06250000074215,
+          "median": 250.0,
+          "p95": 296.99999999138527,
+          "total": 11907.000000035623
+        }
+      },
+      "paced_matches_batch": true,
+      "paced": {
+        "windows": 17,
+        "dropped": 0,
+        "from_nominal_window_start_ms": {
+          "n": 16,
+          "mean": 4454.0000000051805,
+          "median": 4453.000000008615,
+          "p95": 4507.750000004307,
+          "total": 71264.00000008289
+        }
+      }
+    },
+    "jokes": {
+      "methods": {
+        "single": {
+          "counts": {
+            "tp": 0,
+            "fn": 6,
+            "fp": 0,
+            "ignored": 0,
+            "interior_ref": 4,
+            "interior_tp": 0,
+            "within_predictions": 0,
+            "within_matched": 0
+          },
+          "events": [],
+          "matched": [],
+          "misses": [
+            12.45,
+            24.95,
+            25.55,
+            31.9,
+            33.95,
+            37.65
+          ],
+          "false_alarms": [],
+          "unscored": [],
+          "interior_refs": [
+            24.95,
+            25.55,
+            33.95,
+            37.65
+          ]
+        },
+        "pitch": {
+          "counts": {
+            "tp": 1,
+            "fn": 5,
+            "fp": 2,
+            "ignored": 0,
+            "interior_ref": 4,
+            "interior_tp": 0,
+            "within_predictions": 1,
+            "within_matched": 0
+          },
+          "events": [
+            {
+              "t": 5.9,
+              "seq": 2,
+              "within": true,
+              "voice": "B"
+            },
+            {
+              "t": 20.0,
+              "seq": 6,
+              "within": false,
+              "voice": "A"
+            },
+            {
+              "t": 32.0,
+              "seq": 9,
+              "within": false,
+              "voice": "B"
+            }
+          ],
+          "matched": [
+            {
+              "ref_s": 31.9,
+              "prediction_s": 32.0,
+              "delta_s": 0.1,
+              "within": false
+            }
+          ],
+          "misses": [
+            12.45,
+            24.95,
+            25.55,
+            33.95,
+            37.65
+          ],
+          "false_alarms": [
+            5.9,
+            20.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            24.95,
+            25.55,
+            33.95,
+            37.65
+          ]
+        },
+        "pitch_first_only": {
+          "counts": {
+            "tp": 1,
+            "fn": 5,
+            "fp": 2,
+            "ignored": 0,
+            "interior_ref": 4,
+            "interior_tp": 0,
+            "within_predictions": 0,
+            "within_matched": 0
+          },
+          "events": [
+            {
+              "t": 8.0,
+              "seq": 3,
+              "within": false,
+              "voice": "B"
+            },
+            {
+              "t": 20.0,
+              "seq": 6,
+              "within": false,
+              "voice": "A"
+            },
+            {
+              "t": 32.0,
+              "seq": 9,
+              "within": false,
+              "voice": "B"
+            }
+          ],
+          "matched": [
+            {
+              "ref_s": 31.9,
+              "prediction_s": 32.0,
+              "delta_s": 0.1,
+              "within": false
+            }
+          ],
+          "misses": [
+            12.45,
+            24.95,
+            25.55,
+            33.95,
+            37.65
+          ],
+          "false_alarms": [
+            8.0,
+            20.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            24.95,
+            25.55,
+            33.95,
+            37.65
+          ]
+        },
+        "cam": {
+          "counts": {
+            "tp": 1,
+            "fn": 5,
+            "fp": 2,
+            "ignored": 0,
+            "interior_ref": 4,
+            "interior_tp": 0,
+            "within_predictions": 1,
+            "within_matched": 0
+          },
+          "events": [
+            {
+              "t": 5.9,
+              "seq": 2,
+              "within": true,
+              "voice": "B"
+            },
+            {
+              "t": 20.0,
+              "seq": 6,
+              "within": false,
+              "voice": "A"
+            },
+            {
+              "t": 32.0,
+              "seq": 9,
+              "within": false,
+              "voice": "B"
+            }
+          ],
+          "matched": [
+            {
+              "ref_s": 31.9,
+              "prediction_s": 32.0,
+              "delta_s": 0.1,
+              "within": false
+            }
+          ],
+          "misses": [
+            12.45,
+            24.95,
+            25.55,
+            33.95,
+            37.65
+          ],
+          "false_alarms": [
+            5.9,
+            20.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            24.95,
+            25.55,
+            33.95,
+            37.65
+          ]
+        },
+        "cam_first_only": {
+          "counts": {
+            "tp": 1,
+            "fn": 5,
+            "fp": 2,
+            "ignored": 0,
+            "interior_ref": 4,
+            "interior_tp": 0,
+            "within_predictions": 0,
+            "within_matched": 0
+          },
+          "events": [
+            {
+              "t": 8.0,
+              "seq": 3,
+              "within": false,
+              "voice": "B"
+            },
+            {
+              "t": 20.0,
+              "seq": 6,
+              "within": false,
+              "voice": "A"
+            },
+            {
+              "t": 32.0,
+              "seq": 9,
+              "within": false,
+              "voice": "B"
+            }
+          ],
+          "matched": [
+            {
+              "ref_s": 31.9,
+              "prediction_s": 32.0,
+              "delta_s": 0.1,
+              "within": false
+            }
+          ],
+          "misses": [
+            12.45,
+            24.95,
+            25.55,
+            33.95,
+            37.65
+          ],
+          "false_alarms": [
+            8.0,
+            20.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            24.95,
+            25.55,
+            33.95,
+            37.65
+          ]
+        },
+        "paced_cam": {
+          "counts": {
+            "tp": 1,
+            "fn": 5,
+            "fp": 2,
+            "ignored": 0,
+            "interior_ref": 4,
+            "interior_tp": 0,
+            "within_predictions": 1,
+            "within_matched": 0
+          },
+          "events": [
+            {
+              "t": 5.9,
+              "seq": 2,
+              "within": true,
+              "voice": "B"
+            },
+            {
+              "t": 20.0,
+              "seq": 6,
+              "within": false,
+              "voice": "A"
+            },
+            {
+              "t": 32.0,
+              "seq": 9,
+              "within": false,
+              "voice": "B"
+            }
+          ],
+          "matched": [
+            {
+              "ref_s": 31.9,
+              "prediction_s": 32.0,
+              "delta_s": 0.1,
+              "within": false,
+              "ready_after_reference_s": 4.475000000000001
+            }
+          ],
+          "misses": [
+            12.45,
+            24.95,
+            25.55,
+            33.95,
+            37.65
+          ],
+          "false_alarms": [
+            5.9,
+            20.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            24.95,
+            25.55,
+            33.95,
+            37.65
+          ]
+        }
+      },
+      "cost_ms": {
+        "single": {
+          "n": 42,
+          "mean": 167.78571428481624,
+          "median": 187.0000000053551,
+          "p95": 203.00000000861473,
+          "total": 7046.999999962281
+        },
+        "pitch": {
+          "n": 42,
+          "mean": 186.38095238046455,
+          "median": 203.00000000861473,
+          "p95": 234.000000024389,
+          "total": 7827.999999979511
+        },
+        "cam": {
+          "n": 42,
+          "mean": 188.97619047562503,
+          "median": 203.00000000861473,
+          "p95": 250.0,
+          "total": 7936.999999976251
+        }
+      },
+      "paced_matches_batch": true,
+      "paced": {
+        "windows": 15,
+        "dropped": 0,
+        "from_nominal_window_start_ms": {
+          "n": 14,
+          "mean": 4457.785714272177,
+          "median": 4476.9999999844,
+          "p95": 4521.249999979045,
+          "total": 62408.999999810476
+        }
+      }
+    },
+    "sports": {
+      "methods": {
+        "single": {
+          "counts": {
+            "tp": 0,
+            "fn": 4,
+            "fp": 0,
+            "ignored": 0,
+            "interior_ref": 3,
+            "interior_tp": 0,
+            "within_predictions": 0,
+            "within_matched": 0
+          },
+          "events": [],
+          "matched": [],
+          "misses": [
+            9.85,
+            24.95,
+            40.55,
+            56.25
+          ],
+          "false_alarms": [],
+          "unscored": [],
+          "interior_refs": [
+            9.85,
+            24.95,
+            40.55
+          ]
+        },
+        "pitch": {
+          "counts": {
+            "tp": 0,
+            "fn": 4,
+            "fp": 2,
+            "ignored": 0,
+            "interior_ref": 3,
+            "interior_tp": 0,
+            "within_predictions": 0,
+            "within_matched": 0
+          },
+          "events": [
+            {
+              "t": 4.0,
+              "seq": 2,
+              "within": false,
+              "voice": "B"
+            },
+            {
+              "t": 8.0,
+              "seq": 3,
+              "within": false,
+              "voice": "A"
+            }
+          ],
+          "matched": [],
+          "misses": [
+            9.85,
+            24.95,
+            40.55,
+            56.25
+          ],
+          "false_alarms": [
+            4.0,
+            8.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            9.85,
+            24.95,
+            40.55
+          ]
+        },
+        "pitch_first_only": {
+          "counts": {
+            "tp": 0,
+            "fn": 4,
+            "fp": 2,
+            "ignored": 0,
+            "interior_ref": 3,
+            "interior_tp": 0,
+            "within_predictions": 0,
+            "within_matched": 0
+          },
+          "events": [
+            {
+              "t": 4.0,
+              "seq": 2,
+              "within": false,
+              "voice": "B"
+            },
+            {
+              "t": 8.0,
+              "seq": 3,
+              "within": false,
+              "voice": "A"
+            }
+          ],
+          "matched": [],
+          "misses": [
+            9.85,
+            24.95,
+            40.55,
+            56.25
+          ],
+          "false_alarms": [
+            4.0,
+            8.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            9.85,
+            24.95,
+            40.55
+          ]
+        },
+        "cam": {
+          "counts": {
+            "tp": 0,
+            "fn": 4,
+            "fp": 2,
+            "ignored": 0,
+            "interior_ref": 3,
+            "interior_tp": 0,
+            "within_predictions": 0,
+            "within_matched": 0
+          },
+          "events": [
+            {
+              "t": 4.0,
+              "seq": 2,
+              "within": false,
+              "voice": "B"
+            },
+            {
+              "t": 8.0,
+              "seq": 3,
+              "within": false,
+              "voice": "A"
+            }
+          ],
+          "matched": [],
+          "misses": [
+            9.85,
+            24.95,
+            40.55,
+            56.25
+          ],
+          "false_alarms": [
+            4.0,
+            8.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            9.85,
+            24.95,
+            40.55
+          ]
+        },
+        "cam_first_only": {
+          "counts": {
+            "tp": 0,
+            "fn": 4,
+            "fp": 2,
+            "ignored": 0,
+            "interior_ref": 3,
+            "interior_tp": 0,
+            "within_predictions": 0,
+            "within_matched": 0
+          },
+          "events": [
+            {
+              "t": 4.0,
+              "seq": 2,
+              "within": false,
+              "voice": "B"
+            },
+            {
+              "t": 8.0,
+              "seq": 3,
+              "within": false,
+              "voice": "A"
+            }
+          ],
+          "matched": [],
+          "misses": [
+            9.85,
+            24.95,
+            40.55,
+            56.25
+          ],
+          "false_alarms": [
+            4.0,
+            8.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            9.85,
+            24.95,
+            40.55
+          ]
+        },
+        "paced_cam": {
+          "counts": {
+            "tp": 0,
+            "fn": 4,
+            "fp": 2,
+            "ignored": 0,
+            "interior_ref": 3,
+            "interior_tp": 0,
+            "within_predictions": 0,
+            "within_matched": 0
+          },
+          "events": [
+            {
+              "t": 4.0,
+              "seq": 2,
+              "within": false,
+              "voice": "B"
+            },
+            {
+              "t": 8.0,
+              "seq": 3,
+              "within": false,
+              "voice": "A"
+            }
+          ],
+          "matched": [],
+          "misses": [
+            9.85,
+            24.95,
+            40.55,
+            56.25
+          ],
+          "false_alarms": [
+            4.0,
+            8.0
+          ],
+          "unscored": [],
+          "interior_refs": [
+            9.85,
+            24.95,
+            40.55
+          ]
+        }
+      },
+      "cost_ms": {
+        "single": {
+          "n": 51,
+          "mean": 204.96078431332376,
+          "median": 203.00000000861473,
+          "p95": 234.99999998603016,
+          "total": 10452.99999997951
+        },
+        "pitch": {
+          "n": 51,
+          "mean": 224.58823529407655,
+          "median": 219.00000001187436,
+          "p95": 250.0,
+          "total": 11453.999999997905
+        },
+        "cam": {
+          "n": 51,
+          "mean": 228.54901960761032,
+          "median": 233.99999999674037,
+          "p95": 265.4999999940628,
+          "total": 11655.999999988126
+        }
+      },
+      "paced_matches_batch": true,
+      "paced": {
+        "windows": 18,
+        "dropped": 0,
+        "from_nominal_window_start_ms": {
+          "n": 17,
+          "mean": 4389.882352927302,
+          "median": 4390.999999974156,
+          "p95": 4425.199999992037,
+          "total": 74627.99999976414
+        }
+      }
+    }
+  },
+  "totals": {
+    "single": {
+      "tp": 0,
+      "fn": 13,
+      "fp": 0,
+      "ignored": 0,
+      "interior_ref": 10,
+      "interior_tp": 0,
+      "within_predictions": 0,
+      "within_matched": 0
+    },
+    "pitch": {
+      "tp": 3,
+      "fn": 10,
+      "fp": 5,
+      "ignored": 0,
+      "interior_ref": 10,
+      "interior_tp": 2,
+      "within_predictions": 4,
+      "within_matched": 2
+    },
+    "pitch_first_only": {
+      "tp": 1,
+      "fn": 12,
+      "fp": 7,
+      "ignored": 0,
+      "interior_ref": 10,
+      "interior_tp": 0,
+      "within_predictions": 0,
+      "within_matched": 0
+    },
+    "cam": {
+      "tp": 3,
+      "fn": 10,
+      "fp": 5,
+      "ignored": 0,
+      "interior_ref": 10,
+      "interior_tp": 2,
+      "within_predictions": 4,
+      "within_matched": 2
+    },
+    "cam_first_only": {
+      "tp": 1,
+      "fn": 12,
+      "fp": 7,
+      "ignored": 0,
+      "interior_ref": 10,
+      "interior_tp": 0,
+      "within_predictions": 0,
+      "within_matched": 0
+    },
+    "paced_cam": {
+      "tp": 3,
+      "fn": 10,
+      "fp": 5,
+      "ignored": 0,
+      "interior_ref": 10,
+      "interior_tp": 2,
+      "within_predictions": 4,
+      "within_matched": 2
+    }
+  },
+  "cost_ms": {
+    "single": {
+      "n": 141,
+      "mean": 195.48226950330172,
+      "median": 203.00000000861473,
+      "p95": 235.000000015134,
+      "total": 27562.99999996554
+    },
+    "pitch": {
+      "n": 141,
+      "mean": 214.77304964536035,
+      "median": 219.00000001187436,
+      "p95": 266.00000000325963,
+      "total": 30282.99999999581
+    },
+    "cam": {
+      "n": 141,
+      "mean": 223.40425531914894,
+      "median": 233.99999999674037,
+      "p95": 280.99999998812564,
+      "total": 31500.0
+    }
+  },
+  "paced_from_nominal_start_ms": {
+    "n": 47,
+    "mean": 4431.936170205478,
+    "median": 4437.000000005355,
+    "p95": 4511.199999981909,
+    "total": 208300.9999996575
+  },
+  "repetitions": 3,
+  "hashes": {
+    "annotations.json": "8afe6474d825c48d84c96bd3474f8e7c3ae1b61bd6ee5266ee98395909099ff2",
+    "reports/runs.json": "9258866d8e269a91f407c63e9b115303eb15c115390904f19ef675bf4ee03b8e",
+    "reports/paced.json": "80055dcf542ac12917794ef0103d6a7e051ff49d1fabc099c812192baf7ca0fa"
+  }
+}

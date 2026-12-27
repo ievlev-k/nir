@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T19:23:50+03:00",
+    "git_commit": "4b4821e",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "kiwi_grc_wav_header_validation",
+    "gnuradio": "3.10.12.0",
+    "ollama": "0.40.26",
+    "ollama_model": "qwen3.5:9b",
+    "whisper": "small",
+    "compute_type": "float16",
+    "tts": "Silero v5_6_ru"
+  },
+  "format": {
+    "sample_rate": 24000,
+    "channels": 1,
+    "encoding": "PCM16"
+  },
+  "natural": {
+    "input": "data/kiwi_iq/kiwi_20261224_693_moon_iq.wav",
+    "input_s": 8.599966663888658,
+    "procedure": "Paced replay of first 8.6 s, Companion generated main, null playback, standard end, both WAV files reopened in separate process.",
+    "windows": 2,
+    "dropped": 0,
+    "generated": 193800,
+    "emitted": 193800,
+    "frames_read": {
+      "raw": 212364,
+      "tts": 193800
+    }
+  },
+  "interruption": {
+    "procedure": "Only the two recording branches of the generated graph. Float inputs from the natural replay WAV files, throttled to 24 kHz. Parent calls Popen.terminate() on its own test child, as GRC Kill on Windows. Reopen files, compare every declared sample to source prefix. No pending inference or later audio measured.",
+    "trials": [
+      {
+        "raw": {
+          "frames_while_open": 8192,
+          "frames_after_termination": 8192,
+          "pcm_matches_input_prefix": true,
+          "trailing_bytes": 0
+        },
+        "tts": {
+          "frames_while_open": 8192,
+          "frames_after_termination": 8192,
+          "pcm_matches_input_prefix": true,
+          "trailing_bytes": 0
+        }
+      },
+      {
+        "raw": {
+          "frames_while_open": 8192,
+          "frames_after_termination": 8192,
+          "pcm_matches_input_prefix": true,
+          "trailing_bytes": 0
+        },
+        "tts": {
+          "frames_while_open": 8192,
+          "frames_after_termination": 8192,
+          "pcm_matches_input_prefix": true,
+          "trailing_bytes": 0
+        }
+      },
+      {
+        "raw": {
+          "frames_while_open": 8192,
+          "frames_after_termination": 16383,
+          "pcm_matches_input_prefix": true,
+          "trailing_bytes": 0
+        },
+        "tts": {
+          "frames_while_open": 8192,
+          "frames_after_termination": 16383,
+          "pcm_matches_input_prefix": true,
+          "trailing_bytes": 0
+        }
+      }
+    ]
+  }
+}

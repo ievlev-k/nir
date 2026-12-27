@@ -26,13 +26,9 @@ from bench.evaluate_metrics import restore_text, transcribe
 from nir.am_channel_sim import read_audio, write_wav
 from nir.metrics import false_repeats, insertion_rate, word_error_rate, word_recall
 from nir.runmeta import ollama_version, run_meta
-from nir.pipeline import (
-    build_timeline,
-    count_lost,
-    make_gap_classifier,
-    restore_gaps_with_llm,
-    timeline_to_text,
-)
+from nir.losses import build_timeline, make_gap_classifier
+from nir.restoration import restore_gaps_with_llm
+from nir.timeline import count_lost, timeline_to_text
 
 # Шаг 3 дБ: мельче не имеет смысла, разброс между сидами того же порядка.
 SNR_LEVELS_DB = [0.0, 3.0, 6.0, 9.0, 12.0, 15.0, 20.0]

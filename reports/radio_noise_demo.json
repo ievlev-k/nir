@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T20:12:59+03:00",
+    "git_commit": "4b4821e",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.10.19",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "method": "spectral_subtraction",
+    "ollama": "unused",
+    "scipy": "1.15.3",
+    "numpy": "2.2.6"
+  },
+  "source": "data/new_records/kiwi_20261224_1089_sports.wav",
+  "source_sha256": "573e9621126883fd12264473db1da0f518b380cbc6a34e5349a08eb37caa31de",
+  "output": "examples/02_noise_1089.wav",
+  "output_sha256": "0e1587b80f11bfbddc64aa5648c1ffe86b95ec9b85c3f5f5a3ef29bf2394970f",
+  "sample_rate": 24000,
+  "interval_s": [
+    13.33,
+    22.17
+  ],
+  "gap_s": 1,
+  "gain_after_filter": 1.2222565225652677,
+  "rms_dbfs": [
+    -19.995077181786456,
+    -19.99507193079023
+  ],
+  "quiet_interval_s": [
+    19.25,
+    19.5
+  ],
+  "quiet_rms_dbfs": [
+    -33.67917184156116,
+    -40.31194081014399
+  ],
+  "quiet_drop_db": 6.63276896858283,
+  "scope": "Selected quiet interval, possibly breath and speech. Not SNR or intelligibility."
+}

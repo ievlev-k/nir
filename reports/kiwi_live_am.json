@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "generated_at": "2026-12-20T17:15:35+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "kiwisdr_live_am_stdout",
+    "gnuradio": "3.10.12.0",
+    "ollama": "unused",
+    "kiwiclient_commit": "0ceb35e35dd58c23f866409e7e0e256cee25d851",
+    "kiwi_server_version": "KiwiSDR_v1.902"
+  },
+  "receiver": "norfolk.george-smart.co.uk",
+  "port": 8073,
+  "frequency_khz": 1089.0,
+  "mode": "AM envelope",
+  "source": "KiwiClient stdout / PCM16 IQ",
+  "requested_s": 18.0,
+  "input_sample_rate_hz": 11999,
+  "iq_samples": 209408,
+  "iq_seconds": 17.452121010084173,
+  "output_wav": "runs/online_am/kiwi_norfolk_live_1089khz.wav",
+  "audio_sample_rate_hz": 24000,
+  "audio_samples": 418816,
+  "audio_seconds": 17.450666666666667,
+  "audio_output_gain": 0.5,
+  "audio_peak": 0.8834763765335083,
+  "first_iq_after_start_s": 1.0310000001918525,
+  "first_audio_after_start_s": 1.0310000001918525,
+  "iq_eof_after_start_s": 18.485000000102445,
+  "audio_before_iq_end": true,
+  "output_sha256": "aa1760b6b63e1e7091fb2e63f110ffdfe8718653d4958c608b6f1ccf36f24457",
+  "wav_check": {
+    "pcm": "PCM16 mono",
+    "samples_at_full_scale": 0,
+    "full_scale_share": 0.0
+  },
+  "asr_check": {
+    "model": "Whisper small",
+    "device": "cuda",
+    "compute_type": "float16",
+    "faster_whisper": "1.2.1",
+    "detected_language": "en",
+    "language_probability": 0.96044921875,
+    "words": 50
+  }
+}

@@ -166,9 +166,10 @@ def run_dedup_tts(asr_model, wav: str, out_wav: str, log) -> str:
     """Метод без языковой модели: те же распознавание, разметка и
     дедупликация, что в конвейере, и сразу пересинтез речи. Нужен, чтобы
     отделить вклад детерминированной части метода от вклада LLM."""
-    from nir.pipeline import (TTS_SAMPLE_RATE, build_timeline,
-                              collapse_repeats_in_timeline, make_gap_classifier,
-                              merge_duplicates, render_timeline)
+    from nir.audio_io import TTS_SAMPLE_RATE
+    from nir.losses import build_timeline, make_gap_classifier
+    from nir.synthesis import render_timeline
+    from nir.timeline import collapse_repeats_in_timeline, merge_duplicates
     segments, _info = asr_model.transcribe(
         wav, condition_on_previous_text=False, temperature=0.0,
         vad_filter=True, word_timestamps=True)

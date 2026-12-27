@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "generated_at": "2026-12-18T03:48:00+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.10.19",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "method": "synthetic_dialogue_end_to_end_smoke",
+    "whisper": "small cuda float16",
+    "faster_whisper": "1.2.1",
+    "edge_tts": "7.4.2",
+    "ollama_cli": "0.40.21",
+    "llm": "qwen3.5:9b"
+  },
+  "input": {
+    "path": "runs/voice_routing_demo.mp3",
+    "sample_rate": 24000,
+    "decoded_samples": 226944,
+    "sha256": "a8e82df4326efa87a34796c07a57a816ac51587b9a8dd2a8c8e0d4a158e27e5e"
+  },
+  "input_type": "clean synthetic Russian dialogue",
+  "reference_turn_voices": [
+    "ru-RU-DmitryNeural",
+    "ru-RU-SvetlanaNeural",
+    "ru-RU-DmitryNeural"
+  ],
+  "split_speakers": true,
+  "stages_checked": [
+    "source",
+    "restored",
+    "translated",
+    "spoken"
+  ],
+  "block_ids_and_voices": {
+    "b0000": "ru-RU-DmitryNeural",
+    "b0001": "ru-RU-DmitryNeural",
+    "b0002": "ru-RU-SvetlanaNeural",
+    "b0003": "ru-RU-DmitryNeural"
+  },
+  "ids_and_voices_preserved": true,
+  "spoken_turn_voices": [
+    "ru-RU-DmitryNeural",
+    "ru-RU-SvetlanaNeural",
+    "ru-RU-DmitryNeural"
+  ],
+  "output": {
+    "path": "runs/voice_dialog_verified.mp3",
+    "sample_rate": 24000,
+    "decoded_samples": 237888,
+    "sha256": "d17d98941837575c01f9e09692a07b6c9f85a1038a6afa9e0386e72923dd7a1e"
+  },
+  "pipeline_report": "runs/voice_routing_demo_report.json"
+}

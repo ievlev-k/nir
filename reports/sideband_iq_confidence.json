@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "generated_at": "2026-12-24T03:10:07+03:00",
+    "git_commit": "6d6bde2",
+    "git_branch": "check_new_ideas",
+    "git_dirty": true,
+    "python": "3.12.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "method": "iq_sideband_confidence",
+    "gnuradio": "3.10.12.0",
+    "faster_whisper": "1.2.1",
+    "whisper": "small",
+    "compute_type": "float16",
+    "device": "cuda"
+  },
+  "input": {
+    "path": "runs/online_am/kiwi_1089khz.cfile",
+    "sha256": "9ea004c7003267b06649467e61d1f65726e4556d80dbb1d2e14d78c200e8648f",
+    "rate_hz": 250000,
+    "seconds": 14.038504
+  },
+  "language": "en",
+  "candidates": {
+    "am": {
+      "hypothesis": "I still think it's going to be a spiky, spiky contest here today, and Arsenal are basically playing themselves from seven years ago. It's seven years to the day that Mekata had his first game for us. They weren't in the relegations zone, they weren't as pants as well.",
+      "confidence": -0.4251644799583837,
+      "tokens": 75
+    },
+    "usb": {
+      "hypothesis": "I still think it's going to be a spiky, spiky contest, I'd say, and are still basically playing themselves from seven years ago. It's seven years today that Mikaela Takahari's first game for us. They weren't in the relegations on how any of the threats were being bought from McRoy. They weren't as pants as well.",
+      "confidence": -0.5475543225589006,
+      "tokens": 91
+    },
+    "lsb": {
+      "hypothesis": "I still think it's going to be a spiky, spiky contest, I'd say, and are still basically playing themselves from seven years ago. It's seven years to the days that Mikhail Tarkov had his first game for us. They weren't in the relegations on how any of the threats were being bottomed across the board. They weren't as pants as well.",
+      "confidence": -0.48470745631989015,
+      "tokens": 93
+    },
+    "auto": {
+      "hypothesis": "I still think it's going to be a spiky, spiky contest, I'd say, and are still basically playing themselves from seven years ago. It's seven years today that Mikaela Takahari's first game for us. They weren't in the relegations on how any of the threats were being bought from McRoy. They weren't as pants as well.",
+      "confidence": -0.5482336813988893,
+      "tokens": 91
+    }
+  },
+  "selected": {
+    "whisper": "lsb",
+    "whisper_am": "am"
+  }
+}

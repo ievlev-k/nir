@@ -3,7 +3,7 @@ import difflib
 import random
 from collections import Counter
 
-from .pipeline import LOST_RE, PAUSE_RE, normalize_for_compare
+from .timeline import LOST_RE, PAUSE_RE, normalize_for_compare
 
 
 def bootstrap_ci(values, confidence: float = 0.95, resamples: int = 2000,
